@@ -3,7 +3,16 @@
 # HSTS is here because GitHub Pages could not send it - the reason the site moved to Cloudflare
 # (2026-11-03). Six months, as ailiste.app; no includeSubDomains or preload until every subdomain
 # is known to stay on HTTPS. The `!` line removes the wildcard CORS header Pages adds by itself.
+#
+# The Content-Security-Policy (2026-11-26, as ailiste-app's): the site's whole inventory of third
+# parties - Google Analytics (gtag.js and its beacons), nothing else - and no inline script: the
+# analytics and the /learn read-marks are bundled modules (src/scripts/analytics.ts, the pages'
+# <script>), and astro.config.mjs keeps Astro from inlining them back (assetsInlineLimit: 0).
+# `style-src 'unsafe-inline'` is deliberate: every stylesheet is inlined (inlineStylesheets).
+# JSON-LD <script type="application/ld+json"> is data, never run, so script-src does not touch it.
 /*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; object-src 'none'; upgrade-insecure-requests
+  Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=15552000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

@@ -72,22 +72,10 @@ const websiteSchema = {
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
-    {isProd && (
-      <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-0WNNZYSDS3"></script>
-      <script is:inline>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-0WNNZYSDS3');
-      </script>
-    )}
-    <script is:inline>
-      // open_app — the landing's one key event: any CTA carrying data-open-app.
-      // No-op when gtag is absent (dev builds).
-      document.addEventListener("click", (e) => {
-        const a = e.target && e.target.closest && e.target.closest("a[data-open-app]");
-        if (a && window.gtag) gtag("event", "open_app", { cta_location: a.dataset.openApp });
-      });
+    <script>
+      // GA4 (production only) + the open_app event — a bundled module, since the CSP
+      // (public/_headers) allows no inline script.
+      import "../scripts/analytics.ts";
     </script>
   </head>
   <body class="min-h-screen antialiased">

@@ -121,11 +121,15 @@ const breadcrumbSchema = {
   <Footer />
 </BaseLayout>
 
-<script is:inline define:vars={{ slug: post.id }}>
-  // Mark this article read for the /learn index (this browser only).
+<div data-learn-article={post.id} hidden></div>
+<script>
+  // Mark this article read for the /learn index (this browser only). A bundled module reading
+  // the slug from the page, not define:vars - that makes a script inline, and the CSP
+  // (public/_headers) allows no inline script.
   try {
+    const slug = document.querySelector<HTMLElement>('[data-learn-article]')?.dataset.learnArticle;
     const read = new Set(JSON.parse(localStorage.getItem('learn-read') || '[]'));
-    read.add(slug);
+    if (slug) read.add(slug);
     localStorage.setItem('learn-read', JSON.stringify([...read]));
   } catch {
     /* private mode etc. — nothing to do */

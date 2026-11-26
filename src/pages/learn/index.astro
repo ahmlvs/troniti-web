@@ -78,12 +78,13 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "
   <Footer />
 </BaseLayout>
 
-<script is:inline>
+<script>
   // Read-state lives in this browser only (localStorage) — no accounts, no
   // tracking; the article page writes the slug, the index reveals the check.
+  // A bundled module, not inline: the CSP (public/_headers) allows no inline script.
   try {
     const read = new Set(JSON.parse(localStorage.getItem('learn-read') || '[]'));
-    document.querySelectorAll('[data-learn-card]').forEach((card) => {
+    document.querySelectorAll<HTMLElement>('[data-learn-card]').forEach((card) => {
       if (read.has(card.dataset.slug)) card.classList.add('is-read');
     });
   } catch {
