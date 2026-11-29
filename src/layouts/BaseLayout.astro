@@ -72,7 +72,11 @@ const websiteSchema = {
     <link rel="icon" href="/favicon.ico" />
     <link rel="preload" as="font" type="font/woff2" href={interLatinUrl} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={monoLatinUrl} crossorigin />
-    <link rel="canonical" href={`https://troniti.com${Astro.url.pathname}`} />
+    {
+      // A page kept out of search names no canonical: on the 404 page it would point every
+      // not-found URL at /404/, which Cloudflare Pages redirects to /404 (served with a 200).
+      !noindex && <link rel="canonical" href={`https://troniti.com${Astro.url.pathname}`} />
+    }
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
