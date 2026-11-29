@@ -23,3 +23,13 @@
 # Astro's hashed assets: a changed file is a new URL, so the old one can be kept for a year.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The project's own pages.dev names (2026-11-29): Cloudflare Pages serves the whole site there too - GA4 counted
+# visits on troniti-web.pages.dev - and a copy at another address is a duplicate to a search engine. The
+# canonical already names the real one; this keeps the copies out of the index outright. Production and
+# every preview deployment alike (Pages' host placeholders).
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
