@@ -8,12 +8,15 @@ import monoLatinUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mo
 interface Props {
   title: string;
   description?: string;
+  /** Keep the page out of search results (its links are still followed). */
+  noindex?: boolean;
 }
 
 const isProd = import.meta.env.PROD;
 
 const {
   title,
+  noindex = false,
   description = "Non-custodial TRON yield: staking, voting rewards & energy rental in your own wallet — via an on-chain permission that can never move your funds.",
 } = Astro.props;
 
@@ -50,6 +53,7 @@ const websiteSchema = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content="https://troniti.com/images/og-image.png" />

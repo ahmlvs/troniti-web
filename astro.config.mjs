@@ -28,5 +28,12 @@ export default defineConfig({
     build: { assetsInlineLimit: 0 }
   },
 
-  integrations: [sitemap()]
+  // The legal pages are noindex (BaseLayout's `noindex`), so they stay out of the sitemap too -
+  // a sitemap lists only the pages we want found. Not a robots.txt Disallow: a blocked page
+  // is never fetched, so its noindex is never seen and an already indexed URL stays listed.
+  integrations: [
+    sitemap({
+      filter: (page) => !['/privacy/', '/terms/'].some((path) => new URL(page).pathname === path)
+    })
+  ]
 });
