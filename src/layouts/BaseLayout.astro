@@ -68,8 +68,13 @@ const websiteSchema = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content="https://troniti.com/images/og-image.png" />
+    {
+      // The .ico first and sized, the SVG last: given two icons without sizes, Chrome takes the
+      // last one, so the old order showed the .ico - which still held the pre-rebrand red mark.
+      // favicon.ico is favicon.svg rendered at 16/32/48 (regenerate it whenever the SVG changes).
+    }
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     <link rel="preload" as="font" type="font/woff2" href={interLatinUrl} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={monoLatinUrl} crossorigin />
     {
