@@ -1,7 +1,7 @@
 ---
-title: "How TRON energy rental works — and why it pays ~12%"
+title: "How TRON energy rental works — and why staked TRX earns ~12%"
 description: "Every USDT transfer on TRON burns energy. Staked TRX produces it daily, idle energy expires — and renters pay real TRX for it. The mechanics, the market, the math."
-updated: 2026-08-01
+updated: 2026-11-30
 tags: ["energy", "basics"]
 order: 2
 figure:
@@ -11,7 +11,7 @@ figure:
     - { l: "your staked TRX", r: "makes energy · daily" }
     - { l: "left idle", r: "expires ✗", tone: "bad" }
     - { l: "rented out", r: "TRX in your wallet ✓", tone: "ok" }
-    - { l: "the rate, net", r: "~11.9%/yr", tone: "accent" }
+    - { l: "the rate, net", r: "~8.7%/yr", tone: "accent" }
 ---
 
 If you hold staked TRX, you produce a resource every single day. Most holders let it
@@ -75,12 +75,12 @@ the shape is stable:
 | stream          | what drives it              | a year, roughly |
 | --------------- | --------------------------- | --------------- |
 | voting rewards  | network emission to voters  | ~3.3%           |
-| energy rental   | fees paid by USDT movers    | ~11.9%          |
-| **combined**    |                             | **~15%**        |
+| energy rental   | fees paid by USDT movers    | ~8.7%           |
+| **combined**    |                             | **~12%**        |
 
 One honesty note most listings skip: the prices you see on market order books are
 **gross**. Markets keep a share of every deal — typically 25–30% — so the real income
-is the *net* number. When we quote ~11.9%, that's net of market cuts, based on
+is the *net* number. When we quote ~8.7%, that's net of market cuts, based on
 measured fills, not book prices. The market-by-market shares, measured:
 [TRON energy markets compared](/learn/tron-energy-markets-compared/).
 

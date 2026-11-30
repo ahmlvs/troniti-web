@@ -1,7 +1,7 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
-  <!-- The hero, as a card: ink field + faint brand glow, the category eyebrow, the
-       headline with the accent word, the keys line and the figure. Regenerate the
-       PNG after editing:
+  <!-- The homepage's hero, as a card (landing v2, 2026-11-30: energy first): ink field + faint brand glow,
+       the eyebrow, "Rent TRON Energy", our price against the burn, the promises and the figure. Regenerate the
+       PNG after editing (or screenshot it in Chrome at 1200x630):
        node -e "require('sharp')('public/images/og-image.svg',{density:200}).resize(1200,630).png().toFile('public/images/og-image.png')" -->
   <defs>
     <radialGradient id="glow" cx="50%" cy="0%" r="75%">
@@ -34,17 +34,17 @@
   <circle cx="274" cy="84" r="4" fill="#22c55e"/>
   <text x="288" y="90" class="mono" font-size="15" fill="#a1a1aa">live on mainnet</text>
 
-  <!-- Connect wallet button, right side of the header -->
+  <!-- Rent energy button, right side of the header -->
   <rect x="928" y="60" width="200" height="48" rx="10" fill="#f7941d"/>
-  <text x="1028" y="91" class="sans" font-size="21" font-weight="600" fill="#0d0f14" text-anchor="middle">Connect wallet</text>
+  <text x="1028" y="91" class="sans" font-size="21" font-weight="600" fill="#0d0f14" text-anchor="middle">Rent energy</text>
 
   <!-- the hero stack, centered -->
-  <text x="600" y="204" class="mono" font-size="28" fill="#a1a1aa" text-anchor="middle" xml:space="preserve"><tspan fill="#22c55e">$</tspan><tspan> non-custodial TRON yield operator</tspan></text>
+  <text x="600" y="200" class="mono" font-size="28" fill="#a1a1aa" text-anchor="middle" xml:space="preserve"><tspan fill="#22c55e">$</tspan><tspan> tron energy · from 2.5 TRX</tspan></text>
 
-  <text x="600" y="308" class="sans" font-size="84" font-weight="800" text-anchor="middle" xml:space="preserve"><tspan fill="#f4f4f5">Earn the </tspan><tspan fill="#f7941d">maximum</tspan></text>
-  <text x="600" y="400" class="sans" font-size="84" font-weight="800" fill="#f4f4f5" text-anchor="middle">on your TRX.</text>
+  <text x="600" y="300" class="sans" font-size="88" font-weight="800" text-anchor="middle" xml:space="preserve"><tspan fill="#f4f4f5">Rent </tspan><tspan fill="#f7941d">TRON Energy</tspan></text>
+  <text x="600" y="384" class="sans" font-size="46" font-weight="700" text-anchor="middle" xml:space="preserve"><tspan fill="#f4f4f5">Send USDT for </tspan><tspan class="mono" fill="#f7941d">2.5 TRX</tspan><tspan fill="#f4f4f5">, not </tspan><tspan class="mono" fill="#f4f4f5">6.43</tspan><tspan fill="#f4f4f5">.</tspan></text>
 
-  <text x="600" y="470" class="sans" font-size="27" text-anchor="middle" xml:space="preserve"><tspan fill="#f4f4f5">Keep your keys</tspan><tspan fill="#a1a1aa"> — the permission can never move your funds.</tspan></text>
+  <text x="600" y="458" class="sans" font-size="27" fill="#a1a1aa" text-anchor="middle">No sign-up · energy in ~15 s · refunded in full if we can't deliver</text>
 
-  <text x="600" y="566" class="mono" text-anchor="middle" xml:space="preserve"><tspan font-size="54" font-weight="700" fill="#f7941d">~15%</tspan><tspan font-size="26" fill="#a1a1aa">  combined TRX yield · voting + energy rental</tspan></text>
+  <text x="600" y="560" class="mono" text-anchor="middle" xml:space="preserve"><tspan font-size="54" font-weight="700" fill="#f7941d">61%</tspan><tspan font-size="26" fill="#a1a1aa">  less than the network burns per USDT transfer</tspan></text>
 </svg>
