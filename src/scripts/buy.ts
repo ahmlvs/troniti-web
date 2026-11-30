@@ -27,6 +27,26 @@ type Order = {
   refunded: boolean;
 };
 
+// The last order is remembered in this browser (a convenience only — the order itself lives on the
+// server): a reload, or coming back later, resumes it. A finished order shows once more, then the page
+// starts fresh. Storage may be missing (private mode) — every access is guarded.
+const STORE_KEY = "troniti.buy.order";
+const remember = (code: string | null) => {
+  try {
+    if (code) localStorage.setItem(STORE_KEY, code);
+    else localStorage.removeItem(STORE_KEY);
+  } catch {
+    /* no storage: the URL's #order= still works */
+  }
+};
+const remembered = (): string | null => {
+  try {
+    return localStorage.getItem(STORE_KEY);
+  } catch {
+    return null;
+  }
+};
+
 const root = document.querySelector<HTMLElement>("[data-buy]");
 if (root) {
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -129,7 +149,11 @@ if (root) {
         o.delegation_txids[0] ? [`https://tronscan.org/#/transaction/${o.delegation_txids[0]}`, "View the delegation"] : undefined);
     else if (o.status === "refund_due")
       progress(o.refunded ? "We could not deliver — the payment has been refunded." : "We could not deliver — the payment will be refunded in full. Questions: energy@troniti.com.", "error");
-    if (done) window.clearInterval(poll);
+    const staleQuote = o.status === "expired" && Date.now() - new Date(o.expires_at).getTime() > 86_400_000;
+    if (done || staleQuote) {
+      window.clearInterval(poll);
+      remember(null); // shown once; the next visit starts with an empty form
+    }
   };
   const timer = () => {
     if (!order) return;
@@ -143,7 +167,17 @@ if (root) {
     window.clearInterval(tick);
     const load = () =>
       fetch(`${API_URL}/buy/orders/${encodeURIComponent(code)}`, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((r) => {
+          if (r.status === 404) {
+            // a code the server does not know (a stale link): forget it, back to the form
+            window.clearInterval(poll);
+            window.clearInterval(tick);
+            remember(null);
+            history.replaceState(null, "", location.pathname);
+            return Promise.reject(new Error("404"));
+          }
+          return r.ok ? r.json() : Promise.reject(new Error(String(r.status)));
+        })
         .then(showOrder)
         .catch(() => undefined);
     load();
@@ -173,6 +207,7 @@ if (root) {
         return;
       }
       history.replaceState(null, "", `#order=${body.code}`);
+      remember(body.code);
       showOrder(body as Order);
       follow(body.code);
     } catch {
@@ -186,6 +221,7 @@ if (root) {
     window.clearInterval(poll);
     window.clearInterval(tick);
     order = null;
+    remember(null);
     history.replaceState(null, "", location.pathname);
     $("[data-order]").classList.add("hidden");
     $("[data-form]").classList.remove("hidden");
@@ -240,6 +276,10 @@ if (root) {
   });
 
   const fromHash = location.hash.match(/^#order=([\w-]+)$/);
-  if (fromHash) follow(fromHash[1]);
+  const resume = fromHash?.[1] ?? remembered();
+  if (resume) {
+    history.replaceState(null, "", `#order=${resume}`);
+    follow(resume);
+  }
   renderPrice();
 }
