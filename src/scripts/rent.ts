@@ -44,54 +44,54 @@ if (root) {
     }),
   );
 
-  // "Scan to pay": the QR, the address, the amount — and a TronLink button that pays from the
-  // connected wallet (the energy goes to the wallet that pays). #pay opens it from a link.
+  // "Scan to pay": the QR, the address and the amount in a dialog. #pay opens it from a link.
   const dialog = root.querySelector<HTMLDialogElement>("[data-qr]")!;
-  const sendStatus = $("[data-send-status]")!;
-  const defaultHint = sendStatus.textContent ?? "";
   root.querySelector("[data-qr-open]")!.addEventListener("click", () => dialog.showModal());
   root.querySelector("[data-qr-close]")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
   if (location.hash === "#pay") dialog.showModal();
 
-  // The line under the button: muted while it explains, red when something stopped the payment.
-  const say = (text: string, tone: "info" | "error" | "ok" = "info") => {
-    sendStatus.textContent = text;
-    sendStatus.classList.toggle("text-negative", tone === "error");
-    sendStatus.classList.toggle("text-text-soft", tone === "ok");
-    sendStatus.classList.toggle("text-text-muted", tone === "info");
+  // "Send N TRX with TronLink" — on the card and in the dialog: pays from the connected wallet (the
+  // energy goes to the wallet that pays). Each button reports on the line in its own [data-pay-box];
+  // muted while it explains, red when something stopped the payment.
+  const say = (line: HTMLElement, text: string, tone: "info" | "error" | "ok" = "info") => {
+    line.textContent = text;
+    line.classList.toggle("text-negative", tone === "error");
+    line.classList.toggle("text-text-soft", tone === "ok");
+    line.classList.toggle("text-text-muted", tone === "info");
   };
-  dialog.addEventListener("close", () => say(defaultHint));
+  const hints = new Map<HTMLElement, string>();
+  root.querySelectorAll<HTMLElement>("[data-send-status]").forEach((l) => hints.set(l, l.textContent ?? ""));
+  dialog.addEventListener("close", () => hints.forEach((hint, line) => say(line, hint)));
 
-  const payButton = $<HTMLButtonElement>("[data-tronlink]")!;
-  payButton.addEventListener("click", async () => {
+  const pay = async (button: HTMLButtonElement, line: HTMLElement) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const w = window as any;
     const link = w.tronLink;
     try {
-      payButton.disabled = true;
+      button.disabled = true;
       if (link?.request) await link.request({ method: "tron_requestAccounts" });
       const tw = link?.tronWeb || w.tronWeb;
       if (!tw) {
-        say("No TronLink here — scan the QR with your wallet app, or open this page in TronLink.");
+        say(line, "No TronLink here — scan the QR with your wallet app, or open this page in TronLink.");
         return;
       }
       const from: string | undefined = tw.defaultAddress?.base58;
       if (!from) {
-        say("Unlock TronLink and allow troniti.com, then press the button again.", "error");
+        say(line, "Unlock TronLink and allow troniti.com, then press the button again.", "error");
         return;
       }
       const host: string = tw.fullNode?.host ?? "";
       if (/nile|shasta/i.test(host)) {
-        say("TronLink is on a test network — switch it to TRON Mainnet first.", "error");
+        say(line, "TronLink is on a test network — switch it to TRON Mainnet first.", "error");
         return;
       }
       const sun = Math.round(units * unitPrice * 1_000_000);
       const res = await tw.trx.sendTransaction(RENT.address, sun);
       const txid: string | undefined = res?.txid ?? res?.transaction?.txID;
       if (res?.result || txid) {
-        say("", "ok");
-        sendStatus.append(`Sent ✓ — ${fmt(units * unitEnergy)} energy lands on ${from.slice(0, 5)}…${from.slice(-4)} in about 15 s. `);
+        say(line, "", "ok");
+        line.append(`Sent ✓ — ${fmt(units * unitEnergy)} energy lands on ${from.slice(0, 5)}…${from.slice(-4)} in about 15 s. `);
         if (txid) {
           const a = document.createElement("a");
           a.href = `https://tronscan.org/#/transaction/${txid}`;
@@ -99,18 +99,23 @@ if (root) {
           a.rel = "noopener";
           a.className = "underline";
           a.textContent = "View the payment";
-          sendStatus.append(a);
+          line.append(a);
         }
       } else {
-        say("The payment was not sent. Nothing left your wallet.", "error");
+        say(line, "The payment was not sent. Nothing left your wallet.", "error");
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      if (/cancel|reject|declin/i.test(msg)) say("Cancelled in TronLink — nothing was sent.");
-      else say("TronLink could not send it. Try again, or scan the QR.", "error");
+      if (/cancel|reject|declin/i.test(msg)) say(line, "Cancelled in TronLink — nothing was sent.");
+      else say(line, "TronLink could not send it. Try again, or scan the QR.", "error");
     } finally {
-      payButton.disabled = false;
+      button.disabled = false;
     }
+  };
+  root.querySelectorAll<HTMLElement>("[data-pay-box]").forEach((box) => {
+    const button = box.querySelector<HTMLButtonElement>("[data-tronlink]")!;
+    const line = box.querySelector<HTMLElement>("[data-send-status]")!;
+    button.addEventListener("click", () => pay(button, line));
   });
 
   const status = (state: "ready" | "paused" | "unknown", text: string) => {

@@ -154,12 +154,22 @@ const faqSchema = {
             Copy
           </button>
         </div>
-        <button type="button" data-qr-open class="mt-3 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
-          Show QR code
-        </button>
+        <div data-pay-box class="mt-4">
+          <button
+            type="button"
+            data-tronlink
+            class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+          >
+            Send <span data-pay>{RENT.unitPriceTrx}</span> TRX with TronLink
+          </button>
+          <p data-send-status class="mt-2 text-center text-xs text-text-muted">
+            Or send it from any wallet to the address above —{" "}
+            <button type="button" data-qr-open class="underline underline-offset-4 hover:text-text">show the QR code</button>.
+          </p>
+        </div>
         <p class="mt-6 text-xs leading-relaxed text-text-muted">
           Minimum {RENT.unitPriceTrx} TRX — less is not refunded. Up to {RENT.maxTrx} TRX per payment. From your own
-          wallet only, never an exchange. Problems: <a href={`mailto:${RENT.support}`} class="underline">{RENT.support}</a>.
+          wallet only, never an exchange.
         </p>
       </section>
 
@@ -181,7 +191,12 @@ const faqSchema = {
           }
         </ol>
         <div class="mt-6 border-t border-border pt-5">
-          <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Support</p>
+          <div class="flex items-center justify-between">
+            <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Support</p>
+            <span class="mono inline-flex items-center gap-1.5 text-xs text-live">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>24/7
+            </span>
+          </div>
           <a
             href={`mailto:${RENT.support}`}
             class="mt-3 flex items-center gap-3 rounded-lg border border-border bg-bg px-4 py-3 transition-colors hover:border-accent"
@@ -228,16 +243,18 @@ const faqSchema = {
           <span class="text-sm text-text-muted">Amount</span>
           <span class="mono font-semibold text-accent"><span data-pay>{RENT.unitPriceTrx}</span> TRX</span>
         </div>
-        <button
-          type="button"
-          data-tronlink
-          class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
-        >
-          Send <span data-pay>{RENT.unitPriceTrx}</span> TRX with TronLink
-        </button>
-        <p data-send-status class="text-center text-xs text-text-muted">
-          Pay from your connected wallet instead of scanning the QR. The energy goes to the wallet that pays.
-        </p>
+        <div data-pay-box class="space-y-2">
+          <button
+            type="button"
+            data-tronlink
+            class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+          >
+            Send <span data-pay>{RENT.unitPriceTrx}</span> TRX with TronLink
+          </button>
+          <p data-send-status class="text-center text-xs text-text-muted">
+            Pay from your connected wallet instead of scanning the QR. The energy goes to the wallet that pays.
+          </p>
+        </div>
       </div>
     </dialog>
 
