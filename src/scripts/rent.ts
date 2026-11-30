@@ -52,8 +52,16 @@ if (root) {
   root.querySelector("[data-qr-open]")!.addEventListener("click", () => dialog.showModal());
   root.querySelector("[data-qr-close]")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => e.target === dialog && dialog.close());
-  dialog.addEventListener("close", () => (sendStatus.textContent = defaultHint));
   if (location.hash === "#pay") dialog.showModal();
+
+  // The line under the button: muted while it explains, red when something stopped the payment.
+  const say = (text: string, tone: "info" | "error" | "ok" = "info") => {
+    sendStatus.textContent = text;
+    sendStatus.classList.toggle("text-negative", tone === "error");
+    sendStatus.classList.toggle("text-text-soft", tone === "ok");
+    sendStatus.classList.toggle("text-text-muted", tone === "info");
+  };
+  dialog.addEventListener("close", () => say(defaultHint));
 
   const payButton = $<HTMLButtonElement>("[data-tronlink]")!;
   payButton.addEventListener("click", async () => {
@@ -65,24 +73,24 @@ if (root) {
       if (link?.request) await link.request({ method: "tron_requestAccounts" });
       const tw = link?.tronWeb || w.tronWeb;
       if (!tw) {
-        sendStatus.textContent = "No TronLink here — scan the QR with your wallet app, or open this page in TronLink.";
+        say("No TronLink here — scan the QR with your wallet app, or open this page in TronLink.");
         return;
       }
       const from: string | undefined = tw.defaultAddress?.base58;
       if (!from) {
-        sendStatus.textContent = "Unlock TronLink and allow troniti.com, then press the button again.";
+        say("Unlock TronLink and allow troniti.com, then press the button again.", "error");
         return;
       }
       const host: string = tw.fullNode?.host ?? "";
       if (/nile|shasta/i.test(host)) {
-        sendStatus.textContent = "TronLink is on a test network — switch it to TRON Mainnet first.";
+        say("TronLink is on a test network — switch it to TRON Mainnet first.", "error");
         return;
       }
       const sun = Math.round(units * unitPrice * 1_000_000);
       const res = await tw.trx.sendTransaction(RENT.address, sun);
       const txid: string | undefined = res?.txid ?? res?.transaction?.txID;
       if (res?.result || txid) {
-        sendStatus.innerHTML = "";
+        say("", "ok");
         sendStatus.append(`Sent ✓ — ${fmt(units * unitEnergy)} energy lands on ${from.slice(0, 5)}…${from.slice(-4)} in about 15 s. `);
         if (txid) {
           const a = document.createElement("a");
@@ -94,13 +102,12 @@ if (root) {
           sendStatus.append(a);
         }
       } else {
-        sendStatus.textContent = "The payment was not sent. Nothing left your wallet.";
+        say("The payment was not sent. Nothing left your wallet.", "error");
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      sendStatus.textContent = /cancel|reject|declin/i.test(msg)
-        ? "Cancelled in TronLink — nothing was sent."
-        : "TronLink could not send it. Try again, or scan the QR.";
+      if (/cancel|reject|declin/i.test(msg)) say("Cancelled in TronLink — nothing was sent.");
+      else say("TronLink could not send it. Try again, or scan the QR.", "error");
     } finally {
       payButton.disabled = false;
     }
