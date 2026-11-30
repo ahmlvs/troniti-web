@@ -28,3 +28,21 @@ export const BUY = {
   step: 1_000,
   presets: [65_000, 131_000, 262_000, 524_000, 1_000_000],
 };
+
+// TRON network constants as of November 2026 (the calculator's burn side): what a transaction burns when
+// the address has no resources, and what the common transfers need (measured: triggerconstantcontract).
+export const NETWORK = {
+  burnSunPerEnergy: 100,
+  burnSunPerByte: 1_000,
+  usdtToHolder: 64_285,
+  usdtToNew: 130_285,
+  bandwidthPerUsdt: 345,
+  bandwidthPerTrx: 267,
+};
+
+/** The energy an order carries for `needed`: rounded up to the step, never under the minimum. */
+export const toOrderEnergy = (needed: number) => Math.max(BUY.minEnergy, Math.ceil(needed / BUY.step) * BUY.step);
+
+/** Our price for `energy` at the Rent rate, in TRX rounded up to 0.01 as the order rounds it. */
+export const ourPriceTrx = (energy: number, unitPriceSun = RENT.unitPriceTrx * 1e6, unitEnergy = RENT.unitEnergy) =>
+  (Math.ceil(Math.ceil((energy * unitPriceSun) / unitEnergy) / 10_000) / 100).toFixed(2);
