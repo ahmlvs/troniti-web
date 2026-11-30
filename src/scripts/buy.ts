@@ -2,7 +2,7 @@
 // order (POST /buy/quote → the exact amount to pay), paying it with TronLink, and the order's status
 // (GET /buy/orders/{code}, polled). The order code stays in the URL (#order=…), so a reload or a
 // shared link comes back to the same order. A bundled module: the CSP allows no inline script.
-import { API_URL } from "../config";
+import { API_URL, BUY } from "../config";
 
 type Terms = {
   address: string | null;
@@ -47,13 +47,36 @@ if (root) {
     // as the order will round it: up to 0.01 TRX (the order then adds its unique tail of a few SUN)
     $("[data-price]").textContent = e ? (Math.ceil((e * unitPrice()) / 10_000) / 100).toFixed(2) : "—";
   };
+  // The amount: 65,000..1,000,000 in steps of 1,000 (the API refuses anything else). While typing, an
+  // invalid value turns the hint red and locks "Create order"; leaving the field snaps it to the
+  // nearest valid amount.
+  const bounds = () => ({ min: terms?.min_energy ?? BUY.minEnergy, max: terms?.max_energy ?? BUY.maxEnergy,
+                          step: terms?.step ?? BUY.step });
+  const validEnergy = (v: number) => {
+    const { min, max, step } = bounds();
+    return Number.isInteger(v) && v >= min && v <= max && v % step === 0;
+  };
+  const checkEnergy = () => {
+    const ok = validEnergy(Number(energyInput.value));
+    $("[data-limit]").classList.toggle("text-negative", !ok);
+    $("[data-limit]").classList.toggle("text-text-muted", ok);
+    $<HTMLButtonElement>("[data-create]").disabled = !ok;
+    renderPrice();
+  };
+  const snapEnergy = () => {
+    const { min, max, step } = bounds();
+    const v = Number(energyInput.value) || min;
+    energyInput.value = String(Math.min(max, Math.max(min, Math.round(v / step) * step)));
+    checkEnergy();
+  };
   root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((b) =>
     b.addEventListener("click", () => {
       energyInput.value = b.dataset.preset!;
-      renderPrice();
+      checkEnergy();
     }),
   );
-  energyInput.addEventListener("input", renderPrice);
+  energyInput.addEventListener("input", checkEnergy);
+  energyInput.addEventListener("blur", snapEnergy);
 
   const status = (state: "ready" | "paused" | "unknown", text: string) => {
     $("[data-status]").dataset.state = state;
@@ -130,7 +153,12 @@ if (root) {
 
   $("[data-form]").addEventListener("submit", async (e) => {
     e.preventDefault();
+    snapEnergy();
     showError("");
+    if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(receiverInput.value.trim())) {
+      showError("Enter the receiver: a TRON address starting with T, 34 characters.");
+      return;
+    }
     const button = $<HTMLButtonElement>("[data-create]");
     button.disabled = true;
     try {
