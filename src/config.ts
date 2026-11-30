@@ -19,3 +19,12 @@ export const RENT = {
   maxTrx: 10,
   support: "energy@troniti.com",
 };
+
+// Buy TRON Energy (orders in the main repo: src/troniti/zapbuy/orders.py): any receiver, any amount in
+// the range, 1 hour, the Rent rate. The order — and the exact amount to pay — comes from the API.
+export const BUY = {
+  minEnergy: 65_000,
+  maxEnergy: 1_000_000,
+  step: 1_000,
+  presets: [65_000, 131_000, 262_000, 524_000, 1_000_000],
+};

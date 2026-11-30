@@ -1,0 +1,217 @@
+// Buy TRON Energy — the page's client side: the live terms (GET /buy), the price as you type, the
+// order (POST /buy/quote → the exact amount to pay), paying it with TronLink, and the order's status
+// (GET /buy/orders/{code}, polled). The order code stays in the URL (#order=…), so a reload or a
+// shared link comes back to the same order. A bundled module: the CSP allows no inline script.
+import { API_URL } from "../config";
+
+type Terms = {
+  address: string | null;
+  ready: boolean;
+  unit_energy: number;
+  unit_price_sun: number;
+  max_now: number;
+  min_energy: number;
+  max_energy: number;
+  step: number;
+};
+type Order = {
+  code: string;
+  receiver: string;
+  energy: number;
+  pay_sun: number;
+  pay_address: string;
+  expires_at: string;
+  status: string;
+  payment_txid: string | null;
+  delegation_txids: string[];
+  refunded: boolean;
+};
+
+const root = document.querySelector<HTMLElement>("[data-buy]");
+if (root) {
+  const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const fmt = (n: number) => n.toLocaleString("en-US");
+  const trx = (sun: number) => `${Number((sun / 1_000_000).toFixed(6))}`;
+  let terms: Terms | null = null;
+  let order: Order | null = null;
+  let poll: number | undefined;
+  let tick: number | undefined;
+
+  const energyInput = $<HTMLInputElement>("[data-energy]");
+  const receiverInput = $<HTMLInputElement>("[data-receiver]");
+  const formError = $("[data-form-error]");
+
+  const unitPrice = () => (terms ? terms.unit_price_sun / terms.unit_energy : 2_500_000 / 65_500);
+  const renderPrice = () => {
+    const e = Number(energyInput.value) || 0;
+    // as the order will round it: up to 0.01 TRX (the order then adds its unique tail of a few SUN)
+    $("[data-price]").textContent = e ? (Math.ceil((e * unitPrice()) / 10_000) / 100).toFixed(2) : "—";
+  };
+  root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((b) =>
+    b.addEventListener("click", () => {
+      energyInput.value = b.dataset.preset!;
+      renderPrice();
+    }),
+  );
+  energyInput.addEventListener("input", renderPrice);
+
+  const status = (state: "ready" | "paused" | "unknown", text: string) => {
+    $("[data-status]").dataset.state = state;
+    $("[data-status-text]").textContent = text;
+  };
+  const showError = (text: string) => {
+    formError.textContent = text;
+    formError.classList.toggle("hidden", !text);
+  };
+
+  fetch(`${API_URL}/buy`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((t: Terms) => {
+      terms = t;
+      renderPrice();
+      if (t.ready) status("ready", `Ready — up to ${fmt(t.max_now)} energy in one order right now.`);
+      else status("paused", "Paused for a moment — please don't order now.");
+    })
+    .catch(() => status("unknown", "Live status unavailable — the service may still be running."));
+
+  // --- the order ---------------------------------------------------------------------------------
+  const progress = (text: string, tone: "info" | "ok" | "error" = "info", link?: [string, string]) => {
+    const el = $("[data-progress-text]");
+    el.textContent = text;
+    el.className = tone === "error" ? "text-negative" : tone === "ok" ? "text-text-soft" : "text-text-muted";
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link[0];
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "ml-1 underline";
+      a.textContent = link[1];
+      el.append(a);
+    }
+  };
+  const showOrder = (o: Order) => {
+    order = o;
+    $("[data-form]").classList.add("hidden");
+    $("[data-order]").classList.remove("hidden");
+    $("[data-code]").textContent = o.code.slice(0, 8);
+    root.querySelectorAll<HTMLElement>("[data-pay]").forEach((el) => (el.textContent = trx(o.pay_sun)));
+    $("[data-address]").textContent = o.pay_address;
+    const done = ["delivered", "refund_due"].includes(o.status);
+    $<HTMLButtonElement>("[data-tronlink]").classList.toggle("hidden", o.status !== "awaiting_payment");
+    if (o.status === "awaiting_payment") progress("Waiting for your payment…");
+    else if (o.status === "expired") progress("The quote expired unpaid. A late payment of the exact amount is still served if we can — or start a new order.");
+    else if (o.status === "delivering") progress("Payment received — delegating the energy…");
+    else if (o.status === "delivered")
+      progress(`Delivered ✓ ${fmt(o.energy)} energy is on the receiver for one hour.`, "ok",
+        o.delegation_txids[0] ? [`https://tronscan.org/#/transaction/${o.delegation_txids[0]}`, "View the delegation"] : undefined);
+    else if (o.status === "refund_due")
+      progress(o.refunded ? "We could not deliver — the payment has been refunded." : "We could not deliver — the payment will be refunded in full. Questions: energy@troniti.com.", "error");
+    if (done) window.clearInterval(poll);
+  };
+  const timer = () => {
+    if (!order) return;
+    const left = Math.max(0, new Date(order.expires_at).getTime() - Date.now());
+    const m = Math.floor(left / 60_000);
+    const s = Math.floor((left % 60_000) / 1000);
+    $("[data-timer]").textContent = order.status === "awaiting_payment" && left > 0 ? `pay within ${m}:${String(s).padStart(2, "0")}` : "";
+  };
+  const follow = (code: string) => {
+    window.clearInterval(poll);
+    window.clearInterval(tick);
+    const load = () =>
+      fetch(`${API_URL}/buy/orders/${encodeURIComponent(code)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(showOrder)
+        .catch(() => undefined);
+    load();
+    poll = window.setInterval(load, 3_000);
+    tick = window.setInterval(timer, 1_000);
+  };
+
+  $("[data-form]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    showError("");
+    const button = $<HTMLButtonElement>("[data-create]");
+    button.disabled = true;
+    try {
+      const r = await fetch(`${API_URL}/buy/quote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiver: receiverInput.value.trim(), energy: Number(energyInput.value) }),
+      });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        showError(typeof body.detail === "string" ? body.detail : "The order could not be created — try again.");
+        return;
+      }
+      history.replaceState(null, "", `#order=${body.code}`);
+      showOrder(body as Order);
+      follow(body.code);
+    } catch {
+      showError("The order could not be created — check your connection and try again.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("[data-new]").addEventListener("click", () => {
+    window.clearInterval(poll);
+    window.clearInterval(tick);
+    order = null;
+    history.replaceState(null, "", location.pathname);
+    $("[data-order]").classList.add("hidden");
+    $("[data-form]").classList.remove("hidden");
+  });
+
+  root.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      if (!order) return;
+      const what = b.dataset.copy === "pay" ? trx(order.pay_sun) : order.pay_address;
+      try {
+        await navigator.clipboard.writeText(what);
+        const label = b.textContent;
+        b.textContent = "Copied";
+        setTimeout(() => (b.textContent = label), 1500);
+      } catch {
+        /* selectable by hand */
+      }
+    }),
+  );
+
+  // Pay with TronLink: the exact amount from the connected wallet; the energy goes to the order's receiver.
+  const line = $("[data-send-status]");
+  const say = (text: string, tone: "info" | "error" | "ok" = "info") => {
+    line.textContent = text;
+    line.classList.toggle("text-negative", tone === "error");
+    line.classList.toggle("text-text-soft", tone === "ok");
+    line.classList.toggle("text-text-muted", tone === "info");
+  };
+  $<HTMLButtonElement>("[data-tronlink]").addEventListener("click", async (ev) => {
+    if (!order) return;
+    const button = ev.currentTarget as HTMLButtonElement;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    const link = w.tronLink;
+    try {
+      button.disabled = true;
+      if (link?.request) await link.request({ method: "tron_requestAccounts" });
+      const tw = link?.tronWeb || w.tronWeb;
+      if (!tw) return say("No TronLink here — send the exact amount from your wallet app, or open this page in TronLink.");
+      if (!tw.defaultAddress?.base58) return say("Unlock TronLink and allow troniti.com, then press the button again.", "error");
+      if (/nile|shasta/i.test(tw.fullNode?.host ?? "")) return say("TronLink is on a test network — switch it to TRON Mainnet first.", "error");
+      const res = await tw.trx.sendTransaction(order.pay_address, order.pay_sun);
+      if (res?.result || res?.txid) say("Sent ✓ — the order updates below as soon as the payment is on chain.", "ok");
+      else say("The payment was not sent. Nothing left your wallet.", "error");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/cancel|reject|declin/i.test(msg)) say("Cancelled in TronLink — nothing was sent.");
+      else say("TronLink could not send it. Try again, or send the exact amount by hand.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  const fromHash = location.hash.match(/^#order=([\w-]+)$/);
+  if (fromHash) follow(fromHash[1]);
+  renderPrice();
+}

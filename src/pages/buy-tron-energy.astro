@@ -1,0 +1,258 @@
+---
+// Buy TRON Energy — an order: any receiver, any amount from 65,000 to 1,000,000, 1 hour, at the Rent
+// rate (the main repo's src/troniti/zapbuy/orders.py). The page asks the API for an order
+// (POST /buy/quote), which carries the EXACT amount to pay; the ZapBuy service matches the payment by
+// it and delegates the energy to the receiver. Live parts: src/scripts/buy.ts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { BUY, RENT } from "../config";
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const steps = [
+  { t: "Enter the receiver and the amount", d: "Any activated TRON address, from 65,000 to 1,000,000 energy." },
+  { t: "Create the order", d: "We check a provider can fill it now — and give you the exact TRX to pay." },
+  { t: "Pay exactly that amount", d: "With TronLink, or from any wallet by hand. The exact amount is how we find your order." },
+  { t: "Energy lands on the receiver", d: "Delegated for one hour, usually within ~15 seconds of the payment." },
+];
+const faqs = [
+  {
+    q: "How is this different from Rent TRON Energy?",
+    a: "Rent sends the energy to the wallet that pays — no form at all. Buy lets you choose the receiver and any amount up to 1,000,000 energy.",
+  },
+  {
+    q: "Why must I pay the exact amount?",
+    a: "Each order gets its own amount, down to the last digits — that is how we know which order a payment is for. A different amount matches no order and has to be refunded by hand.",
+  },
+  {
+    q: "What does it cost?",
+    a: `${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)} energy for one hour, pro rata — the same rate as Rent. The page shows the exact price before you order.`,
+  },
+  {
+    q: "How long is an order valid?",
+    a: "Pay within 15 minutes. A late payment of the exact amount is still served when we can fill it; if not, it is refunded.",
+  },
+  {
+    q: "What if the energy doesn't arrive?",
+    a: `We refund the payment in full. Write to ${RENT.support} with the order number or the transaction hash.`,
+  },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+---
+
+<BaseLayout
+  title="Buy TRON Energy — any amount, any receiver, in seconds · troniti"
+  description={`Buy TRON energy for any address: from ${fmt(BUY.minEnergy)} to ${fmt(BUY.maxEnergy)} energy for one hour at ${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)}. Order, pay the exact amount, the energy lands in seconds.`}
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <Header />
+  <main data-buy class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    <div class="max-w-2xl">
+      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+        Buy <span class="text-accent">TRON Energy</span>
+      </h1>
+      <p class="mt-4 text-lg text-text-muted">
+        Any amount, any receiver — order, pay the exact TRX, and the energy lands on the address in seconds.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-5">
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-3" aria-label="Buy energy">
+        <div
+          data-status
+          data-state="checking"
+          class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
+        >
+          <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
+          <span data-status-text>Checking the live status…</span>
+        </div>
+
+        <form data-form class="mt-6 space-y-5">
+          <label class="block">
+            <span class="text-sm font-medium text-text-muted">Receiver address</span>
+            <input
+              data-receiver
+              required
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="T…"
+              class="mono mt-2 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
+            />
+          </label>
+          <div>
+            <span class="text-sm font-medium text-text-muted">Energy</span>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {
+                BUY.presets.map((n) => (
+                  <button
+                    type="button"
+                    data-preset={n}
+                    class="mono rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-accent"
+                  >
+                    {n >= 1_000_000 ? "1M" : `${n / 1000}k`}
+                  </button>
+                ))
+              }
+            </div>
+            <input
+              data-energy
+              type="number"
+              inputmode="numeric"
+              min={BUY.minEnergy}
+              max={BUY.maxEnergy}
+              step={BUY.step}
+              value={BUY.presets[0]}
+              class="mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
+            />
+            <p data-limit class="mt-2 text-xs text-text-muted">
+              {fmt(BUY.minEnergy)} to {fmt(BUY.maxEnergy)} energy, in steps of {fmt(BUY.step)}. One USDT transfer needs ~65k (131k to a new address).
+            </p>
+          </div>
+          <dl class="divide-y divide-border border-y border-border">
+            <div class="flex items-baseline justify-between py-4">
+              <dt class="text-sm text-text-muted">Duration</dt>
+              <dd class="mono">1 hour</dd>
+            </div>
+            <div class="flex items-baseline justify-between py-4">
+              <dt class="text-sm text-text-muted">Price</dt>
+              <dd class="mono text-2xl font-semibold text-accent"><span data-price>—</span> TRX</dd>
+            </div>
+          </dl>
+          <button
+            type="submit"
+            data-create
+            class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+          >
+            Create order
+          </button>
+          <p data-form-error class="hidden text-sm text-negative"></p>
+        </form>
+
+        <div data-order class="mt-6 hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-text-muted">Order <span data-code class="mono text-text-soft"></span></p>
+            <p data-timer class="mono text-xs text-text-muted"></p>
+          </div>
+          <div class="rounded-lg border border-border bg-bg px-4 py-3">
+            <p class="text-xs text-text-muted">Send exactly</p>
+            <div class="mt-1 flex items-baseline justify-between gap-3">
+              <span class="mono text-2xl font-semibold text-accent"><span data-pay></span> TRX</span>
+              <button type="button" data-copy="pay" class="text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">Copy</button>
+            </div>
+            <p class="mt-3 text-xs text-text-muted">to</p>
+            <div class="mt-1 flex items-center justify-between gap-3">
+              <span data-address class="mono min-w-0 break-all text-sm"></span>
+              <button type="button" data-copy="address" class="shrink-0 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">Copy</button>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-tronlink
+            class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+          >
+            Pay <span data-pay></span> TRX with TronLink
+          </button>
+          <p data-send-status class="text-center text-xs text-text-muted">
+            Or send exactly that amount from any wallet — not from an exchange. The energy goes to the receiver.
+          </p>
+          <div data-progress class="rounded-lg border border-border px-4 py-3 text-sm">
+            <span data-progress-text class="text-text-muted">Waiting for your payment…</span>
+          </div>
+          <button type="button" data-new class="text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
+            Start a new order
+          </button>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-2" aria-label="How it works">
+        <h2 class="font-semibold">How it works</h2>
+        <ol class="mt-5 space-y-5">
+          {
+            steps.map((s, i) => (
+              <li class="flex gap-3">
+                <span class="mono flex h-6 w-6 shrink-0 items-center justify-center rounded border border-accent text-xs text-accent">
+                  {i + 1}
+                </span>
+                <div>
+                  <p class="font-medium">{s.t}</p>
+                  <p class="mt-1 text-sm text-text-muted">{s.d}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="mt-6 border-t border-border pt-5">
+          <div class="flex items-center justify-between">
+            <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Support</p>
+            <span class="mono inline-flex items-center gap-1.5 text-xs text-live">
+              <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>24/7
+            </span>
+          </div>
+          <a
+            href={`mailto:${RENT.support}`}
+            class="mt-3 flex items-center gap-3 rounded-lg border border-border bg-bg px-4 py-3 transition-colors hover:border-accent"
+          >
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-accent" aria-hidden="true">
+              <svg viewBox="0 0 20 20" class="h-4 w-4" fill="currentColor"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h12a1.5 1.5 0 0 1 1.5 1.5v.3L10 10.3 2.5 5.8v-.3Zm0 2.05V14.5A1.5 1.5 0 0 0 4 16h12a1.5 1.5 0 0 0 1.5-1.5V7.55l-7.1 4.27a.75.75 0 0 1-.8 0L2.5 7.55Z" /></svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-medium">Email support</span>
+              <span class="mono block truncate text-xs text-text-muted">{RENT.support}</span>
+            </span>
+            <span class="text-text-muted" aria-hidden="true">›</span>
+          </a>
+          <p class="mt-4 text-xs text-text-muted">
+            Just paying for your own USDT transfer? <a href="/rent-tron-energy/" class="text-accent hover:text-accent-hover">Rent energy</a> — no form at all.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <section class="mt-16 max-w-3xl" aria-label="FAQ">
+      <h2 class="text-2xl font-bold tracking-tight">Questions</h2>
+      <div class="mt-6 divide-y divide-border rounded-xl border border-border bg-bg-card">
+        {
+          faqs.map((f) => (
+            <details class="group px-6 py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                {f.q}
+                <svg class="h-5 w-5 shrink-0 text-text-muted transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10 4a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 1 1-2 0v-4H5a1 1 0 1 1 0-2h4V5a1 1 0 0 1 1-1Z" />
+                </svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "../scripts/buy.ts";
+</script>
+
+<style>
+  [data-state="checking"] .status-dot,
+  [data-state="unknown"] .status-dot {
+    background: var(--color-text-muted);
+  }
+  [data-state="ready"] .status-dot {
+    background: var(--color-live);
+  }
+  [data-state="paused"] .status-dot {
+    background: var(--color-warning);
+  }
+  [data-state="paused"] {
+    color: var(--color-warning);
+  }
+  [data-state="ready"] {
+    color: var(--color-text-soft);
+  }
+</style>
