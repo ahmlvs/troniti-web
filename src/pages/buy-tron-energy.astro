@@ -83,30 +83,52 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
         </div>
 
         <form data-form novalidate class="mt-6 space-y-5">
-          <label class="block">
-            <span class="text-sm font-medium text-text-muted">Operation</span>
-            <select data-op class="mt-2 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent">
-              <option value="holder">USDT transfer — recipient holds USDT</option>
-              <option value="fresh">USDT transfer — new recipient, no USDT</option>
-              <option value="custom">An exact amount of energy</option>
-            </select>
-          </label>
+          <div>
+            <span class="text-sm font-medium text-text-muted">USDT transfers — or an exact amount</span>
+            <div class="mt-2 grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Operation">
+              {
+                [
+                  { v: "holder", t: "To a USDT holder", d: `${fmt(NETWORK.usdtToHolder)} energy` },
+                  { v: "fresh", t: "To a new address", d: `${fmt(NETWORK.usdtToNew)} energy` },
+                  { v: "custom", t: "Exact energy", d: "any amount" },
+                ].map((o) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    data-op={o.v}
+                    aria-checked={o.v === "holder" ? "true" : "false"}
+                    class="op flex flex-col justify-start rounded-lg border border-border bg-bg px-3 py-2.5 text-left transition-colors hover:border-text-muted"
+                  >
+                    <span class="block text-sm font-medium">{o.t}</span>
+                    <span class="mono block text-xs text-text-muted">{o.d}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
 
-          <label data-transfers-box class="block">
+          <div data-transfers-box>
             <span class="text-sm font-medium text-text-muted">Number of transfers</span>
-            <input
-              data-transfers
-              type="number"
-              inputmode="numeric"
-              min="1"
-              step="1"
-              value="1"
-              class="mono mt-2 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
-            />
+            <div class="mt-2 flex items-stretch gap-2">
+              <button type="button" data-step="-1" aria-label="One less"
+                class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">−</button>
+              <input
+                data-transfers
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                value="1"
+                aria-label="Number of transfers"
+                class="no-spin mono w-full rounded-lg border border-border bg-bg px-4 py-3 text-center text-sm outline-none focus:border-accent"
+              />
+              <button type="button" data-step="1" aria-label="One more"
+                class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">+</button>
+            </div>
             <p data-transfers-hint class="mt-2 text-xs text-text-muted">
               From 1 to <span data-max-transfers>15</span> in one order.
             </p>
-          </label>
+          </div>
 
           <div data-energy-box class="hidden">
             <span class="text-sm font-medium text-text-muted">Energy</span>
@@ -131,7 +153,7 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               max={BUY.maxEnergy}
               step={BUY.step}
               value={BUY.presets[0]}
-              class="mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
+              class="no-spin mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
             <p data-limit class="mt-2 text-xs text-text-muted">
               {fmt(BUY.minEnergy)} to {fmt(BUY.maxEnergy)} energy, in steps of {fmt(BUY.step)}.
@@ -144,10 +166,11 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               data-receiver
               autocomplete="off"
               spellcheck="false"
-              placeholder="T… — or leave it: the app uses your wallet"
+              placeholder="T…"
               class="mono mt-2 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
             <p data-receiver-error class="mt-2 hidden text-xs text-negative"></p>
+            <p class="mt-2 text-xs text-text-muted">Leave it empty and the app uses the wallet you sign in with.</p>
           </label>
 
           <div class="flex items-baseline justify-between border-t border-border pt-4">
@@ -290,6 +313,24 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
 </script>
 
 <style>
+  /* the operation chips: the chosen one carries the brand */
+  .op[aria-checked="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-bg-brand-soft);
+  }
+  .op[aria-checked="true"] span:first-child {
+    color: var(--color-accent);
+  }
+  /* number fields without the browser's spinners (the stepper and the snapping do it better) */
+  .no-spin::-webkit-outer-spin-button,
+  .no-spin::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-spin {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
   [data-state="checking"] .status-dot,
   [data-state="unknown"] .status-dot {
     background: var(--color-text-muted);

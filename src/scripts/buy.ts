@@ -20,14 +20,15 @@ if (root) {
   let terms: Terms | null = null;
   let receiverOk = true; // empty is fine: the app fills in the signed-in wallet
 
-  const opSelect = $<HTMLSelectElement>("[data-op]");
+  let current: Op = "holder";
+  const opButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-op]")];
   const transfersInput = $<HTMLInputElement>("[data-transfers]");
   const energyInput = $<HTMLInputElement>("[data-energy]");
   const receiverInput = $<HTMLInputElement>("[data-receiver]");
   const receiverError = $("[data-receiver-error]");
   const go = $<HTMLAnchorElement>("[data-continue]");
 
-  const op = () => opSelect.value as Op;
+  const op = () => current;
   const perTransfer = () => (op() === "fresh" ? NETWORK.usdtToNew : NETWORK.usdtToHolder);
   const maxEnergy = () => terms?.max_energy ?? BUY.maxEnergy;
   const maxTransfers = () => Math.floor(maxEnergy() / perTransfer());
@@ -102,8 +103,23 @@ if (root) {
     energyInput.value = String(Math.min(maxEnergy(), Math.max(minEnergy(), Math.round(v / step()) * step())));
     update();
   });
-  [opSelect, transfersInput, energyInput].forEach((el) => el.addEventListener("input", update));
-  opSelect.addEventListener("change", update);
+  [transfersInput, energyInput].forEach((el) => el.addEventListener("input", update));
+  opButtons.forEach((b) =>
+    b.addEventListener("click", () => {
+      current = b.dataset.op as Op;
+      opButtons.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      if (current !== "custom") transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, Number(transfersInput.value) || 1)));
+      update();
+    }),
+  );
+  // the stepper: one less / one more, within 1..the most one order carries
+  root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const v = (Math.round(Number(transfersInput.value)) || 1) + Number(b.dataset.step);
+      transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, v)));
+      update();
+    }),
+  );
   root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((b) =>
     b.addEventListener("click", () => {
       energyInput.value = b.dataset.preset!;
