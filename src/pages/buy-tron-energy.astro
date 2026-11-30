@@ -22,7 +22,11 @@ const faqs = [
   },
   {
     q: "Why must I pay the exact amount?",
-    a: "Each order gets its own amount, down to the last digits — that is how we know which order a payment is for. A different amount matches no order and has to be refunded by hand.",
+    a: "Each order gets its own amount, down to the last digits — that is how we know which order a payment is for. A different amount matches no order: it is refunded by hand minus a 1 TRX refund fee.",
+  },
+  {
+    q: "How do refunds work?",
+    a: "If we cannot deliver an order you paid correctly, the payment is refunded in full. A payment that matches no order is your mistake to fix: it is refunded minus a 1 TRX fee, which covers sending it back — anything under 1 TRX is kept.",
   },
   {
     q: "What does it cost?",
