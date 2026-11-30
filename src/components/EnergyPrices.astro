@@ -8,7 +8,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const trx2 = (sun: number) => (Math.round(sun / 10_000) / 100).toFixed(2);
 const rows = [
   { what: "1 USDT transfer", needed: NETWORK.usdtToHolder, energy: RENT.unitEnergy },
-  { what: "1 to a new address", needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
+  { what: "1 USDT transfer to a new address", needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
   { what: "10 USDT transfers", needed: 10 * NETWORK.usdtToHolder, energy: toOrderEnergy(10 * NETWORK.usdtToHolder) },
   { what: `${fmt(BUY.maxEnergy)} energy`, needed: BUY.maxEnergy, energy: BUY.maxEnergy },
 ].map((r) => {

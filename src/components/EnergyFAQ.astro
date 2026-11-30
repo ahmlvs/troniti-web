@@ -1,7 +1,7 @@
 ---
 // The homepage FAQ (landing v2): energy only, as every energy seller's — staking has its own on /tron-staking/.
 // Rendered with FAQPage JSON-LD (data, never run — the CSP's script-src does not touch it).
-import { BUY, NETWORK, RENT, STAKING, ourPriceTrx } from "../config";
+import { BUY, NETWORK, RENT, STAKING, SUPPORT, ourPriceTrx } from "../config";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const burn = (Math.round((NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy) / 10_000) / 100).toFixed(2);
@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: "What if the energy doesn't arrive?",
-    a: `If we cannot deliver, your payment is refunded in full. Support: ${RENT.support}.`,
+    a: `If we cannot deliver, your payment is refunded in full. Support, 24/7: @${SUPPORT.telegram} on Telegram or ${SUPPORT.email}.`,
   },
   {
     q: "I hold TRX — can it earn from energy too?",

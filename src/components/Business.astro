@@ -1,4 +1,5 @@
 ---
+import { SUPPORT } from "../config";
 // For business (landing v2, a sketch — founder, 2026-11-30: say what we offer, then "talk to us"): the Energy
 // Autopilot of the exchange plan (§7.2) — a covered wallet kept in energy ahead of its transfers, billed by what
 // it used. Being piloted; the page asks for a conversation, not a sign-up.
@@ -7,7 +8,7 @@ const offer = [
   { t: "Pay for what was used", d: "A volume rate for the energy your transfers actually took, and a monthly statement of every one." },
   { t: "A service level", d: "If a transfer burns TRX on our watch, it is credited on the statement." },
 ];
-const mail = "mailto:energy@troniti.com?subject=" + encodeURIComponent("Energy for business");
+const mail = `mailto:${SUPPORT.email}?subject=` + encodeURIComponent("Energy for business");
 ---
 
 <section id="business" class="border-t border-border px-6 py-20 sm:py-24">
@@ -37,8 +38,10 @@ const mail = "mailto:energy@troniti.com?subject=" + encodeURIComponent("Energy f
         data-cta="business-mail"
         class="inline-block rounded-lg border border-accent/60 px-6 py-3 font-medium text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
       >
-        Write to us — energy@troniti.com
+        Write to us — {SUPPORT.email}
       </a>
+      <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" data-cta="business-telegram"
+         class="text-sm font-medium text-accent hover:underline">or on Telegram — @{SUPPORT.telegram}</a>
       <p class="text-sm text-text-muted">Tell us the wallet and your daily transfers — we come back with a price.</p>
     </div>
   </div>

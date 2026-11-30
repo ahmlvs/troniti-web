@@ -29,6 +29,13 @@ export const RENT = {
   support: "energy@troniti.com",
 };
 
+// Support for the energy products (founder, 2026-11-30): Telegram first, email beside it.
+export const SUPPORT = {
+  telegram: "tronitisupport",
+  telegramUrl: "https://t.me/tronitisupport",
+  email: RENT.support,
+};
+
 // Buy TRON Energy (orders in the main repo: src/troniti/zapbuy/orders.py): any receiver, any amount in
 // the range, 1 hour, the Rent rate. The order — and the exact amount to pay — comes from the API.
 export const BUY = {
