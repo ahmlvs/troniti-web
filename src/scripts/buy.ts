@@ -3,6 +3,7 @@
 // (GET /buy/orders/{code}, polled). The order code stays in the URL (#order=…), so a reload or a
 // shared link comes back to the same order. A bundled module: the CSP allows no inline script.
 import { API_URL, BUY } from "../config";
+import { cleanAddress, isTronAddress } from "../lib/tronAddress";
 
 type Terms = {
   address: string | null;
@@ -76,13 +77,40 @@ if (root) {
     const { min, max, step } = bounds();
     return Number.isInteger(v) && v >= min && v <= max && v % step === 0;
   };
+  // "Create order" opens only when the receiver is a real TRON address (checksum included), the amount
+  // follows its rule, and the service is not paused.
+  let receiverOk = false;
+  const updateCreate = () => {
+    const ok = receiverOk && validEnergy(Number(energyInput.value)) && (terms === null || terms.ready);
+    $<HTMLButtonElement>("[data-create]").disabled = !ok;
+  };
   const checkEnergy = () => {
     const ok = validEnergy(Number(energyInput.value));
     $("[data-limit]").classList.toggle("text-negative", !ok);
     $("[data-limit]").classList.toggle("text-text-muted", ok);
-    $<HTMLButtonElement>("[data-create]").disabled = !ok;
+    updateCreate();
     renderPrice();
   };
+  const receiverError = $("[data-receiver-error]");
+  const checkReceiver = async (final: boolean) => {
+    const cleaned = cleanAddress(receiverInput.value);
+    if (cleaned !== receiverInput.value) receiverInput.value = cleaned;
+    const ok = cleaned ? await isTronAddress(cleaned) : false;
+    if (receiverInput.value !== cleaned) return; // typed on meanwhile — a newer check decides
+    receiverOk = ok;
+    // While typing, speak up only once it cannot become an address (a wrong character, too long) or is
+    // complete but wrong; on leaving the field, about anything that is not an address.
+    const hopeless = !/^T?[1-9A-HJ-NP-Za-km-z]*$/.test(cleaned) || cleaned.length > 34;
+    const show = Boolean(cleaned) && !ok && (final || hopeless || cleaned.length === 34);
+    receiverError.textContent = !show ? "" : cleaned.length === 34 && !hopeless
+      ? "This address has a typo — its checksum does not match. Copy it again."
+      : "Not a TRON address — it starts with T and has 34 characters.";
+    receiverError.classList.toggle("hidden", !show);
+    receiverInput.classList.toggle("border-negative", show);
+    updateCreate();
+  };
+  receiverInput.addEventListener("input", () => void checkReceiver(false));
+  receiverInput.addEventListener("blur", () => void checkReceiver(true));
   const snapEnergy = () => {
     const { min, max, step } = bounds();
     const v = Number(energyInput.value) || min;
@@ -112,6 +140,7 @@ if (root) {
     .then((t: Terms) => {
       terms = t;
       renderPrice();
+      updateCreate();
       if (t.ready) status("ready", `Ready — up to ${fmt(t.max_now)} energy in one order right now.`);
       else status("paused", "Paused for a moment — please don't order now.");
     })
@@ -141,6 +170,7 @@ if (root) {
     $("[data-address]").textContent = o.pay_address;
     const done = ["delivered", "refund_due"].includes(o.status);
     $<HTMLButtonElement>("[data-tronlink]").classList.toggle("hidden", o.status !== "awaiting_payment");
+    timer();
     if (o.status === "awaiting_payment") progress("Waiting for your payment…");
     else if (o.status === "expired") progress("The quote expired unpaid. A late payment of the exact amount is still served if we can — or start a new order.");
     else if (o.status === "delivering") progress("Payment received — delegating the energy…");
@@ -189,10 +219,8 @@ if (root) {
     e.preventDefault();
     snapEnergy();
     showError("");
-    if (!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(receiverInput.value.trim())) {
-      showError("Enter the receiver: a TRON address starting with T, 34 characters.");
-      return;
-    }
+    await checkReceiver(true);
+    if (!receiverOk) return;
     const button = $<HTMLButtonElement>("[data-create]");
     button.disabled = true;
     try {
@@ -281,5 +309,10 @@ if (root) {
     history.replaceState(null, "", `#order=${resume}`);
     follow(resume);
   }
+  // a link to another order opened on this page changes only the #: follow it
+  window.addEventListener("hashchange", () => {
+    const m = location.hash.match(/^#order=([\w-]+)$/);
+    if (m && m[1] !== order?.code) follow(m[1]);
+  });
   renderPrice();
 }
