@@ -1,0 +1,238 @@
+---
+// Rent TRON Energy — "send TRX, get energy" (the ZapBuy service in the main repo:
+// src/troniti/zapbuy, troniti-zapbuy.service). The terms are build-time constants (src/config.ts);
+// the live "ready / paused" comes from api.troniti.com/zapbuy (src/scripts/rent.ts). The QR code
+// is rendered here at build time — an SVG, no script.
+import QRCode from "qrcode";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { RENT } from "../config";
+
+const qrSvg = await QRCode.toString(RENT.address, {
+  type: "svg",
+  margin: 1,
+  color: { dark: "#0d0f14", light: "#ffffff" },
+});
+const maxUnits = Math.floor(RENT.maxTrx / RENT.unitPriceTrx);
+const presets = Array.from({ length: maxUnits }, (_, i) => i + 1);
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+const steps = [
+  { t: "Pick the transfers", d: "One unit covers one USDT transfer to a wallet that already holds USDT." },
+  {
+    t: "Send exactly that TRX",
+    d: "From your own wallet — TronLink, Trust, any TRON wallet. Not from an exchange.",
+  },
+  {
+    t: "Energy lands on your wallet",
+    d: "Delegated to the wallet that sent the TRX, usually within ~15 seconds.",
+  },
+  { t: "Send your USDT", d: "The energy is yours for one hour. The transfer burns no TRX for energy." },
+];
+
+const faqs = [
+  {
+    q: "How much energy does a USDT transfer need?",
+    a: `64,285 to a wallet that already holds USDT, 130,285 to one that has never held it. One unit (${fmt(RENT.unitEnergy)}) covers the first; two units (${fmt(2 * RENT.unitEnergy)}) cover the second.`,
+  },
+  {
+    q: "Where does the energy go?",
+    a: "To the wallet that sent the TRX. Pay from the same wallet you will send the USDT from.",
+  },
+  {
+    q: "Can I pay from an exchange?",
+    a: "No. A withdrawal comes from the exchange's own wallet, so the energy would go to the exchange — and such a payment is not refunded.",
+  },
+  {
+    q: `What if I send less than ${RENT.unitPriceTrx} TRX?`,
+    a: `Nothing is delegated, and the payment is not refunded. ${RENT.unitPriceTrx} TRX is the minimum.`,
+  },
+  {
+    q: "What if I send more?",
+    a: `Any amount from ${RENT.unitPriceTrx} to ${RENT.maxTrx} TRX buys proportional energy (${RENT.unitPriceTrx} TRX → ${fmt(RENT.unitEnergy)}, ${2 * RENT.unitPriceTrx} TRX → ${fmt(2 * RENT.unitEnergy)}). Above ${RENT.maxTrx} TRX in one payment you get energy for ${RENT.maxTrx} TRX and the rest is refunded.`,
+  },
+  {
+    q: "How long does the energy last?",
+    a: "One hour from delivery. Energy left unused when the hour ends is not refunded.",
+  },
+  {
+    q: "What about bandwidth?",
+    a: "A USDT transfer also needs about 345 bandwidth. Every activated wallet gets 600 free each day — enough for one transfer; past that, the network burns about 0.35 TRX. Energy rental does not include bandwidth.",
+  },
+  {
+    q: "What if the energy doesn't arrive?",
+    a: `If we cannot deliver, your payment is refunded in full. Write to ${RENT.support} with the transaction hash.`,
+  },
+  {
+    q: "Is it safe?",
+    a: "You only send TRX to a public address; nobody asks for your keys or a signature. The energy arrives as a standard on-chain delegation you can check on TronScan.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Rent TRON Energy — energy for a USDT transfer in seconds · troniti"
+  description={`Send ${RENT.unitPriceTrx} TRX, get ${fmt(RENT.unitEnergy)} TRON energy on the same wallet in about 15 seconds — enough for one USDT transfer. No sign-up, no wallet connection.`}
+>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <Header />
+  <main class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    <div class="max-w-2xl">
+      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+        Rent <span class="text-accent">TRON Energy</span>
+      </h1>
+      <p class="mt-4 text-lg text-text-muted">
+        Send TRX to one address — energy for your USDT transfer lands on the same wallet in seconds.
+        No sign-up, no wallet connection.
+      </p>
+    </div>
+
+    <div data-rent class="mt-10 grid gap-6 lg:grid-cols-5">
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-3" aria-label="Rent energy">
+        <div
+          data-status
+          data-state="checking"
+          class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
+        >
+          <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
+          <span data-status-text>Checking the live status…</span>
+        </div>
+
+        <h2 class="mt-6 text-sm font-medium text-text-muted">USDT transfers</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {
+            presets.map((n) => (
+              <button
+                type="button"
+                data-units={n}
+                aria-pressed={n === 1 ? "true" : "false"}
+                class="mono rounded-lg border border-border px-4 py-2 text-sm transition-colors hover:border-accent"
+              >
+                {n}
+              </button>
+            ))
+          }
+        </div>
+        <p class="mt-3 text-xs text-text-muted">
+          Sending to a wallet that has never held USDT? That transfer takes 2 units.
+        </p>
+
+        <dl class="mt-6 divide-y divide-border border-y border-border">
+          <div class="flex items-baseline justify-between py-4">
+            <dt class="text-sm text-text-muted">Energy</dt>
+            <dd class="mono text-lg">
+              <span data-energy>{fmt(RENT.unitEnergy)}</span>
+              <span class="text-sm text-text-muted"> / 1 hour</span>
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-4">
+            <dt class="text-sm text-text-muted">Send exactly</dt>
+            <dd class="flex items-baseline gap-3">
+              <span class="mono text-2xl font-semibold text-accent"><span data-pay>{RENT.unitPriceTrx}</span> TRX</span>
+              <button type="button" data-copy="pay" class="text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
+                Copy
+              </button>
+            </dd>
+          </div>
+        </dl>
+
+        <h2 class="mt-6 text-sm font-medium text-text-muted">To this address</h2>
+        <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-bg px-4 py-3">
+          <span class="mono min-w-0 break-all text-sm">{RENT.address}</span>
+          <button type="button" data-copy="address" class="shrink-0 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
+            Copy
+          </button>
+        </div>
+        <details class="mt-3">
+          <summary class="cursor-pointer text-xs text-text-muted hover:text-text">Show QR code</summary>
+          <div class="mt-3 w-44 rounded-lg bg-white p-2" set:html={qrSvg} />
+        </details>
+        <p class="mt-6 text-xs leading-relaxed text-text-muted">
+          Minimum {RENT.unitPriceTrx} TRX — less is not refunded. Up to {RENT.maxTrx} TRX per payment. From your own
+          wallet only, never an exchange. Problems: <a href={`mailto:${RENT.support}`} class="underline">{RENT.support}</a>.
+        </p>
+      </section>
+
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-2" aria-label="How it works">
+        <h2 class="font-semibold">How it works</h2>
+        <ol class="mt-5 space-y-5">
+          {
+            steps.map((s, i) => (
+              <li class="flex gap-3">
+                <span class="mono flex h-6 w-6 shrink-0 items-center justify-center rounded border border-accent text-xs text-accent">
+                  {i + 1}
+                </span>
+                <div>
+                  <p class="font-medium">{s.t}</p>
+                  <p class="mt-1 text-sm text-text-muted">{s.d}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6 border-t border-border pt-5 text-sm text-text-muted">
+          Run by troniti — non-custodial TRON yield, where every delegation is a public transaction.{" "}
+          <a href="/#proof" class="text-accent hover:text-accent-hover">See the proof →</a>
+        </p>
+      </section>
+    </div>
+
+    <section class="mt-16 max-w-3xl" aria-label="FAQ">
+      <h2 class="text-2xl font-bold tracking-tight">Questions</h2>
+      <div class="mt-6 divide-y divide-border rounded-xl border border-border bg-bg-card">
+        {
+          faqs.map((f) => (
+            <details class="group px-6 py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                {f.q}
+                <svg class="h-5 w-5 shrink-0 text-text-muted transition-transform group-open:rotate-45" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10 4a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 1 1-2 0v-4H5a1 1 0 1 1 0-2h4V5a1 1 0 0 1 1-1Z" />
+                </svg>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "../scripts/rent.ts";
+</script>
+
+<style>
+  [data-state="checking"] .status-dot,
+  [data-state="unknown"] .status-dot {
+    background: var(--color-text-muted);
+  }
+  [data-state="ready"] .status-dot {
+    background: var(--color-live);
+  }
+  [data-state="paused"] .status-dot {
+    background: var(--color-warning);
+  }
+  [data-state="paused"] {
+    color: var(--color-warning);
+  }
+  [data-state="ready"] {
+    color: var(--color-text-soft);
+  }
+  button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+</style>
