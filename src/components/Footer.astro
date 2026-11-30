@@ -1,5 +1,6 @@
 ---
 import Logo from "./Logo.astro";
+import { BUY_APP_URL } from "../config";
 
 const year = new Date().getFullYear();
 ---
@@ -8,17 +9,24 @@ const year = new Date().getFullYear();
   <div class="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center">
     <Logo size="sm" />
 
-    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-muted">
-      <a href="/#yield" class="transition-colors hover:text-text">Where the yield comes from</a>
-      <a href="/#how" class="transition-colors hover:text-text">How it works</a>
-      <a href="/#trust" class="transition-colors hover:text-text">Trust model</a>
-      <a href="/#engine" class="transition-colors hover:text-text">The engine</a>
-      <a href="/#pricing" class="transition-colors hover:text-text">Pricing</a>
-      <a href="/#proof" class="transition-colors hover:text-text">Proof</a>
+    {/* energy first, staking second (landing v2) */}
+    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-muted" aria-label="Energy">
+      <a href="/rent-tron-energy/" class="transition-colors hover:text-text">Rent TRON Energy</a>
+      <a href={BUY_APP_URL} data-open-app="footer-buy" class="transition-colors hover:text-text">Buy TRON Energy</a>
+      <a href="/buy-tron-energy/" class="transition-colors hover:text-text">Energy calculator</a>
+      <a href="/#prices" class="transition-colors hover:text-text">Prices</a>
+      <a href="/#business" class="transition-colors hover:text-text">For business</a>
       <a href="/#faq" class="transition-colors hover:text-text">FAQ</a>
       <a href="/learn/" class="transition-colors hover:text-text">Learn</a>
-      <a href="/rent-tron-energy/" class="transition-colors hover:text-text">Rent TRON Energy</a>
-      <a href="/buy-tron-energy/" class="transition-colors hover:text-text">Buy TRON Energy</a>
+    </nav>
+    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-muted" aria-label="Staking">
+      <a href="/tron-staking/" class="transition-colors hover:text-text">TRON Staking</a>
+      <a href="/tron-staking/#yield" class="transition-colors hover:text-text">Where the yield comes from</a>
+      <a href="/tron-staking/#how" class="transition-colors hover:text-text">How it works</a>
+      <a href="/tron-staking/#trust" class="transition-colors hover:text-text">Trust model</a>
+      <a href="/tron-staking/#engine" class="transition-colors hover:text-text">The engine</a>
+      <a href="/tron-staking/#pricing" class="transition-colors hover:text-text">Pricing</a>
+      <a href="/tron-staking/#proof" class="transition-colors hover:text-text">Proof</a>
     </nav>
 
     <nav class="flex items-center gap-5">
@@ -63,7 +71,7 @@ const year = new Date().getFullYear();
     </nav>
 
     <p class="text-sm text-text-muted">
-      &copy; {year} troniti · non-custodial TRON yield operator · built by{" "}
+      &copy; {year} troniti · TRON energy & non-custodial staking · built by{" "}
       <a
         href="https://aaadevs.com"
         target="_blank"

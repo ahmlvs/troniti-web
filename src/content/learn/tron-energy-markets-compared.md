@@ -76,7 +76,7 @@ small fills because it charges no flat; and when rates float, the spread between
 venues' *net* prices is what decides where the next delegation goes.
 
 Doing this by hand means watching three books, three fee models and three floors,
-daily. That comparison shopping is a big part of what [the engine](/#engine) automates
+daily. That comparison shopping is a big part of what [the engine](/tron-staking/#engine) automates
 — every fill is priced net-of-cut before it's placed.
 
 New to the mechanism itself? Start with

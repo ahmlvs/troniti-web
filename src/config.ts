@@ -5,6 +5,15 @@ export const APP_URL =
   import.meta.env.PUBLIC_APP_URL ??
   (import.meta.env.DEV ? "http://localhost:5173" : "https://app.troniti.com");
 
+// Deep links into the app: Buy (any amount, any receiver) and the staking dashboard (Seller Partner). Signed out,
+// the app's sign-in returns there (`?next=`).
+export const BUY_APP_URL = `${APP_URL}/buy`;
+export const STAKING_APP_URL = `${APP_URL}/dashboard`;
+
+// The yield the staking page quotes, BEFORE our 2% fee (founder, 2026-11-30: 12%, to be reworked separately):
+// voting ~3.3% + energy rental ~8.7%.
+export const STAKING = { yieldPct: 12, votingPct: 3.3, energyPct: 8.7, feePct: 2 };
+
 // The public API (api.troniti.com): the Rent TRON Energy page reads the ZapBuy service's live
 // status from it (GET /zapbuy). Override with PUBLIC_API_URL for a local API.
 export const API_URL = import.meta.env.PUBLIC_API_URL ?? "https://api.troniti.com";

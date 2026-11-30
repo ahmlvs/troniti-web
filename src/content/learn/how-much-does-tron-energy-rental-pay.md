@@ -67,7 +67,7 @@ what the machine earns at current prices", re-measured every day.
 
 ## Seeing your own number
 
-Generic math only goes so far — the [dashboard](/#how) reads your actual stake and
+Generic math only goes so far — the [dashboard](/tron-staking/#how) reads your actual stake and
 shows what it produces, and every rental it books is backed by an on-chain payout you
 can verify. For the mechanism behind all of this, start at
 [how TRON energy rental works](/learn/how-tron-energy-rental-works/).

@@ -56,7 +56,7 @@ you sign?**
 A safe operator permission allows exactly five operations — stake, vote, claim,
 delegate, reclaim — and nothing else. No `Transfer`. No `UnfreezeBalanceV2`. No
 `AccountPermissionUpdate`. It's inspectable on-chain and revocable with your own key at
-any second. ([Here's ours, as a live example.](/#trust))
+any second. ([Here's ours, as a live example.](/tron-staking/#trust))
 
 With a grant shaped like that, the worst cases are narrow:
 

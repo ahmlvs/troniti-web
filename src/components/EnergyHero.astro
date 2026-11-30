@@ -1,0 +1,95 @@
+---
+// The homepage's first screen (landing v2, 2026-11-30): Rent TRON Energy, as every energy seller leads — the H1
+// for search, our price against what the network burns, two doors (Rent → its page, Buy → the app) and the live
+// status of the ZapBuy service (src/scripts/home.ts reads api.troniti.com/zapbuy).
+import { BUY_APP_URL, NETWORK, RENT, STAKING } from "../config";
+
+const burn = (Math.round((NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy) / 10_000) / 100).toFixed(2);
+const chips = ["No sign-up · no KYC", "Energy in ~15 seconds", "Refunded in full if we can't deliver", "Every delegation on chain"];
+---
+
+<section class="relative overflow-hidden px-6 pb-16 pt-14 sm:pb-24 sm:pt-20">
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,_rgba(247,148,29,0.10)_0%,_transparent_70%)]"
+  >
+  </div>
+
+  <div class="relative mx-auto max-w-3xl text-center">
+    <p class="mono mb-6 text-sm tracking-wide text-text-muted">
+      <span class="text-live">$</span> tron energy · from {RENT.unitPriceTrx} TRX
+    </p>
+
+    <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-7xl">
+      Rent <span class="text-accent">TRON Energy</span>
+    </h1>
+    <p class="mx-auto mt-5 max-w-2xl text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+      Send USDT for <span class="mono text-accent">{RENT.unitPriceTrx} TRX</span>, not <span class="mono">{burn}</span>.
+    </p>
+    <p class="mx-auto mt-5 max-w-xl text-balance text-lg text-text-muted">
+      Energy for a USDT transfer in about 15 seconds: send TRX, get energy — no sign-up. Need more, or for another
+      address? Buy any amount. Hold TRX? Stake it for ~{STAKING.yieldPct}%.
+    </p>
+
+    <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a
+        href="/rent-tron-energy/"
+        data-cta="hero-rent"
+        class="w-full rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
+      >
+        Rent energy — {RENT.unitPriceTrx} TRX
+      </a>
+      <a
+        href={BUY_APP_URL}
+        data-open-app="hero-buy"
+        class="w-full rounded-lg border border-border px-6 py-3 font-medium text-text transition-colors hover:border-text-muted sm:w-auto"
+      >
+        Buy any amount
+      </a>
+    </div>
+    <a href="/tron-staking/" class="mt-4 inline-block text-sm text-text-muted underline-offset-4 hover:text-text hover:underline">
+      Hold TRX? Earn ~{STAKING.yieldPct}% staking it →
+    </a>
+
+    <div class="mt-10 flex flex-col items-center gap-3">
+      <div
+        data-status
+        data-state="checking"
+        class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
+      >
+        <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
+        <span data-status-text>Checking the live status…</span>
+      </div>
+      <p class="mono text-sm text-text-muted">
+        One USDT transfer: <span class="text-accent">{RENT.unitPriceTrx} TRX</span> with troniti energy vs{" "}
+        <span class="text-text">{burn} TRX</span> burned
+      </p>
+    </div>
+
+    <ul class="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-2">
+      {
+        chips.map((c) => (
+          <li class="rounded-full border border-border bg-bg-card px-3 py-1 text-xs text-text-muted">{c}</li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  [data-state="checking"] .status-dot,
+  [data-state="unknown"] .status-dot {
+    background: var(--color-text-muted);
+  }
+  [data-state="ready"] .status-dot {
+    background: var(--color-live);
+  }
+  [data-state="paused"] .status-dot {
+    background: var(--color-warning);
+  }
+  [data-state="paused"] {
+    color: var(--color-warning);
+  }
+  [data-state="ready"] {
+    color: var(--color-text-soft);
+  }
+</style>

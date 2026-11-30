@@ -1,11 +1,13 @@
 ---
-import { APP_URL } from "../config";
+import { STAKING, STAKING_APP_URL } from "../config";
 
 // Screen 7 of the question ladder: "what do I earn, what does it cost?" One
 // ledger card runs the 100k-TRX example on both sides; the fee is the only
 // fixed number. Replaces the old Yield section (duplicated screen 3's split)
-// and the Pricing section (merged here). Figures: 3.3% + 11.9% ≈ 15.2%, fee
-// 2%/yr flat.
+// and the Pricing section (merged here). Figures from config STAKING: 3.3% + 8.7%
+// ≈ 12% before the fee (founder, 2026-11-30), fee 2%/yr flat.
+const example = 100_000;
+const trx = (pct: number) => `~${Math.round((example * pct) / 100).toLocaleString("en-US")}`;
 ---
 
 <section id="pricing" class="border-t border-border px-6 py-20 sm:py-24">
@@ -28,23 +30,23 @@ import { APP_URL } from "../config";
       <div class="mono p-5 text-sm sm:p-6 sm:text-base">
         <div class="flex items-baseline justify-between gap-4">
           <span class="text-text-soft">voting rewards</span>
-          <span class="shrink-0 whitespace-nowrap">~3,300 <span class="text-text-muted">TRX/yr</span></span>
+          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.votingPct)} <span class="text-text-muted">TRX/yr</span></span>
         </div>
         <div class="mt-2 flex items-baseline justify-between gap-4">
           <span class="text-text-soft">energy rental</span>
-          <span class="shrink-0 whitespace-nowrap">~11,900 <span class="text-text-muted">TRX/yr</span></span>
+          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.energyPct)} <span class="text-text-muted">TRX/yr</span></span>
         </div>
         <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-3">
           <span>the model earns</span>
-          <span class="shrink-0 whitespace-nowrap font-bold">~15,200 <span class="font-normal text-text-muted">TRX/yr</span></span>
+          <span class="shrink-0 whitespace-nowrap font-bold">{trx(STAKING.yieldPct)} <span class="font-normal text-text-muted">TRX/yr</span></span>
         </div>
         <div class="mt-2 flex items-baseline justify-between gap-4">
           <span class="text-text-soft">troniti fee (2%)</span>
-          <span class="shrink-0 whitespace-nowrap text-text-muted">−2,000 TRX/yr</span>
+          <span class="shrink-0 whitespace-nowrap text-text-muted">−{Math.round((example * STAKING.feePct) / 100).toLocaleString("en-US")} TRX/yr</span>
         </div>
         <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-3 font-bold">
           <span>yours to keep</span>
-          <span class="shrink-0 whitespace-nowrap text-accent">~13,200 <span class="font-normal">TRX/yr</span></span>
+          <span class="shrink-0 whitespace-nowrap text-accent">{trx(STAKING.yieldPct - STAKING.feePct)} <span class="font-normal">TRX/yr</span></span>
         </div>
       </div>
     </div>
@@ -57,11 +59,11 @@ import { APP_URL } from "../config";
     {/* mid-page beat #2: after the money math */}
     <div class="mt-10 text-center">
       <a
-        href={APP_URL}
-        data-open-app="math"
+        href={STAKING_APP_URL}
+        data-open-app="staking-math"
         class="inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
       >
-        Connect wallet
+        Start staking
       </a>
     </div>
   </div>

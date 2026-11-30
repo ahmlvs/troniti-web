@@ -91,8 +91,8 @@ restaking them, re-voting, watching several markets' prices, filling orders at s
 rates, reclaiming expired delegations — and budgeting bandwidth so none of it burns
 your TRX on fees. Every day.
 
-That's the job [troniti's engine](/#engine) automates, through a
-[restricted on-chain permission](/#trust) that can stake, vote, claim and delegate —
+That's the job [troniti's engine](/tron-staking/#engine) automates, through a
+[restricted on-chain permission](/tron-staking/#trust) that can stake, vote, claim and delegate —
 and can never move funds. But the mechanism above is just TRON: you can run it
 yourself, and you should understand it either way before granting anyone anything.
 
@@ -106,7 +106,7 @@ goes back to earning plain voting rewards.
 
 The real thing to check is *what you sign*: a proper operator permission allows exactly
 five operations — stake, vote, claim, delegate, reclaim — and nothing else. No
-transfers, no unstaking, no account changes. [Here's ours, verifiable on-chain.](/#trust)
+transfers, no unstaking, no account changes. [Here's ours, verifiable on-chain.](/tron-staking/#trust)
 
 The longer version, risk by risk:
 [Is renting out TRON energy safe?](/learn/is-renting-out-tron-energy-safe/)

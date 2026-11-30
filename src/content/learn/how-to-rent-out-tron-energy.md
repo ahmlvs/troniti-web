@@ -65,7 +65,7 @@ simply evaporates unearned.
 
 ## The alternative to the discipline
 
-That loop is exactly what [troniti's engine](/#engine) runs automatically — same
+That loop is exactly what [troniti's engine](/tron-staking/#engine) runs automatically — same
 steps, priced net-of-cut, verified on-chain, every day. If you hand it to any
 operator (us included), read the grant first:
 [how to verify what a TRON permission can do](/learn/verify-tron-permission/).

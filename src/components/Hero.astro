@@ -1,5 +1,5 @@
 ---
-import { APP_URL } from "../config";
+import { STAKING, STAKING_APP_URL } from "../config";
 ---
 
 <section class="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden px-6 py-16">
@@ -12,7 +12,7 @@ import { APP_URL } from "../config";
   <div class="relative mx-auto max-w-3xl text-center">
     {/* category eyebrow: the 3-second "what is this" answer, terminal-style */}
     <p class="mono mb-6 text-sm tracking-wide text-text-muted">
-      <span class="text-live">$</span> non-custodial TRON yield operator
+      <span class="text-live">$</span> extended TRON staking · non-custodial
     </p>
 
     <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-7xl">
@@ -26,11 +26,11 @@ import { APP_URL } from "../config";
 
     <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
       <a
-        href={APP_URL}
-        data-open-app="hero"
+        href={STAKING_APP_URL}
+        data-open-app="staking-hero"
         class="w-full rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
       >
-        Connect wallet
+        Start staking
       </a>
       <a
         href="#how"
@@ -42,10 +42,10 @@ import { APP_URL } from "../config";
 
     {/* headline number — THE figure carries the brand color (terminal-system emphasis) */}
     <div class="mt-14 flex items-center justify-center gap-3">
-      <span class="mono text-5xl font-bold tracking-tight text-accent sm:text-6xl">~15%</span>
+      <span class="mono text-5xl font-bold tracking-tight text-accent sm:text-6xl">~{STAKING.yieldPct}%</span>
       <div class="text-left text-sm text-text-muted">
         combined TRX yield<br />
-        <span class="text-text-muted/70">voting + energy rental</span>
+        <span class="text-text-muted/70">voting + energy rental, before our fee</span>
       </div>
     </div>
   </div>

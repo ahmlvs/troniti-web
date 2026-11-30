@@ -1,5 +1,5 @@
 ---
-import { APP_URL } from "../config";
+import { STAKING_APP_URL } from "../config";
 ---
 
 <section id="cta" class="border-t border-border px-6 py-24 sm:py-32">
@@ -18,11 +18,11 @@ import { APP_URL } from "../config";
 
       <div class="mx-auto mt-8 flex max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
         <a
-          href={APP_URL}
-          data-open-app="cta"
+          href={STAKING_APP_URL}
+          data-open-app="staking-cta"
           class="w-full rounded-lg bg-accent px-8 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
         >
-          Connect wallet
+          Start staking
         </a>
       </div>
       <p class="mt-4 text-xs text-text-muted">Non-custodial · no lockup · revocable anytime</p>

@@ -1,0 +1,39 @@
+---
+// TRON staking, extended — the yield product (Seller Partner in the app): the sections that were the homepage
+// until 2026-11-30, as they were. The homepage now leads with energy (Rent / Buy); old links to its yield
+// anchors (/#how, /#trust, …) are sent here by src/scripts/home.ts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Problem from "../components/Problem.astro";
+import YieldSource from "../components/YieldSource.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import TrustModel from "../components/TrustModel.astro";
+import DailyEngine from "../components/DailyEngine.astro";
+import YourMath from "../components/YourMath.astro";
+import TrackRecord from "../components/TrackRecord.astro";
+import FAQ from "../components/FAQ.astro";
+import CTA from "../components/CTA.astro";
+import Footer from "../components/Footer.astro";
+import { STAKING } from "../config";
+---
+
+<BaseLayout
+  title={`TRON Staking, extended — ~${STAKING.yieldPct}% on your TRX, non-custodial · troniti`}
+  description={`Stake TRX and earn ~${STAKING.yieldPct}% a year before our fee: voting rewards claimed and restaked daily, plus your idle energy rented to buyers — in your own wallet, through a permission that can never move your funds.`}
+>
+  <Header />
+  <main>
+    <Hero />
+    <Problem />
+    <YieldSource />
+    <HowItWorks />
+    <TrustModel />
+    <DailyEngine />
+    <YourMath />
+    <TrackRecord />
+    <FAQ />
+    <CTA />
+  </main>
+  <Footer />
+</BaseLayout>

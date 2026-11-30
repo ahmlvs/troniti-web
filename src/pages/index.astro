@@ -1,32 +1,39 @@
 ---
+// The homepage, energy first (landing v2, 2026-11-30): Rent TRON Energy leads, as every energy seller's does;
+// Buy goes straight to the app; extended TRON staking (the yield product, Seller Partner in the app) has its own
+// page, /tron-staking/, holding the sections that were this page until now. Plan: troniti docs/web/landing-v2-plan.md.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import Problem from "../components/Problem.astro";
-import YieldSource from "../components/YieldSource.astro";
-import HowItWorks from "../components/HowItWorks.astro";
-import TrustModel from "../components/TrustModel.astro";
-import DailyEngine from "../components/DailyEngine.astro";
-import YourMath from "../components/YourMath.astro";
-import TrackRecord from "../components/TrackRecord.astro";
-import FAQ from "../components/FAQ.astro";
-import CTA from "../components/CTA.astro";
+import EnergyHero from "../components/EnergyHero.astro";
+import EnergyPrices from "../components/EnergyPrices.astro";
+import Doors from "../components/Doors.astro";
+import EnergySteps from "../components/EnergySteps.astro";
+import StakingBand from "../components/StakingBand.astro";
+import Business from "../components/Business.astro";
+import EnergyFAQ from "../components/EnergyFAQ.astro";
+import EnergyCTA from "../components/EnergyCTA.astro";
 import Footer from "../components/Footer.astro";
+import { RENT, STAKING } from "../config";
 ---
 
-<BaseLayout title="troniti — non-custodial TRON staking & energy yield">
+<BaseLayout
+  title={`Rent TRON Energy — ${RENT.unitPriceTrx} TRX per USDT transfer · troniti`}
+  description={`Send ${RENT.unitPriceTrx} TRX, get ${RENT.unitEnergy.toLocaleString("en-US")} TRON energy for an hour — a USDT transfer without burning 6.4 TRX. No sign-up, no KYC. Buy any amount for any address, or stake TRX for ~${STAKING.yieldPct}%.`}
+>
   <Header />
   <main>
-    <Hero />
-    <Problem />
-    <YieldSource />
-    <HowItWorks />
-    <TrustModel />
-    <DailyEngine />
-    <YourMath />
-    <TrackRecord />
-    <FAQ />
-    <CTA />
+    <EnergyHero />
+    <EnergyPrices />
+    <Doors />
+    <EnergySteps />
+    <StakingBand />
+    <Business />
+    <EnergyFAQ />
+    <EnergyCTA />
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  import "../scripts/home.ts";
+</script>

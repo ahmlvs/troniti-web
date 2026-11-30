@@ -124,10 +124,20 @@ if (root) {
     $("[data-status-text]")!.textContent = text;
   };
 
-  fetch(`${API_URL}/zapbuy`, { cache: "no-store" })
+  // The live status: at load, then every minute while the page is visible — a page left open must not say
+  // "Ready" after the service paused (audit 2026-11-30).
+  const check = () => fetch(`${API_URL}/zapbuy`, { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((s: { address: string | null; ready: boolean; unit_energy: number; unit_price_sun: number }) => {
       if (s.address !== RENT.address) {
+        status("paused", "Paused — please don't send now.");
+        return;
+      }
+      // the live terms only within sane bounds: the address is built in, and so is a ceiling on what the
+      // TronLink button asks — a broken or tampered status must not make a visitor overpay (audit 2026-11-30)
+      const sane = s.unit_price_sun >= 1_000_000 && s.unit_price_sun <= 10_000_000 &&
+        s.unit_energy >= 10_000 && s.unit_energy <= 200_000;
+      if (!sane) {
         status("paused", "Paused — please don't send now.");
         return;
       }
@@ -138,6 +148,10 @@ if (root) {
       else status("paused", "Paused for a moment — please don't send now.");
     })
     .catch(() => status("unknown", "Live status unavailable — the service may still be running."));
+  void check();
+  setInterval(() => {
+    if (document.visibilityState === "visible") void check();
+  }, 60_000);
 
   render();
 }

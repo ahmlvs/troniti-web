@@ -72,6 +72,6 @@ works for everyone.
 Everything above happens only if someone drives it. Rewards sit unclaimed, idle energy
 expires every single day, votes drift as validators change their terms. That's why most
 holders stop at ~3% — not because more isn't there, but because capturing it is
-[a daily operations job](/#engine).
+[a daily operations job](/tron-staking/#engine).
 
 The mechanics, though, are now yours: two streams, one wallet, reversible.

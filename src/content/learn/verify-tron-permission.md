@@ -85,7 +85,7 @@ back *into* it. None of them can send anything out.
 The strongest form of this check isn't "no bad operations" — it's "**exactly the
 expected operations, bit for bit**". There are 256 possible transaction types, and a
 blocklist can't anticipate all of them; an exact allowlist can't be surprised. That's
-how [our own verification works](/#trust): the permission must match the five-op set
+how [our own verification works](/tron-staking/#trust): the permission must match the five-op set
 precisely, and one extra bit fails it.
 
 ## Undoing it
