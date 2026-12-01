@@ -1,7 +1,7 @@
 ---
 title: "TRON energy markets compared: what sellers actually net"
 description: "TronSave, TronEnergize and TEM quote gross prices — sellers net 70–75% of them. Measured shares, flat fees, minimum fills, and how payouts actually arrive."
-updated: 2026-08-04
+updated: 2026-12-01
 tags: ["markets", "energy"]
 order: 4
 figure:

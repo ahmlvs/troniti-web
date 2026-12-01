@@ -1,7 +1,7 @@
 ---
 title: "How much does renting TRON energy actually pay?"
 description: "Worked numbers by wallet size: what 10k, 100k and 1M staked TRX earn per year from energy rental plus voting — net of market cuts, and what moves the rate."
-updated: 2026-11-30
+updated: 2026-12-01
 tags: ["energy", "markets"]
 order: 3
 figure:

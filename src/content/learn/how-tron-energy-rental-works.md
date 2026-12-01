@@ -1,7 +1,7 @@
 ---
 title: "How TRON energy rental works — and why staked TRX earns ~12%"
 description: "Every USDT transfer on TRON burns energy. Staked TRX produces it daily, idle energy expires — and renters pay real TRX for it. The mechanics, the market, the math."
-updated: 2026-11-30
+updated: 2026-12-01
 tags: ["energy", "basics"]
 order: 2
 figure:
