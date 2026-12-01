@@ -1,0 +1,139 @@
+---
+// The price index's week, hourly (/tron-energy-price/): the cheapest provider's 1-hour price and the providers'
+// median, per capture. Rendered at build time as HTML + a stretched SVG, so it reads without JavaScript and at
+// any width: the lines stretch (non-scaling strokes keep them 2px), every label is HTML placed in percent. The
+// hover layer — a crosshair and one tooltip for both lines — is src/scripts/prices.ts, from the JSON island.
+//
+// Colours (dataviz method, emphasis pattern: one line is the story, the other its context): the cheapest in the
+// brand orange, the median in zinc-500 — ΔE 26.8 normal vision, 21.3 protan, both ≥3:1 on the card (validated
+// 2026-12-01). The validator's lightness-band and chroma flags are by design here: the orange is the brand token,
+// the context line is meant to be grey. Identity is never colour alone: the legend names both, the end label
+// names the cheapest, the table below holds every value.
+import type { EnergyPrices } from "../lib/prices";
+import { providerName, trx, utcDay, utcTime } from "../lib/prices";
+
+interface Props {
+  data: EnergyPrices;
+}
+const { data } = Astro.props;
+
+const W = 1000;
+const H = 300;
+const GAP_MS = 2.5 * 3600_000; // a missed capture breaks the line instead of drawing across the hole
+const points = data.series.map((p) => ({ t: Date.parse(p.at), c: p.cheapest_sun, m: p.median_sun, p: p.cheapest_provider }));
+const enough = points.length >= 2;
+const t0 = enough ? points[0].t : 0;
+const t1 = enough ? points[points.length - 1].t : 1;
+const step = 500_000; // gridlines every 0.5 TRX
+const top = Math.max(1_000_000, Math.ceil(Math.max(0, ...points.map((p) => Math.max(p.c, p.m))) / step) * step);
+const x = (t: number) => ((t - t0) / (t1 - t0)) * W;
+const y = (v: number) => H - (v / top) * H;
+const path = (key: "c" | "m") =>
+  points
+    .map((p, i) => `${i && p.t - points[i - 1].t <= GAP_MS ? "L" : "M"}${x(p.t).toFixed(1)},${y(p[key]).toFixed(1)}`)
+    .join("");
+const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+const days: { left: number; label: string }[] = [];
+if (enough) {
+  const d = new Date(t0);
+  d.setUTCHours(24, 0, 0, 0);
+  for (let t = d.getTime(); t <= t1; t += 86_400_000) days.push({ left: (x(t) / W) * 100, label: utcDay(new Date(t).toISOString()) });
+}
+const last = points[points.length - 1];
+const pct = (v: number) => (y(v) / H) * 100;
+// the median's end label only when it clears the cheapest's (the cheapest is the story and always labelled)
+const labelMedian = last && Math.abs(pct(last.m) - pct(last.c)) > 9;
+const island = JSON.stringify({ t0, t1, top, points: points.map((p) => [p.t, p.c, p.m, providerName(p.p)]) });
+---
+
+{
+  enough ? (
+    <figure data-chart class="mt-6">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-text-muted" aria-hidden="true">
+        <span class="inline-flex items-center gap-2"><span class="inline-block h-0.5 w-5 rounded bg-accent"></span>Cheapest provider</span>
+        <span class="inline-flex items-center gap-2"><span class="inline-block h-0.5 w-5 rounded bg-[#71717a]"></span>Median of the providers</span>
+      </div>
+      <div class="relative mt-4 pb-7 pl-9 pr-16 sm:pr-24">
+        <div
+          data-plot
+          tabindex="0"
+          role="img"
+          aria-label={`The cheapest 1-hour price of 65,000 energy and the providers' median, hourly, ${utcDay(data.series[0].at)} to ${utcDay(data.series[data.series.length - 1].at)}. Latest: cheapest ${trx(last.c)} TRX, median ${trx(last.m)} TRX. Every value is in the table below.`}
+          class="relative h-56 touch-pan-y outline-none focus-visible:ring-1 focus-visible:ring-accent sm:h-64"
+        >
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+            {ticks.map((v) => (
+              <line x1="0" x2={W} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#3f3f46" : "#27272a"} stroke-width="1" vector-effect="non-scaling-stroke" />
+            ))}
+            <path d={path("m")} fill="none" stroke="#71717a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+            <path d={path("c")} fill="none" stroke="#f7941d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          </svg>
+          {ticks.map((v) => (
+            <span class="mono absolute right-full mr-2 -translate-y-1/2 text-[11px] text-text-muted" style={`top:${pct(v)}%`} aria-hidden="true">
+              {v === 0 ? "0" : (v / 1e6).toFixed(1)}
+            </span>
+          ))}
+          {days.map((d) => (
+            <span class="mono absolute top-full mt-2 -translate-x-1/2 whitespace-nowrap text-[11px] text-text-muted" style={`left:${d.left}%`} aria-hidden="true">
+              {d.label}
+            </span>
+          ))}
+          <span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-card bg-[#71717a]" style={`left:100%;top:${pct(last.m)}%`} aria-hidden="true" />
+          <span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-card bg-accent" style={`left:100%;top:${pct(last.c)}%`} aria-hidden="true" />
+          <span class="mono absolute left-full ml-3 -translate-y-1/2 whitespace-nowrap text-xs text-text" style={`top:${pct(last.c)}%`} aria-hidden="true">
+            {trx(last.c)}
+          </span>
+          {labelMedian && (
+            <span class="mono absolute left-full ml-3 -translate-y-1/2 whitespace-nowrap text-xs text-text-muted" style={`top:${pct(last.m)}%`} aria-hidden="true">
+              {trx(last.m)}
+            </span>
+          )}
+          <div data-crosshair hidden class="pointer-events-none absolute inset-y-0 w-px bg-text-muted/50"></div>
+          <span data-dot-m hidden class="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-card bg-[#71717a]"></span>
+          <span data-dot-c hidden class="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg-card bg-accent"></span>
+          <div
+            data-tip
+            hidden
+            class="pointer-events-none absolute top-1 z-10 whitespace-nowrap rounded-lg border border-border bg-bg-elevated px-3 py-2 text-xs shadow-lg"
+          >
+            <p data-tip-time class="text-text-muted"></p>
+            <p class="mt-1.5 flex items-center gap-2"><span class="inline-block h-0.5 w-3 rounded bg-accent"></span><span data-tip-c class="mono font-semibold text-text"></span><span class="text-text-muted">cheapest</span></p>
+            <p data-tip-p class="pl-5 text-text-muted"></p>
+            <p class="mt-1 flex items-center gap-2"><span class="inline-block h-0.5 w-3 rounded bg-[#71717a]"></span><span data-tip-m class="mono font-semibold text-text"></span><span class="text-text-muted">median</span></p>
+          </div>
+        </div>
+      </div>
+      <script type="application/json" is:inline data-chart-data set:html={island} />
+      <figcaption class="mt-2 text-xs text-text-muted">
+        TRX for 65,000 energy for 1 hour, at each hourly check, {utcDay(data.series[0].at)} – {utcTime(data.series[data.series.length - 1].at)}.
+      </figcaption>
+      <details class="mt-4 text-sm">
+        <summary class="cursor-pointer text-text-muted hover:text-text">The numbers behind the chart</summary>
+        <div class="mt-3 max-h-80 overflow-y-auto rounded-lg border border-border">
+          <table class="w-full text-xs">
+            <thead class="sticky top-0 bg-bg-card">
+              <tr class="border-b border-border text-left text-text-muted">
+                <th class="px-3 py-2 font-normal">Checked (UTC)</th>
+                <th class="px-3 py-2 text-right font-normal">Cheapest</th>
+                <th class="px-3 py-2 font-normal">Provider</th>
+                <th class="px-3 py-2 text-right font-normal">Median</th>
+              </tr>
+            </thead>
+            <tbody class="mono divide-y divide-border">
+              {[...data.series].reverse().map((p) => (
+                <tr>
+                  <td class="whitespace-nowrap px-3 py-1.5 text-text-muted">{utcTime(p.at).replace(" UTC", "")}</td>
+                  <td class="px-3 py-1.5 text-right text-text">{trx(p.cheapest_sun)}</td>
+                  <td class="px-3 py-1.5 font-sans text-text-soft">{providerName(p.cheapest_provider)}</td>
+                  <td class="px-3 py-1.5 text-right text-text-soft">{trx(p.median_sun)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  ) : (
+    <p class="mt-6 text-sm text-text-muted">The chart appears once there are two hourly checks.</p>
+  )
+}

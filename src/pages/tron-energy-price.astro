@@ -1,0 +1,322 @@
+---
+// TRON Energy Price Today (main repo roadmap step 1.3): what 65,000 energy — one USDT transfer — costs for an hour
+// at every provider in the hourly capture, the week behind it and the cheapest hour of the day. The numbers come
+// from GET /energy-prices (main repo: src/troniti/supply/index.py) at BUILD time, so they are in the HTML for
+// search engines and AI crawlers that run no script; src/scripts/prices.ts then refreshes "now" while the page is
+// open. If the API is unreachable at build, the page still builds — the script fills it in.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import PriceChart from "../components/PriceChart.astro";
+import PriceHours from "../components/PriceHours.astro";
+import { API_URL, BUY_APP_URL, NETWORK, RENT, SUPPORT, ourPriceTrx } from "../config";
+import type { EnergyPrices } from "../lib/prices";
+import { COLUMNS, daysCovered, headline, hourExtremes, providerName, rowCells, trx, utcTime } from "../lib/prices";
+
+let data: EnergyPrices | null = null;
+try {
+  const r = await fetch(`${API_URL}/energy-prices`, { signal: AbortSignal.timeout(15_000) });
+  if (r.ok) data = (await r.json()) as EnergyPrices;
+} catch {
+  data = null;
+}
+if (data && !data.captured_at) data = null;
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const head = data ? headline(data) : null;
+const hours = data ? hourExtremes(data.by_hour) : null;
+const days = data ? daysCovered(data) : 0;
+const burn = trx(65_000 * NETWORK.burnSunPerEnergy);
+const ours = ourPriceTrx(RENT.unitEnergy);
+const builtAt = new Date().toISOString();
+
+const title = head
+  ? `TRON Energy Price Today — from ${trx(head.cheapest.sun)} TRX per USDT transfer · troniti`
+  : "TRON Energy Price Today — live rates from every provider, hourly · troniti";
+const description = head
+  ? `What 65,000 TRON energy — one USDT transfer — costs for an hour at ${head.count} providers, checked every hour: from ${trx(head.cheapest.sun)} TRX (${providerName(head.cheapest.provider)}) to ${trx(head.dearest.sun)} TRX, against ${burn} TRX burned. A week of history and the cheapest hour of the day.`
+  : `What 65,000 TRON energy — one USDT transfer — costs for an hour at every provider, checked every hour, against ${burn} TRX burned.`;
+
+const faqs = [
+  {
+    q: "How much does TRON energy cost today?",
+    a: head
+      ? `At the last hourly check (${utcTime(data!.captured_at!)}), ${head.count} providers quoted 65,000 energy — one USDT transfer to an address that holds USDT — for one hour at ${trx(head.cheapest.sun)} to ${trx(head.dearest.sun)} TRX. The cheapest was ${providerName(head.cheapest.provider)}; the median was ${trx(head.median)} TRX. Without energy the network burns ${burn} TRX for the same 65,000.`
+      : `65,000 energy — one USDT transfer — for one hour usually costs about 1 to 5 TRX depending on the provider, against ${burn} TRX burned without energy. The table on this page shows today's prices.`,
+  },
+  {
+    q: "When is TRON energy cheapest?",
+    a: hours
+      ? `Over the last ${days} days the cheapest 1-hour package cost least at ${hours.low.label} UTC (${trx(hours.low.sun)} TRX, ${hours.low.providers.join(" and ")}) and most at ${hours.high.label} UTC (${trx(hours.high.sun)} TRX) — ${hours.spreadPct}% apart. Providers reprice through the day; the hour table on this page shows every hour.`
+      : "Providers reprice through the day. The hour table on this page shows when the cheapest package costs least, once a full day of hourly checks is in.",
+  },
+  {
+    q: "Why do providers' prices differ so much?",
+    a: `The same 65,000 energy sells from about 1 TRX to over 5 TRX. The cheapest quotes often cover only a few orders before the provider runs out; deep pools and well-known storefronts charge more; some prices carry a service fee. Nothing is worth more than the burn: TRON burns ${NETWORK.burnSunPerEnergy} SUN per energy unit, ${burn} TRX for 65,000.`,
+  },
+  {
+    q: "How much energy does a USDT transfer need?",
+    a: `About ${fmt(NETWORK.usdtToHolder)} energy to an address that already holds USDT, and about ${fmt(NETWORK.usdtToNew)} to one that has never held it — one 65,000 package covers the first, two cover the second. Each transfer also uses about ${NETWORK.bandwidthPerUsdt} bandwidth; the free 600 a day covers one.`,
+  },
+  {
+    q: "How often is this page updated?",
+    a: "Every provider is checked once an hour, at five past. The prices table refreshes itself while the page is open; the chart and the hour table move on once a day.",
+  },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "TRON Energy Price Today",
+  url: "https://troniti.com/tron-energy-price/",
+  dateModified: data?.captured_at ?? builtAt,
+  description,
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <Header />
+  <main data-prices class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    <div class="max-w-3xl">
+      <div
+        data-updated
+        data-state={data ? "ready" : "checking"}
+        data-at={data?.captured_at ?? ""}
+        class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
+      >
+        <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
+        <span data-updated-text>{data ? `Checked ${utcTime(data.captured_at!)}` : "Loading the latest prices…"}</span>
+      </div>
+      <h1 class="mt-6 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+        TRON energy price <span class="text-accent">today</span>
+      </h1>
+      <p class="mt-4 text-lg text-text-muted">
+        What 65,000 energy — one USDT transfer — costs for an hour at every provider we track, checked every hour.
+        Without energy the network burns <span class="mono">{burn}</span> TRX for it.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">Cheapest now</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span data-tile-cheapest class="mono">{head ? trx(head.cheapest.sun) : "—"}</span> TRX</p>
+        <p data-tile-cheapest-who class="mt-1 text-xs text-text-muted">{head ? `${providerName(head.cheapest.provider)} · 1 hour` : "1 hour"}</p>
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">Median of the providers</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span data-tile-median class="mono">{head ? trx(head.median) : "—"}</span> TRX</p>
+        <p data-tile-median-who class="mt-1 text-xs text-text-muted">{head ? `${head.count} providers · 1 hour` : "1 hour"}</p>
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">Burned without energy</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span class="mono">{burn}</span> TRX</p>
+        <p class="mt-1 text-xs text-text-muted"><span class="mono">{NETWORK.burnSunPerEnergy}</span> SUN per energy unit</p>
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">Cheapest hours, UTC</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span class="mono">{hours ? hours.low.short : "—"}</span></p>
+        <p class="mt-1 text-xs text-text-muted">{hours ? `${trx(hours.low.sun)} TRX for an hour` : "a full day of checks first"}</p>
+      </div>
+    </div>
+
+    <section class="mt-16" aria-labelledby="now-title">
+      <h2 id="now-title" class="text-2xl font-bold tracking-tight">65,000 energy at each provider</h2>
+      <p class="mt-2 text-sm text-text-muted">
+        TRX, every fee included — what each provider quotes for one package at the last hourly check. Cheapest for an
+        hour first.
+      </p>
+      <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-bg-card">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border text-xs text-text-muted">
+              {COLUMNS.map((c) => <th class={c.cls}>{c.text}</th>)}
+            </tr>
+          </thead>
+          <tbody data-now-rows class="mono divide-y divide-border">
+            {
+              data ? (
+                data.providers.map((p, i) => (
+                  <tr>
+                    {rowCells(p, i === 0 && p.now_sun["3600"] != null).map((c) => (
+                      <td class={c.cls}>{c.text}</td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colspan="6" class="px-5 py-6 text-center font-sans text-text-muted">Loading the latest prices…</td>
+                </tr>
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4 space-y-1.5 text-xs text-text-muted">
+        <p data-market-avg>
+          {
+            data?.market_avg_sun != null && (
+              <>Market average across about ten providers (TRONAgg's own figure): <span class="mono text-text-soft">{trx(data.market_avg_sun)}</span> TRX for an hour.</>
+            )
+          }
+        </p>
+        <p>* JustLend DAO: estimated from its contract's rental rate — renting there is a contract call with a deposit.</p>
+        <p>"Cheapest, % of checks": how often this week the provider quoted the lowest 1-hour price.</p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-accent/40 bg-bg-brand-soft p-5">
+          <p class="mono text-xs text-text-muted">$ troniti rent</p>
+          <p class="mt-2 font-semibold">
+            <span class="mono">{RENT.unitPriceTrx}</span> TRX → <span class="mono">{fmt(RENT.unitEnergy)}</span> energy, in about 15 seconds
+          </p>
+          <p class="mt-2 text-sm text-text-muted">
+            No sign-up, no API key, no wallet connection: send TRX from any wallet and the energy lands on it. Refunded
+            in full if we can't deliver.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href="/rent-tron-energy/" class="font-medium text-accent hover:underline">Rent energy →</a>
+            <a href={BUY_APP_URL} data-open-app="prices-buy" class="text-text-muted hover:text-text hover:underline">Buy for another address →</a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-bg-card p-5">
+          <p class="mono text-xs text-text-muted">$ troniti autopilot</p>
+          <p class="mt-2 font-semibold">Sending USDT all day? Keep energy on your wallet.</p>
+          <p class="mt-2 text-sm text-text-muted">
+            We top your wallet up before every transfer — nothing to integrate, billed per transfer, a statement every
+            day. For payout and payment businesses.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">Talk to us on Telegram →</a>
+            <a href={`mailto:${SUPPORT.email}`} class="text-text-muted hover:text-text hover:underline">{SUPPORT.email}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      data && (
+        <section class="mt-16" aria-labelledby="week-title">
+          <h2 id="week-title" class="text-2xl font-bold tracking-tight">The last {days === 1 ? "day" : `${days} days`}, hour by hour</h2>
+          <p class="mt-2 text-sm text-text-muted">
+            The cheapest provider's price for one 65,000 package for an hour, and the middle of the market, at every
+            hourly check.
+          </p>
+          <div class="mt-4 rounded-xl border border-border bg-bg-card p-4 sm:p-6">
+            <PriceChart data={data} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      data && data.by_hour.length === 24 && hours && (
+        <section class="mt-16" aria-labelledby="hours-title">
+          <h2 id="hours-title" class="text-2xl font-bold tracking-tight">The cheapest hour to rent</h2>
+          <p class="mt-2 text-sm text-text-muted">
+            Energy is cheapest at <span class="mono text-text-soft">{hours.low.label}</span> UTC
+            (<span class="mono text-text-soft">{trx(hours.low.sun)}</span> TRX) and dearest at{" "}
+            <span class="mono text-text-soft">{hours.high.label}</span> UTC
+            (<span class="mono text-text-soft">{trx(hours.high.sun)}</span> TRX) — {hours.spreadPct}% apart. Renting
+            ahead pays off only if the transfer goes out within the hour.
+          </p>
+          <div class="mt-4 rounded-xl border border-border bg-bg-card p-4 sm:p-6">
+            <PriceHours byHour={data.by_hour} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="moves-title">
+      <h2 id="moves-title" class="text-2xl font-bold tracking-tight">What moves the price</h2>
+      <ul class="mt-5 space-y-4 text-text-soft">
+        <li>
+          <strong class="text-text">The hour of the day.</strong> Providers reprice as demand moves around the
+          world's working hours — the hour table above shows the swing.
+        </li>
+        <li>
+          <strong class="text-text">Who still has energy.</strong> The cheapest quote often covers only a few orders;
+          after that, the next provider's price applies. The bigger the order, the further down the table it reaches.
+        </li>
+        <li>
+          <strong class="text-text">The length of the rental, less than you'd think.</strong> Five or fifteen minutes
+          cost almost as much as an hour: the energy a transfer burns takes a day to come back to its owner, whatever
+          the rental's length.
+        </li>
+        <li>
+          <strong class="text-text">The ceiling.</strong> Without energy, TRON burns {NETWORK.burnSunPerEnergy} SUN per
+          energy unit — <span class="mono">{burn}</span> TRX for 65,000 (since 29 August 2025). No rental can cost more
+          than burning.
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="how-title">
+      <h2 id="how-title" class="text-2xl font-bold tracking-tight">How we measure</h2>
+      <div class="mt-5 space-y-4 text-text-soft">
+        <p>
+          Every hour, at five past, our server asks each provider for the price of 65,000 energy for 5 minutes, 15
+          minutes and 1 hour, every fee included — through its API, or its public price quote where it has one. JustLend
+          DAO's price is computed from its contract's rental rate; the market average is TRONAgg's own figure. A price
+          that is more than two hours old is not shown as "now".
+        </p>
+        <p>
+          These are quotes, not fills: a provider may sell out before your order. troniti sells energy too — our
+          own price is shown beside the table, never ranked in it.
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Questions</h2>
+      <div class="mt-6 divide-y divide-border border-y border-border">
+        {
+          faqs.map((f) => (
+            <details class="group py-4">
+              <summary class="cursor-pointer list-none font-medium text-text marker:hidden">
+                <span class="mr-2 text-accent group-open:hidden">+</span>
+                <span class="mr-2 hidden text-accent group-open:inline">−</span>
+                {f.q}
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="mt-6 text-sm text-text-muted">
+        Work out your own transfers in the <a href="/buy-tron-energy/" class="text-accent hover:underline">energy calculator</a>,
+        or rent energy for one transfer for <span class="mono">{ours}</span> TRX on{" "}
+        <a href="/rent-tron-energy/" class="text-accent hover:underline">Rent TRON Energy</a>.
+      </p>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "../scripts/prices.ts";
+</script>
+
+<style>
+  [data-state="checking"] .status-dot,
+  [data-state="unknown"] .status-dot {
+    background: var(--color-text-muted);
+  }
+  [data-state="ready"] .status-dot {
+    background: var(--color-live);
+  }
+  [data-state="stale"] .status-dot {
+    background: var(--color-warning);
+  }
+  [data-state="stale"] {
+    color: var(--color-warning);
+  }
+  [data-state="ready"] {
+    color: var(--color-text-soft);
+  }
+</style>
