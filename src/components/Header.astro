@@ -3,18 +3,21 @@ import Logo from "./Logo.astro";
 import { APP_URL, BUY_APP_URL } from "../config";
 ---
 
+{/* One line at every width (2026-12-01): the links never wrap, and each width shows only what fits beside the
+     logo - measured, as the buttons broke onto two lines and ran into the logo on a phone (375px) and between
+     640 and 860px. The "live on mainnet" badge waits for lg; "Open app" leaves the smallest phones (<360px). */}
 <header class="sticky top-0 z-50 border-b border-border/60 bg-bg/80 backdrop-blur-md">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-3 whitespace-nowrap px-4 py-4 sm:px-6">
     <div class="flex items-center gap-3">
       <Logo size="md" />
       <span
-        class="mono hidden items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-text-muted sm:inline-flex"
+        class="mono hidden items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-text-muted lg:inline-flex"
       >
         <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>
         live on mainnet
       </span>
     </div>
-    <div class="flex items-center gap-6 text-sm text-text-muted">
+    <div class="flex items-center gap-3 text-sm text-text-muted sm:gap-6">
       <a
         href="/rent-tron-energy/"
         class="inline-flex items-center gap-1 rounded-lg border border-accent/60 px-3 py-1.5 font-medium text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
@@ -29,7 +32,7 @@ import { APP_URL, BUY_APP_URL } from "../config";
       <a
         href={APP_URL}
         data-open-app="header"
-        class="rounded-lg bg-accent px-4 py-2 font-semibold text-ink transition-colors hover:bg-accent-hover"
+        class="hidden rounded-lg bg-accent px-3 py-2 font-semibold text-ink transition-colors hover:bg-accent-hover min-[360px]:inline-block sm:px-4"
       >
         Open app
       </a>

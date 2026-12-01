@@ -1,96 +1,118 @@
 ---
 import Logo from "./Logo.astro";
-import { BUY_APP_URL, SUPPORT } from "../config";
+import { BUY_APP_URL, RENT, STAKING, SUPPORT } from "../config";
 
 const year = new Date().getFullYear();
+
+// Columns rather than one centred column (founder, 2026-12-01: the same structure as ailiste's footer). Everything
+// sat in the middle in the same weight - two rows of links, the icons, the legal links, the copyright - so there
+// was nothing to scan. Now it reads left to right: who this is, then where to go, and the copyright line closes it.
+// Energy first, staking second (landing v2).
+type Link = { label: string; href: string; out?: boolean; attrs?: Record<string, string> };
+const columns: { title: string; links: Link[] }[] = [
+  {
+    title: "Energy",
+    links: [
+      { label: "Rent TRON Energy", href: "/rent-tron-energy/" },
+      { label: "Buy TRON Energy", href: BUY_APP_URL, attrs: { "data-open-app": "footer-buy" } },
+      { label: "Energy calculator", href: "/buy-tron-energy/" },
+      { label: "Prices", href: "/#prices" },
+      { label: "For business", href: "/#business" },
+      { label: "FAQ", href: "/#faq" },
+    ],
+  },
+  {
+    title: "Staking",
+    links: [
+      { label: "TRON Staking", href: "/tron-staking/" },
+      { label: "Where the yield comes from", href: "/tron-staking/#yield" },
+      { label: "How it works", href: "/tron-staking/#how" },
+      { label: "Trust model", href: "/tron-staking/#trust" },
+      { label: "The engine", href: "/tron-staking/#engine" },
+      { label: "Pricing", href: "/tron-staking/#pricing" },
+      { label: "Proof", href: "/tron-staking/#proof" },
+    ],
+  },
+  {
+    title: "Help & legal",
+    links: [
+      { label: "Learn", href: "/learn/" },
+      { label: "Telegram support", href: SUPPORT.telegramUrl, out: true },
+      { label: SUPPORT.email, href: `mailto:${SUPPORT.email}` },
+      { label: "Privacy Policy", href: "/privacy/" },
+      { label: "Terms of Service", href: "/terms/" },
+    ],
+  },
+];
+
+const socials = [
+  { label: "troniti support on Telegram", href: SUPPORT.telegramUrl, d: "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" },
+  { label: "troniti on X", href: "https://x.com/ahmlvs", d: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" },
+  { label: "troniti on GitHub", href: "https://github.com/ahmlvs", d: "M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.21.7.82.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z" },
+  { label: "troniti on CoinMarketCap", href: "https://coinmarketcap.com/community/profile/ahmlvs/", d: "M20.738 14.341c-.419.265-.912.298-1.286.087-.476-.27-.738-.898-.738-1.774v-2.618c0-1.264-.5-2.164-1.336-2.407-1.416-.413-2.482 1.32-2.882 1.972l-2.498 4.05v-4.95c-.028-1.14-.398-1.821-1.1-2.027-.466-.135-1.161-.081-1.837.953l-5.597 8.987A9.875 9.875 0 0 1 2.326 12c0-5.414 4.339-9.818 9.672-9.818 5.332 0 9.67 4.404 9.67 9.818.004.018.002.034.003.053.05 1.049-.29 1.883-.933 2.29zm3.08-2.34-.001-.055C23.787 5.353 18.497 0 11.997 0 5.48 0 .177 5.383.177 12c0 6.616 5.303 12 11.82 12 2.991 0 5.846-1.137 8.037-3.2.435-.41.46-1.1.057-1.541a1.064 1.064 0 0 0-1.519-.059 9.56 9.56 0 0 1-6.574 2.618c-2.856 0-5.425-1.263-7.197-3.268l5.048-8.105v3.737c0 1.794.696 2.374 1.28 2.544.584.17 1.476.054 2.413-1.468.998-1.614 2.025-3.297 3.023-4.88v2.276c0 1.678.672 3.02 1.843 3.68 1.056.597 2.384.543 3.465-.14 1.312-.828 2.018-2.354 1.944-4.193z" },
+];
 ---
 
-<footer class="border-t border-border px-6 py-14">
-  <div class="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center">
-    <Logo size="sm" />
+<footer class="border-t border-border bg-bg-card/40 px-6 pb-8 pt-14">
+  <div class="mx-auto max-w-6xl">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-[2.1fr_1fr_1fr_1fr] lg:gap-x-10">
+      {/* Who this is: the name, what it does, where else it lives. Across the top on a phone and a tablet. */}
+      <div class="col-span-2 sm:col-span-3 lg:col-span-1">
+        <Logo size="sm" />
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-text-muted">
+          TRON energy for USDT transfers: rent it in seconds for <span class="mono">{RENT.unitPriceTrx}</span> TRX,
+          or buy any amount for any address. And TRON staking at ~<span class="mono">{STAKING.yieldPct}%</span> in
+          your own wallet — non-custodial, through a permission that can never move your funds.
+        </p>
+        <nav class="mt-5 flex items-center gap-4" aria-label="troniti elsewhere">
+          {
+            socials.map((s) => (
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                class="text-text-muted transition-colors hover:text-text"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+                  <path d={s.d} />
+                </svg>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
 
-    {/* energy first, staking second (landing v2) */}
-    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-muted" aria-label="Energy">
-      <a href="/rent-tron-energy/" class="transition-colors hover:text-text">Rent TRON Energy</a>
-      <a href={BUY_APP_URL} data-open-app="footer-buy" class="transition-colors hover:text-text">Buy TRON Energy</a>
-      <a href="/buy-tron-energy/" class="transition-colors hover:text-text">Energy calculator</a>
-      <a href="/#prices" class="transition-colors hover:text-text">Prices</a>
-      <a href="/#business" class="transition-colors hover:text-text">For business</a>
-      <a href="/#faq" class="transition-colors hover:text-text">FAQ</a>
-      <a href="/learn/" class="transition-colors hover:text-text">Learn</a>
-    </nav>
-    <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-muted" aria-label="Staking">
-      <a href="/tron-staking/" class="transition-colors hover:text-text">TRON Staking</a>
-      <a href="/tron-staking/#yield" class="transition-colors hover:text-text">Where the yield comes from</a>
-      <a href="/tron-staking/#how" class="transition-colors hover:text-text">How it works</a>
-      <a href="/tron-staking/#trust" class="transition-colors hover:text-text">Trust model</a>
-      <a href="/tron-staking/#engine" class="transition-colors hover:text-text">The engine</a>
-      <a href="/tron-staking/#pricing" class="transition-colors hover:text-text">Pricing</a>
-      <a href="/tron-staking/#proof" class="transition-colors hover:text-text">Proof</a>
-    </nav>
+      {
+        columns.map((c) => (
+          <nav class="flex flex-col gap-2.5 text-sm" aria-label={c.title}>
+            {/* A label, not a heading: a footer has no place in the page's outline. */}
+            <p class="mono mb-1 text-xs uppercase tracking-wider text-text-muted/70">{c.title}</p>
+            {c.links.map((l) => (
+              <a
+                href={l.href}
+                {...(l.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...l.attrs}
+                class="w-fit max-w-full break-words text-text-muted transition-colors hover:text-text"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+        ))
+      }
+    </div>
 
-    <nav class="flex items-center gap-5">
-      <a
-        href={SUPPORT.telegramUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="troniti support on Telegram"
-        class="text-text-muted transition-colors hover:text-text"
-      >
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
-          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-        </svg>
-      </a>
-      <a
-        href="https://github.com/ahmlvs"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="troniti on GitHub"
-        class="text-text-muted transition-colors hover:text-text"
-      >
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
-          <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.05.14 3 .4 2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.21.7.82.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z" />
-        </svg>
-      </a>
-      <a
-        href="https://x.com/ahmlvs"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="troniti on X"
-        class="text-text-muted transition-colors hover:text-text"
-      >
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-        </svg>
-      </a>
-      <a
-        href="https://coinmarketcap.com/community/profile/ahmlvs/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="troniti on CoinMarketCap"
-        class="text-text-muted transition-colors hover:text-text"
-      >
-        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
-          <path d="M20.738 14.341c-.419.265-.912.298-1.286.087-.476-.27-.738-.898-.738-1.774v-2.618c0-1.264-.5-2.164-1.336-2.407-1.416-.413-2.482 1.32-2.882 1.972l-2.498 4.05v-4.95c-.028-1.14-.398-1.821-1.1-2.027-.466-.135-1.161-.081-1.837.953l-5.597 8.987A9.875 9.875 0 0 1 2.326 12c0-5.414 4.339-9.818 9.672-9.818 5.332 0 9.67 4.404 9.67 9.818.004.018.002.034.003.053.05 1.049-.29 1.883-.933 2.29zm3.08-2.34-.001-.055C23.787 5.353 18.497 0 11.997 0 5.48 0 .177 5.383.177 12c0 6.616 5.303 12 11.82 12 2.991 0 5.846-1.137 8.037-3.2.435-.41.46-1.1.057-1.541a1.064 1.064 0 0 0-1.519-.059 9.56 9.56 0 0 1-6.574 2.618c-2.856 0-5.425-1.263-7.197-3.268l5.048-8.105v3.737c0 1.794.696 2.374 1.28 2.544.584.17 1.476.054 2.413-1.468.998-1.614 2.025-3.297 3.023-4.88v2.276c0 1.678.672 3.02 1.843 3.68 1.056.597 2.384.543 3.465-.14 1.312-.828 2.018-2.354 1.944-4.193z" />
-        </svg>
-      </a>
-    </nav>
-
-    <nav class="flex gap-6 text-sm text-text-muted">
-      <a href="/privacy/" class="transition-colors hover:text-text">Privacy Policy</a>
-      <a href="/terms/" class="transition-colors hover:text-text">Terms of Service</a>
-    </nav>
-
-    <p class="text-sm text-text-muted">
-      &copy; {year} troniti · TRON energy & non-custodial staking · built by{" "}
-      <a
-        href="https://aaadevs.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="transition-colors hover:text-text"
-      >
-        AAA Devs ↗
-      </a>
+    {/* Two halves: one line where there is room, two on a phone (the dot belongs to the wide version). */}
+    <p class="mt-12 flex flex-col gap-1 border-t border-border pt-6 text-xs text-text-muted sm:flex-row sm:gap-2">
+      <span>&copy; {year} troniti · TRON energy &amp; non-custodial staking</span>
+      <span class="hidden sm:inline" aria-hidden="true">·</span>
+      <span>
+        built by{" "}
+        <a href="https://aaadevs.com" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap transition-colors hover:text-text">
+          AAA Devs ↗
+        </a>
+      </span>
     </p>
   </div>
 </footer>

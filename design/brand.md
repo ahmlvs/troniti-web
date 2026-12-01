@@ -41,6 +41,11 @@ meal. Quiet surfaces (FAQ, legal, billing tables) stay plain typography.
 - **JetBrains Mono** — everything machine-made: numbers, addresses, txids, terminal lines,
   `$` headings, badges. `tnum` on.
 - **Inter** — human prose (paragraphs, FAQ, legal).
+- **A figure inside a headline: only the number is mono, the unit stays Inter** —
+  `<span class="mono">2.5</span> TRX`. A monospace space is a whole character cell, and at
+  headline size "2.5 TRX" set all in mono opened a visible gap (founder, 2026-12-01).
+- **Astro drops a line break between text and a tag** (compressHTML): `~3%</span>.` followed by
+  `<span>` on the next line renders "~3%.It". Where a space is meant there, write `{" "}`.
 
 ## Terminal artifacts (dosage rules)
 
