@@ -1,7 +1,7 @@
 ---
-title: "TRON Stake 2.0: votes, energy, bandwidth — explained"
-description: "What staking TRX actually gives you: votes and voting rewards, a daily resource (energy or bandwidth), and a 14-day exit — all in your own wallet."
-updated: 2026-08-01
+title: "TRON Stake 2.0 explained: staking, voting rewards, sTRX"
+description: "What staking TRX gives you under Stake 2.0: votes and voting rewards (~3.3% a year), energy or bandwidth every day, a 14-day exit — and how it compares with JustLend's sTRX and an operator."
+updated: 2026-12-01
 tags: ["basics", "staking"]
 order: 1
 figure:
@@ -26,6 +26,11 @@ transaction away (plus a waiting period — below).
 
 That's worth pausing on, because it's different from most chains: on TRON, "staked"
 never means "sent somewhere".
+
+What Stake 2.0 changed, compared with the old "freeze" model: you stake once and get
+votes *and* a resource; you can lend that resource to any address and take it back
+without unstaking; and you can unstake any part of your stake at any time, with a
+14-day wait.
 
 ## Thing one: votes
 
@@ -66,6 +71,29 @@ You can unstake any amount, anytime. Two timing rules apply, both protocol-level
 
 No permissions, no operator, no market changes any of this — it's how the protocol
 works for everyone.
+
+## Stake it yourself, sTRX, or an operator
+
+There are three common ways to hold staked TRX. They differ in where the TRX sits and
+in who does the daily work:
+
+| | Stake 2.0 yourself | sTRX (JustLend DAO) | An operator |
+|---|---|---|---|
+| Where the TRX is | your wallet | JustLend's contract — you hold sTRX | your wallet |
+| Voting rewards | if you claim and re-vote | inside the sTRX rate | claimed, restaked, re-voted daily |
+| Energy | yours to use, or rent out by hand | pooled; most of it sits unrented | rented out for you |
+| What it earns | ~3.3% a year (voting) | ~4.1% a year, realized | voting + energy rental |
+| Getting TRX back | unstake: 14 days | redeem (a 14-day wait) or sell sTRX | unstake: 14 days |
+
+- **sTRX** is a liquid staking token: you deposit TRX into JustLend's contract and get
+  sTRX, which grows against TRX as the pool earns. It is simple and you can sell it any
+  time — but the TRX leaves your wallet. Our measurement in August 2026 put its realized
+  7-day yield at **4.09%**, while JustLend's site showed 6.17%: sTRX earns what the
+  chain pays the pool, and most of the pool's energy isn't rented.
+- **An operator** works through a restricted permission on *your* wallet. It claims,
+  restakes, votes and rents your energy out every day, and the permission can't move
+  your TRX. That's what troniti does — the
+  [staking page](/tron-staking/) shows the numbers and how to check the permission.
 
 ## The quiet catch
 

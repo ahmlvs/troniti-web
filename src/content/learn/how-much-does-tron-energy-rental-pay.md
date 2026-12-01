@@ -60,7 +60,9 @@ is run by hand.
 ## What moves the rate
 
 Energy prices float like any market: up when USDT traffic runs hot and demand for
-cheap transfers grows, down when more TRX gets staked and supply expands. Voting
+cheap transfers grows, down when more TRX gets staked and supply expands. What buyers
+pay right now, provider by provider and hour by hour, is on
+[TRON energy price today](/tron-energy-price/). Voting
 rewards are steadier but drift with total network stake too. That's why everything
 here is a **live model, not an APY promise** — the honest way to read it is "this is
 what the machine earns at current prices", re-measured every day.

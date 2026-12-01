@@ -35,3 +35,8 @@ https://:project.pages.dev/*
 
 https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+
+# The sitemap's date manifest (integrations/page-dates.mjs, 2026-12-01): each page's content hash and lastmod, read
+# by the next build to tell which pages changed. Served so that build can fetch it; not a page for search.
+/sitemap-lastmod.json
+  X-Robots-Tag: noindex

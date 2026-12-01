@@ -3,7 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
-import { APP_URL } from "../../config";
+import { APP_URL, RENT } from "../../config";
 
 export async function getStaticPaths() {
   const posts = await getCollection("learn");
@@ -104,18 +104,41 @@ const breadcrumbSchema = {
       <Content />
     </article>
 
-    <div class="mt-14 rounded-xl border border-border bg-bg-card p-6 text-center">
-      <p class="font-semibold">See the math on your own stake</p>
-      <p class="mt-1 text-sm text-text-muted">
-        Connect a wallet — the dashboard reads it as is. Non-custodial.
-      </p>
-      <a
-        href={APP_URL}
-        data-open-app="learn"
-        class="mt-4 inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
-      >
-        Connect wallet
-      </a>
+    {/* Two doors under every article (roadmap step 1.2, 2026-12-01): the staking math for holders — the articles'
+        readers — and energy for a transfer, for the buyers search sends here ("rent tron energy" lands on these
+        pages), so every article links to Rent and to the price index. */}
+    <div class="mt-14 grid gap-4 sm:grid-cols-2">
+      <div class="flex flex-col rounded-xl border border-border bg-bg-card p-6 text-center">
+        <p class="font-semibold">See the math on your own stake</p>
+        <p class="mt-1 flex-1 text-sm text-text-muted">
+          Connect a wallet — the dashboard reads it as is. Non-custodial.
+        </p>
+        <a
+          href={APP_URL}
+          data-open-app="learn"
+          class="mt-4 inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
+        >
+          Connect wallet
+        </a>
+      </div>
+      <div class="flex flex-col rounded-xl border border-border bg-bg-card p-6 text-center">
+        <p class="font-semibold">Need energy for a USDT transfer?</p>
+        <div class="mt-1 flex-1 text-sm text-text-muted">
+          <p>
+            <span class="mono">{RENT.unitPriceTrx}</span> TRX for <span class="mono">{RENT.unitEnergy.toLocaleString("en-US")}</span> energy,
+            in about 15 seconds. No sign-up.
+          </p>
+          <a href="/tron-energy-price/" class="mt-2 inline-block transition-colors hover:text-text">
+            Today's prices at every provider →
+          </a>
+        </div>
+        <a
+          href="/rent-tron-energy/"
+          class="mt-4 inline-block rounded-lg border border-accent/60 px-6 py-3 font-semibold text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
+        >
+          Rent energy
+        </a>
+      </div>
     </div>
   </main>
   <Footer />

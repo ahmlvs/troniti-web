@@ -14,6 +14,10 @@ figure:
     - { l: "the rate, net", r: "~8.7%/yr", tone: "accent" }
 ---
 
+*Looking for energy for your own USDT transfer? This article is about earning from staked
+TRX. To get energy, [rent TRON energy](/rent-tron-energy/) — 2.5 TRX for one transfer, in
+about 15 seconds — or see [today's energy prices](/tron-energy-price/) at every provider.*
+
 If you hold staked TRX, you produce a resource every single day. Most holders let it
 expire unused — which is roughly like owning an apartment and keeping it empty.
 

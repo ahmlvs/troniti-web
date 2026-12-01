@@ -1,5 +1,5 @@
 ---
-title: "How to rent out TRON energy — step by step"
+title: "How to rent out (sell) TRON energy — step by step"
 description: "The manual path: stake for energy, price by net, fill orders from your own wallet, verify payouts on-chain — and the one thing you never do: send TRX to anyone."
 updated: 2026-08-06
 tags: ["energy", "basics"]

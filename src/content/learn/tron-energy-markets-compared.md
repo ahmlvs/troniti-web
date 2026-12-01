@@ -20,7 +20,9 @@ lending — venues use both words; the mechanics and the cuts are the same.)
 
 The shares below aren't guesses or terms-of-service archaeology: they're measured on
 our own production fills through mid-2026, and re-measured continuously, because we
-price by them every day.
+price by them every day. (This page is the seller's side. What buyers pay for one
+transfer's energy at every provider, checked hourly, is on
+[TRON energy price today](/tron-energy-price/).)
 
 ## The number nobody prints
 

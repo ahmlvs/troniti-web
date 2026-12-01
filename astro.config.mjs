@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 import sitemap from '@astrojs/sitemap';
 import rehypeExternalLinks from 'rehype-external-links';
+import { pageDates, sitemapItem } from './integrations/page-dates.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,9 +32,13 @@ export default defineConfig({
   // The legal pages are noindex (BaseLayout's `noindex`), so they stay out of the sitemap too -
   // a sitemap lists only the pages we want found. Not a robots.txt Disallow: a blocked page
   // is never fetched, so its noindex is never seen and an already indexed URL stays listed.
+  // pageDates comes first: Astro runs the build-done hooks in this order, and the sitemap's `serialize`
+  // (sitemapItem) reads the dates and images it found in the built pages (integrations/page-dates.mjs).
   integrations: [
+    pageDates({ site: 'https://troniti.com' }),
     sitemap({
-      filter: (page) => !['/privacy/', '/terms/'].some((path) => new URL(page).pathname === path)
+      filter: (page) => !['/privacy/', '/terms/'].some((path) => new URL(page).pathname === path),
+      serialize: sitemapItem
     })
   ]
 });
