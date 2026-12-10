@@ -1,7 +1,7 @@
 // Buy TRON Energy on troniti.com — the calculator (as TronSave's /tools/calculator) that hands off to the
 // app. Orders are placed signed in (app.troniti.com/buy), never anonymously: an order reserves a unique
 // amount, and anonymous ones could be multiplied. Here: the operation (a USDT transfer to a holder / to a
-// new address, or an exact energy amount) and how many → the energy needed, the energy to order (steps of
+// address with no USDT, or an exact energy amount) and how many → the energy needed, the energy to order (steps of
 // 1,000), the bandwidth, what the network would burn, our price and the saving; the receiver is optional
 // but checked for real (base58check). "Continue in the app" carries energy + receiver (/buy?…). A bundled
 // module: the CSP allows no inline script.

@@ -28,6 +28,13 @@ const hours = data ? hourExtremes(data.by_hour) : null;
 const days = data ? daysCovered(data) : 0;
 const burn = trx(65_000 * NETWORK.burnSunPerEnergy);
 const ours = ourPriceTrx(RENT.unitEnergy);
+// The USDT TRC-20 fee block: a transfer to an address holding USDT, and one to an address whose USDT balance is
+// zero (twice the energy: one package covers the first, two the second). Burn = the network's price, no energy.
+const feeRows = [
+  { what: "To an address that holds USDT", energy: NETWORK.usdtToHolder, packages: 1, ours: ourPriceTrx(RENT.unitEnergy) },
+  { what: "To an address with no USDT", energy: NETWORK.usdtToNew, packages: 2, ours: ourPriceTrx(2 * RENT.unitEnergy) },
+].map((r) => ({ ...r, burned: trx(r.energy * NETWORK.burnSunPerEnergy) }));
+const burnBandwidth = ((NETWORK.bandwidthPerUsdt * NETWORK.burnSunPerByte) / 1e6).toFixed(3); // 0.345: two decimals would say 0.35
 const builtAt = new Date().toISOString();
 
 const title = head
@@ -55,8 +62,12 @@ const faqs = [
     a: `The same 65,000 energy sells from about 1 TRX to over 5 TRX. The cheapest quotes often cover only a few orders before the provider runs out; deep pools and well-known storefronts charge more; some prices carry a service fee. Nothing is worth more than the burn: TRON burns ${NETWORK.burnSunPerEnergy} SUN per energy unit, ${burn} TRX for 65,000.`,
   },
   {
+    q: "What is the USDT TRC-20 transfer fee today?",
+    a: `Without energy the network burns ${feeRows[0].burned} TRX for a USDT transfer to an address that holds USDT and ${feeRows[1].burned} TRX to one whose USDT balance is zero, plus ${burnBandwidth} TRX for bandwidth once the wallet's free 600 a day is spent.${head ? ` With rented energy the same transfers cost from ${trx(head.cheapest.sun)} and about ${trx(2 * head.cheapest.sun)} TRX at the cheapest provider at the last hourly check.` : ""} troniti's Rent: ${feeRows[0].ours} and ${feeRows[1].ours} TRX.`,
+  },
+  {
     q: "How much energy does a USDT transfer need?",
-    a: `About ${fmt(NETWORK.usdtToHolder)} energy to an address that already holds USDT, and about ${fmt(NETWORK.usdtToNew)} to one that has never held it — one 65,000 package covers the first, two cover the second. Each transfer also uses about ${NETWORK.bandwidthPerUsdt} bandwidth; the free 600 a day covers one.`,
+    a: `About ${fmt(NETWORK.usdtToHolder)} energy to an address that holds USDT, and about ${fmt(NETWORK.usdtToNew)} to one whose USDT balance is zero — even if it held USDT before. One 65,000 package covers the first, two cover the second. Each transfer also uses about ${NETWORK.bandwidthPerUsdt} bandwidth; the free 600 a day covers one.`,
   },
   {
     q: "How often is this page updated?",
@@ -124,6 +135,51 @@ const pageSchema = {
         <p class="mt-1 text-xs text-text-muted">{hours ? `${trx(hours.low.sun)} TRX for an hour` : "a full day of checks first"}</p>
       </div>
     </div>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="fee-title">
+      <h2 id="fee-title" class="text-2xl font-bold tracking-tight">The USDT TRC-20 transfer fee today</h2>
+      <p class="mt-2 text-sm text-text-muted">
+        A USDT transfer has no fixed fee: it needs energy, and without energy the network burns TRX for it. What one
+        transfer costs, in TRX:
+      </p>
+      <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-bg-card">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border text-left text-xs text-text-muted">
+              <th class="px-3 py-3 font-normal sm:px-5">One USDT transfer</th>
+              <th class="hidden px-5 py-3 text-right font-normal sm:table-cell">Energy</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">Burned</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">Cheapest now</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">troniti</th>
+            </tr>
+          </thead>
+          <tbody class="mono divide-y divide-border">
+            {
+              feeRows.map((r) => (
+                <tr>
+                  <td class="px-3 py-3.5 font-sans text-text-soft sm:px-5">{r.what}</td>
+                  <td class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell">{fmt(r.energy)}</td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right text-negative sm:px-5">{r.burned}</td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right text-live sm:px-5">
+                    <span data-fee-cheapest-1={r.packages === 1 ? "" : undefined} data-fee-cheapest-2={r.packages === 2 ? "" : undefined}>
+                      {head ? trx(r.packages * head.cheapest.sun) : "—"}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-accent sm:px-5">{r.ours}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-xs leading-relaxed text-text-muted">
+        "Cheapest now": the cheapest provider's 1-hour price below, for one 65,000 package or two. An address counts as
+        holding no USDT whenever its balance is zero, even if it held USDT before. On top: <span class="mono">{burnBandwidth}</span>{" "}
+        TRX for bandwidth once the wallet's free 600 a day is spent, and 1 TRX for a multi-signature wallet or a memo.
+        The details, measured on 14,408 transfers:{" "}
+        <a href="/learn/usdt-trc20-transfer-fee/" class="text-accent hover:underline">USDT TRC-20 transfer fee</a>.
+      </p>
+    </section>
 
     <section class="mt-16" aria-labelledby="now-title">
       <h2 id="now-title" class="text-2xl font-bold tracking-tight">65,000 energy at each provider</h2>

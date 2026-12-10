@@ -35,7 +35,7 @@ const steps = [
 const faqs = [
   {
     q: "How much energy does a USDT transfer need?",
-    a: `64,285 to a wallet that already holds USDT, 130,285 to one that has never held it. One unit (${fmt(RENT.unitEnergy)}) covers the first; two units (${fmt(2 * RENT.unitEnergy)}) cover the second.`,
+    a: `64,285 to a wallet that holds USDT, 130,285 to one whose USDT balance is zero — even if it held USDT before. One unit (${fmt(RENT.unitEnergy)}) covers the first; two units (${fmt(2 * RENT.unitEnergy)}) cover the second.`,
   },
   {
     q: "Where does the energy go?",
@@ -126,7 +126,7 @@ const faqSchema = {
           }
         </div>
         <p class="mt-3 text-xs text-text-muted">
-          Sending to a wallet that has never held USDT? That transfer takes 2 units.
+          Sending to a wallet with no USDT on it right now? That transfer takes 2 units.
         </p>
 
         <dl class="mt-6 divide-y divide-border border-y border-border">

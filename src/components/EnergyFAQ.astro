@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: "How much energy does a USDT transfer need?",
-    a: `About ${fmt(NETWORK.usdtToHolder)} when the receiver already holds USDT, and ${fmt(NETWORK.usdtToNew)} when it has never held any. One rented unit (${fmt(RENT.unitEnergy)}) covers the first; two cover the second.`,
+    a: `About ${fmt(NETWORK.usdtToHolder)} when the receiver already holds USDT, and ${fmt(NETWORK.usdtToNew)} when its USDT balance is zero — even if it held USDT before. One rented unit (${fmt(RENT.unitEnergy)}) covers the first; two cover the second.`,
   },
   {
     q: "How much does it cost?",

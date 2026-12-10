@@ -8,7 +8,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const trx2 = (sun: number) => (Math.round(sun / 10_000) / 100).toFixed(2);
 const rows = [
   { what: "1 USDT transfer", needed: NETWORK.usdtToHolder, energy: RENT.unitEnergy },
-  { what: "1 USDT transfer to a new address", needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
+  { what: "1 USDT transfer to an address with no USDT", needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
   { what: "10 USDT transfers", needed: 10 * NETWORK.usdtToHolder, energy: toOrderEnergy(10 * NETWORK.usdtToHolder) },
   { what: `${fmt(BUY.maxEnergy)} energy`, needed: BUY.maxEnergy, energy: BUY.maxEnergy },
 ].map((r) => {
@@ -55,7 +55,7 @@ const rows = [
     </div>
 
     <p class="mx-auto mt-5 max-w-2xl text-center text-xs text-text-muted">
-      Prices in TRX, energy for one hour. A transfer to an address that has never held USDT needs about twice the
+      Prices in TRX, energy for one hour. A transfer to an address whose USDT balance is zero needs about twice the
       energy. Energy burns at {NETWORK.burnSunPerEnergy} SUN a unit (November 2026); bandwidth is separate — the free
       600 a day covers about one USDT transfer.
     </p>

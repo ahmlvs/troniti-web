@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "How much TRX do I need to send USDT on TRON?",
-    a: `Without energy the network burns ${NETWORK.burnSunPerEnergy} SUN per energy unit: about ${trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy)} TRX for a transfer to a USDT holder and about ${trx(NETWORK.usdtToNew * NETWORK.burnSunPerEnergy)} TRX to a new address. With energy from troniti you pay ${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)} energy instead.`,
+    a: `Without energy the network burns ${NETWORK.burnSunPerEnergy} SUN per energy unit: about ${trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy)} TRX for a transfer to a USDT holder and about ${trx(NETWORK.usdtToNew * NETWORK.burnSunPerEnergy)} TRX to an address with no USDT. With energy from troniti you pay ${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)} energy instead.`,
   },
   {
     q: "Is buying energy cheaper than burning TRX?",
@@ -90,7 +90,7 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               {
                 [
                   { v: "holder", t: "To a USDT holder", d: `${fmt(NETWORK.usdtToHolder)} energy` },
-                  { v: "fresh", t: "To a new address", d: `${fmt(NETWORK.usdtToNew)} energy` },
+                  { v: "fresh", t: "To an address with no USDT", d: `${fmt(NETWORK.usdtToNew)} energy` },
                   { v: "custom", t: "Exact energy", d: "any amount" },
                 ].map((o) => (
                   <button

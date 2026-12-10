@@ -33,6 +33,9 @@ function render(d: EnergyPrices) {
     setText("[data-tile-cheapest-who]", `${providerName(head.cheapest.provider)} · 1 hour`);
     setText("[data-tile-median]", trx(head.median));
     setText("[data-tile-median-who]", `${head.count} providers · 1 hour`);
+    // The USDT-fee block: one package covers a transfer to a holder, two cover one to an empty balance.
+    setText("[data-fee-cheapest-1]", trx(head.cheapest.sun));
+    setText("[data-fee-cheapest-2]", trx(2 * head.cheapest.sun));
   }
   const tbody = root.querySelector<HTMLElement>("[data-now-rows]");
   if (tbody && d.providers.length) {
