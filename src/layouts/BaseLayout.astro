@@ -12,6 +12,10 @@ interface Props {
   noindex?: boolean;
   /** The social card, a path under public/ (default: the homepage's energy card). */
   ogImage?: string;
+  /** The page's language (default English). */
+  lang?: "en" | "ru";
+  /** The same page in every language it has, for hreflang - the default (x-default) first. */
+  alternates?: { lang: "en" | "ru"; path: string }[];
 }
 
 const isProd = import.meta.env.PROD;
@@ -20,7 +24,9 @@ const {
   title,
   noindex = false,
   ogImage = "/images/og-image.png",
-  description = "TRON energy for USDT transfers — rent it in seconds for 2.5 TRX or buy any amount for any address — and extended TRON staking in your own wallet, non-custodial.",
+  lang = "en",
+  alternates = [],
+  description ="TRON energy for USDT transfers — rent it in seconds for 2.5 TRX or buy any amount for any address — and extended TRON staking in your own wallet, non-custodial.",
 } = Astro.props;
 
 // Entity layer: disambiguates "troniti" from the tronity/tronit name-collision
@@ -51,12 +57,13 @@ const websiteSchema = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {lang === "ru" && <meta property="og:locale" content="ru_RU" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`https://troniti.com${ogImage}`} />
@@ -85,6 +92,11 @@ const websiteSchema = {
       // not-found URL at /404/, which Cloudflare Pages redirects to /404 (served with a 200).
       !noindex && <link rel="canonical" href={`https://troniti.com${Astro.url.pathname}`} />
     }
+    {
+      // hreflang: each language version lists all of them, itself included, and the default as x-default.
+      alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={`https://troniti.com${a.path}`} />)
+    }
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={`https://troniti.com${alternates[0].path}`} />}
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />

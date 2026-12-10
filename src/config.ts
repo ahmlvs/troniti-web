@@ -36,6 +36,17 @@ export const SUPPORT = {
   email: RENT.support,
 };
 
+// The Energy Autopilot for businesses (/business/, roadmap step 1.4 in the main repo; the offer in its
+// docs/energy-exchange-plan.md §7.2): a covered wallet pays this per 65k energy its transfers used from our
+// delegations, the bandwidth add-on per transfer, and a burn on our watch is credited up to this share of the week's
+// bill (founder, plan §16). Prices in SUN: the page's arithmetic stays in integers.
+export const BUSINESS = {
+  unitEnergy: 65_000,
+  unitPriceSun: 2_400_000,
+  bandwidthSunPerTransfer: 200_000,
+  creditCapPct: 5,
+};
+
 // Buy TRON Energy (orders in the main repo: src/troniti/zapbuy/orders.py): any receiver, any amount in
 // the range, 1 hour, the Rent rate. The order — and the exact amount to pay — comes from the API.
 export const BUY = {

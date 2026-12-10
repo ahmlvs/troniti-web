@@ -25,8 +25,12 @@ if (import.meta.env.PROD) {
   window.gtag('config', GA_ID)
 }
 
-// open_app — any CTA carrying data-open-app. A no-op without gtag (dev builds).
+// open_app — any CTA carrying data-open-app; contact — a business contact link (data-contact: the Telegram or
+// email buttons of /business/ and the homepage's business section), the outreach page's one measurable step.
+// Both no-ops without gtag (dev builds).
 document.addEventListener('click', (e) => {
-  const a = (e.target as Element | null)?.closest?.('a[data-open-app]') as HTMLElement | null
-  if (a && window.gtag) window.gtag('event', 'open_app', { cta_location: a.dataset.openApp })
+  const a = (e.target as Element | null)?.closest?.('a[data-open-app], a[data-contact]') as HTMLElement | null
+  if (!a || !window.gtag) return
+  if (a.dataset.openApp) window.gtag('event', 'open_app', { cta_location: a.dataset.openApp })
+  else window.gtag('event', 'contact', { cta_location: a.dataset.contact })
 })

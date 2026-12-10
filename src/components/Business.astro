@@ -1,11 +1,13 @@
 ---
-import { SUPPORT } from "../config";
-// For business (landing v2, a sketch — founder, 2026-11-30: say what we offer, then "talk to us"): the Energy
-// Autopilot of the exchange plan (§7.2) — a covered wallet kept in energy ahead of its transfers, billed by what
-// it used. Being piloted; the page asks for a conversation, not a sign-up.
+import { BUSINESS, SUPPORT } from "../config";
+// For business on the homepage (landing v2, a sketch - founder, 2026-11-30: say what we offer, then "talk to us"): the
+// Energy Autopilot of the exchange plan (§7.2) - a covered wallet kept in energy ahead of its transfers, billed by what
+// it used. Since 2026-12-10 the whole offer - the numbers, the shadow week, the FAQ - is /business/ (roadmap 1.4);
+// this section is its door. Being piloted: the page asks for a conversation, not a sign-up.
+const price = (BUSINESS.unitPriceSun / 1_000_000).toFixed(2);
 const offer = [
   { t: "Energy ahead of your transfers", d: "We watch your sending wallet and keep energy on it before the bursts — your transfers stop burning TRX." },
-  { t: "Pay for what was used", d: "A volume rate for the energy your transfers actually took, and a monthly statement of every one." },
+  { t: "Pay for what was used", d: `${price} TRX per 65k energy your transfers actually took, and a daily statement of every one.` },
   { t: "A service level", d: "If a transfer burns TRX on our watch, it is credited on the statement." },
 ];
 const mail = `mailto:${SUPPORT.email}?subject=` + encodeURIComponent("Energy for business");
@@ -34,15 +36,19 @@ const mail = `mailto:${SUPPORT.email}?subject=` + encodeURIComponent("Energy for
     </div>
     <div class="mt-10 flex flex-col items-center gap-3 text-center">
       <a
-        href={mail}
-        data-cta="business-mail"
+        href="/business/"
+        data-cta="business-page"
         class="inline-block rounded-lg border border-accent/60 px-6 py-3 font-medium text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
       >
-        Write to us — {SUPPORT.email}
+        The numbers and the free wallet check →
       </a>
-      <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" data-cta="business-telegram"
-         class="text-sm font-medium text-accent hover:underline">or on Telegram — @{SUPPORT.telegram}</a>
-      <p class="text-sm text-text-muted">Tell us the wallet and your daily transfers — we come back with a price.</p>
+      <p class="text-sm text-text-muted">
+        Or tell us the wallet now:{" "}
+        <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" data-contact="home-business-telegram"
+           class="font-medium text-accent hover:underline">@{SUPPORT.telegram}</a>{" "}
+        on Telegram ·{" "}
+        <a href={mail} data-contact="home-business-email" class="font-medium text-accent hover:underline">{SUPPORT.email}</a>
+      </p>
     </div>
   </div>
 </section>
