@@ -51,7 +51,7 @@ const faqs = [
   },
   {
     q: "What if I send more?",
-    a: `Any amount from ${RENT.unitPriceTrx} to ${RENT.maxTrx} TRX buys proportional energy (${RENT.unitPriceTrx} TRX → ${fmt(RENT.unitEnergy)}, ${2 * RENT.unitPriceTrx} TRX → ${fmt(2 * RENT.unitEnergy)}). Above ${RENT.maxTrx} TRX in one payment you get energy for ${RENT.maxTrx} TRX and the rest is refunded minus a 1 TRX refund fee (it covers sending it back).`,
+    a: `Any amount from ${RENT.unitPriceTrx} to ${RENT.maxTrx} TRX buys proportional energy (${RENT.unitPriceTrx} TRX → ${fmt(RENT.unitEnergy)}, ${2 * RENT.unitPriceTrx} TRX → ${fmt(2 * RENT.unitEnergy)}). Above ${RENT.maxTrx} TRX in one payment you get energy for ${RENT.maxTrx} TRX and the rest is refunded minus a 1 TRX refund fee (it covers sending it back). Less than 2 TRX over the maximum is kept.`,
   },
   {
     q: "How long does the energy last?",
