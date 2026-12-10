@@ -1,0 +1,279 @@
+// The landing in every language, in the system Chrome, the API answered from qa/api/ (docs/i18n.md, "Checking a
+// language"). Every page the build made, at seven widths: it answers 200, nothing runs off the screen or makes the
+// page scroll sideways, the header stays on one line, no console error. Then each language's heads (lang, hreflang,
+// canonical, og:locale, the structured data's inLanguage), the switcher, every internal link (it answers, and stays
+// in its language), the scripts' words and numbers (Rent, Buy, the prices, home) and the 404.
+//
+// What a page should say comes from the dictionaries, so a new language needs nothing added here.
+//
+//   npx astro build && npx astro preview      (in another terminal)
+//   cd qa && npm install && node site.mjs     (QA_BASE=http://localhost:4321 by default)
+//
+// Prints what failed. Screenshots go to qa/shots/ (git-ignored): every page's top on a phone, and every page of each
+// language but English whole, to read.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import {
+  BASE, ROOT, LANGS, DEFAULT_LANG, OG_LOCALES, locale, launch, context, builtPages, notFoundPath, clippedText,
+} from "./common.mjs";
+
+const SITE = "https://troniti.com";
+const OUT = join(ROOT, "qa/shots/");
+mkdirSync(OUT, { recursive: true });
+const PAGES = builtPages();
+const results = [];
+const ok = (name, cond, detail = "") => results.push(`${cond ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
+const shot = (lang, tag, base) => `${OUT}${lang}-${tag}-${base === "/" ? "home" : base.replace(/^\/|\/$/g, "").replace(/\//g, "_")}.png`;
+const pagesIn = (lang) => PAGES.filter((p) => p.langs.includes(lang));
+
+// How a language writes a number, read back: the group mark and the decimal mark, from the language's own 12,345.6.
+const marks = (L) => {
+  const s = L.fixed(12345.6, 1);
+  return { group: s.slice(2, s.length - 5), decimal: s[s.length - 2] };
+};
+const back = (L, s) => {
+  const { group, decimal } = marks(L);
+  return Number((group ? s.split(group).join("") : s).replace(decimal, "."));
+};
+// A dictionary template as a pattern: its words as they are, each {slot} as what it may hold.
+const pattern = (template, slots = {}) =>
+  new RegExp(
+    `^${String(template)
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\\\{(\w+)\\\}/g, (_, k) => slots[k] ?? ".+")}$`,
+  );
+
+const browser = await launch();
+
+// 1. Every page, every width.
+const WIDTHS = [[1280, 900, "desktop"], [1024, 768, "laptop"], [768, 1024, "tablet"], [640, 900, "sm"], [375, 812, "phone"], [360, 740, "small"], [320, 640, "narrow"]];
+for (const lang of LANGS) {
+  const L = locale(lang);
+  for (const [w, h, tag] of WIDTHS) {
+    const ctx = await context(browser, { viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("pageerror", (e) => errors.push(String(e)));
+    for (const { base, path } of [...pagesIn(lang).map((p) => ({ base: p.base, path: L.path(p.base) })), { base: null, path: notFoundPath(lang) }]) {
+      errors.length = 0;
+      const r = await page.goto(BASE + path, { waitUntil: "networkidle" });
+      await page.waitForTimeout(150);
+      const bad = [];
+      if (r.status() !== 200) bad.push(`HTTP ${r.status()}`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (overflow > 0) bad.push(`scrolls ${overflow}px sideways`);
+      const clipped = await page.evaluate(clippedText);
+      if (clipped.length) bad.push(`off screen: ${clipped.join(" | ")}`);
+      const head = await page.evaluate(() => {
+        const nav = document.querySelector("header nav");
+        if (!nav) return null;
+        const logo = nav.firstElementChild.getBoundingClientRect();
+        const right = nav.lastElementChild;
+        const items = [...right.children].filter((e) => e.getBoundingClientRect().width > 0);
+        const mids = new Set(items.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+        const r = right.getBoundingClientRect();
+        return { lines: mids.size, gap: Math.round(r.left - logo.right), over: Math.round(r.right - window.innerWidth) };
+      });
+      if (head?.lines > 1) bad.push(`header on ${head.lines} lines`);
+      if (head?.gap < 0) bad.push(`header over the logo by ${-head.gap}px`);
+      if (head?.over > 0) bad.push(`header ${head.over}px off screen`);
+      if (errors.length) bad.push(`console: ${errors.join(" | ")}`);
+      ok(`${path} @${w}`, bad.length === 0, bad.join("; "));
+      if (tag === "phone" && base) await page.screenshot({ path: shot(lang, tag, base) });
+    }
+    await ctx.close();
+  }
+}
+
+// 2. Each language's heads, switcher and links.
+for (const lang of LANGS) {
+  const L = locale(lang);
+  const ctx = await context(browser, { viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  for (const { base, langs } of pagesIn(lang)) {
+    const path = L.path(base);
+    await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
+    const got = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? null,
+      alt: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => `${l.hreflang}=${l.getAttribute("href")}`),
+      og: document.querySelector('meta[property="og:locale"]')?.content,
+      ogAlt: [...document.querySelectorAll('meta[property="og:locale:alternate"]')].map((m) => m.content),
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { return JSON.parse(s.textContent); } catch { return "INVALID"; } }),
+      robots: document.querySelector('meta[name="robots"]')?.content ?? "",
+    }));
+    const noindex = /noindex/.test(got.robots);
+    // A page names its versions - each language it was built in, and English as the default - unless it is kept
+    // out of search or there is only the one (BaseLayout.astro).
+    const versions = noindex || langs.length < 2 ? [] : langs;
+    const want = [...versions.map((l) => `${l}=${SITE}${locale(l).path(base)}`), ...(versions.includes(DEFAULT_LANG) ? [`x-default=${SITE}${base}`] : [])];
+    const bad = [];
+    if (got.lang !== lang) bad.push(`lang=${got.lang}`);
+    if (JSON.stringify(got.alt) !== JSON.stringify(want)) bad.push(`hreflang ${got.alt.join(", ")}`);
+    if (!noindex && got.canonical !== `${SITE}${path}`) bad.push(`canonical ${got.canonical}`);
+    if (got.og !== OG_LOCALES[lang]) bad.push(`og:locale ${got.og}`);
+    const ogAlt = versions.filter((l) => l !== lang).map((l) => OG_LOCALES[l]);
+    if (JSON.stringify(got.ogAlt) !== JSON.stringify(ogAlt)) bad.push(`og:locale:alternate ${got.ogAlt}`);
+    if (got.ld.includes("INVALID")) bad.push("JSON-LD does not parse");
+    const tagged = got.ld.filter((j) => j.inLanguage);
+    if (tagged.some((j) => j.inLanguage !== lang)) bad.push(`inLanguage ${tagged.map((j) => j.inLanguage)}`);
+    ok(`${path}: head`, bad.length === 0, bad.join("; "));
+  }
+
+  // The header's switcher: it lists every language, each at this page's version (or that language's home where
+  // there is none), marks this one, and goes to the next language's version with the #anchor kept.
+  const staking = PAGES.find((p) => p.base === "/tron-staking/");
+  if (staking?.langs.includes(lang)) {
+    await page.goto(`${BASE}${L.path("/tron-staking/")}#trust`, { waitUntil: "networkidle" });
+    await page.click("header details.langs summary");
+    const listed = await page.$$eval("header details.langs a[data-lang]", (as) => as.map((a) => `${a.dataset.lang}=${a.getAttribute("href")}`));
+    const want = LANGS.map((l) => `${l}=${locale(l).path(staking.langs.includes(l) ? "/tron-staking/" : "/")}`);
+    ok(`${L.path("/tron-staking/")}: the switcher lists ${LANGS.join(" + ")}`, JSON.stringify(listed) === JSON.stringify(want), listed.join(", "));
+    const current = await page.$eval("header details.langs a[aria-current=page]", (a) => a.dataset.lang).catch(() => null);
+    ok(`${L.path("/tron-staking/")}: this language is marked`, current === lang, String(current));
+    const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+    if (next !== lang && staking.langs.includes(next)) {
+      await page.click(`header details.langs a[data-lang="${next}"]`);
+      await page.waitForLoadState("networkidle");
+      const target = `${BASE}${locale(next).path("/tron-staking/")}#trust`;
+      ok(`${L.path("/tron-staking/")}#trust → ${next}, the anchor kept`, page.url() === target, page.url());
+    }
+  }
+  // An outside click closes the list, and so does Escape; the footer lists every language's home.
+  await page.goto(BASE + L.path("/"), { waitUntil: "networkidle" });
+  await page.click("header details.langs summary");
+  await page.evaluate(() => document.querySelector("main h1").dispatchEvent(new MouseEvent("click", { bubbles: true })));
+  ok(`${L.path("/")}: an outside click closes the switcher`, !(await page.$eval("header details.langs", (d) => d.open)));
+  await page.click("header details.langs summary");
+  await page.keyboard.press("Escape");
+  ok(`${L.path("/")}: Escape closes the switcher`, !(await page.$eval("header details.langs", (d) => d.open)));
+  const foot = await page.$$eval("footer nav.langs-foot a[data-lang]", (as) => as.map((a) => `${a.dataset.lang}=${a.getAttribute("href")}`));
+  const footWant = LANGS.map((l) => `${l}=${locale(l).path("/")}`);
+  ok(`${L.path("/")}: the footer's switcher`, JSON.stringify(foot) === JSON.stringify(footWant), foot.join(", "));
+
+  // Every internal link answers 200 and stays in its language (the switcher's own, data-lang, are the exception).
+  const seen = new Map();
+  for (const { base } of pagesIn(lang)) {
+    await page.goto(BASE + L.path(base), { waitUntil: "domcontentloaded" });
+    for (const href of await page.$$eval("a[href^='/']", (as) => as.filter((a) => !a.dataset.lang).map((a) => a.getAttribute("href"))))
+      if (!seen.has(href)) seen.set(href, L.path(base));
+  }
+  const others = LANGS.filter((l) => l !== DEFAULT_LANG);
+  const bad = [], strays = [];
+  for (const [href, from] of seen) {
+    const res = await page.request.get(BASE + href.split("#")[0]);
+    if (res.status() !== 200) bad.push(`${href} (on ${from}) ${res.status()}`);
+    const asset = /^\/(_astro|images|flags)\//.test(href) || /^\/[^/]+\.[a-z0-9]+$/.test(href);
+    const inLang = lang === DEFAULT_LANG ? !others.some((l) => href.startsWith(`/${l}/`)) : href.startsWith(`/${lang}/`);
+    if (!asset && !inLang) strays.push(`${href} (on ${from})`);
+  }
+  ok(`${lang}: internal links answer 200 (${seen.size})`, bad.length === 0, bad.join(", "));
+  ok(`${lang}: internal links stay in ${lang}`, strays.length === 0, strays.join(", "));
+  await ctx.close();
+}
+
+// 3. The scripts, in each language: the words they write are the dictionary's, and the numbers the language's.
+for (const lang of LANGS) {
+  const L = locale(lang);
+  // A number with two decimals as the language writes it: 2.50 / 2,50, grouped above a thousand.
+  const { group, decimal } = marks(L);
+  const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const dec2 = `\\d{1,3}(?:${esc(group)}\\d{3})*${esc(decimal)}\\d\\d`;
+  const ctx = await context(browser, { viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+
+  // Rent: the live status; three transfers in the language's numbers; the copy button copies what a wallet reads.
+  await page.goto(BASE + L.path("/rent-tron-energy/"), { waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("[data-status]")?.dataset.state !== "checking", null, { timeout: 5000 }).catch(() => {});
+  const status = (await page.textContent("[data-status-text]")).trim();
+  ok(`${L.path("/rent-tron-energy/")}: the live status`, status === L.t("live.rentReady"), status);
+  await page.click('[data-rent] [data-units="3"]');
+  const pay = (await page.textContent("[data-rent] [data-pay]")).trim();
+  const energy = (await page.textContent("[data-rent] [data-energy]")).trim();
+  await page.click('[data-rent] [data-copy="pay"]');
+  await page.waitForTimeout(150);
+  const label = (await page.textContent('[data-rent] [data-copy="pay"]')).trim();
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  ok(`${L.path("/rent-tron-energy/")}: three transfers, the ${lang} way`, pay === L.dec(Number(clip)) && energy === L.num(back(L, energy)) && back(L, energy) > 0, `${pay} TRX, ${JSON.stringify(energy)} energy`);
+  ok(`${L.path("/rent-tron-energy/")}: copy says so and copies a plain number`, label === L.t("rentjs.copied") && /^\d+(\.\d+)?$/.test(clip), `${label} / ${clip}`);
+  await page.click("[data-qr-open]");
+  const dialogOpen = await page.$eval("[data-qr]", (d) => d.open);
+  await page.click("[data-qr-close]");
+  ok(`${L.path("/rent-tron-energy/")}: the QR opens and closes`, dialogOpen && !(await page.$eval("[data-qr]", (d) => d.open)));
+
+  // Buy: the calculator's numbers, a wrong address refused, the way on to the app (English, the order in its link).
+  await page.goto(BASE + L.path("/buy-tron-energy/"), { waitUntil: "networkidle" });
+  await page.fill("[data-transfers]", "10");
+  await page.dispatchEvent("[data-transfers]", "input");
+  const needed = (await page.textContent("[data-needed]")).trim();
+  const price = (await page.textContent("[data-price]")).trim();
+  const save = (await page.textContent("[data-save]")).trim();
+  ok(`${L.path("/buy-tron-energy/")}: ten transfers' energy, the ${lang} way`, needed === L.num(back(L, needed)) && back(L, needed) > 0, JSON.stringify(needed));
+  ok(`${L.path("/buy-tron-energy/")}: the price and the saving, the ${lang} way`, new RegExp(`^${dec2}$`).test(price) && pattern(L.v("buyjs.save"), { trx: dec2, pct: "\\d+" }).test(save), `${price} / ${save}`);
+  await page.fill("[data-receiver]", "0x1234");
+  await page.dispatchEvent("[data-receiver]", "input");
+  await page.dispatchEvent("[data-receiver]", "change");
+  await page.$eval("[data-receiver]", (i) => i.blur());
+  await page.waitForTimeout(200);
+  const refused = (await page.textContent("[data-receiver-error]")).trim();
+  ok(`${L.path("/buy-tron-energy/")}: a wrong address is refused`, refused === L.t("buyjs.notTron"), refused);
+  const onward = await page.getAttribute("[data-continue]", "href");
+  ok(`${L.path("/buy-tron-energy/")}: "continue" goes to the app with the order`, /^https:\/\/app\.troniti\.com\/buy\?energy=\d+/.test(onward ?? ""), onward);
+
+  // The prices: when they were checked, and how many providers.
+  await page.goto(BASE + L.path("/tron-energy-price/"), { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
+  const checked = (await page.textContent("[data-updated-text]")).trim();
+  const [before] = L.t("pricejs.checked").split("{at}");
+  const [, after] = L.t("date.utc").split("{at}");
+  ok(`${L.path("/tron-energy-price/")}: when checked`, checked.startsWith(before) && checked.endsWith(after), checked);
+  const who = (await page.textContent("[data-tile-median-who]")).trim();
+  const forms = Object.values(L.v("pricejs.count"));
+  ok(`${L.path("/tron-energy-price/")}: the providers counted`, forms.some((f) => pattern(f, { n: "\\d+" }).test(who)), who);
+
+  // Home: the live line.
+  await page.goto(BASE + L.path("/"), { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
+  const home = (await page.textContent("[data-status-text]")).trim();
+  ok(`${L.path("/")}: the live line`, home === L.t("live.homeReady"), home);
+
+  ok(`${lang}: no console errors in the scripts`, errors.length === 0, errors.join(" | "));
+  await ctx.close();
+}
+
+// 4. The 404 in each language: its words, kept out of search, the way home in its language.
+{
+  const ctx = await context(browser, { viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  for (const lang of LANGS) {
+    const L = locale(lang);
+    await page.goto(BASE + notFoundPath(lang), { waitUntil: "networkidle" });
+    const got = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector("h1")?.textContent, home: document.querySelector("section > a:last-child")?.getAttribute("href"), robots: document.querySelector('meta[name="robots"]')?.content }));
+    ok(`${notFoundPath(lang)}: in ${lang}, noindex, home in ${lang}`, got.lang === lang && got.h1 === L.t("nf.h1") && got.home === L.path("/") && /noindex/.test(got.robots ?? ""), JSON.stringify(got));
+    await page.screenshot({ path: `${OUT}${lang}-404.png` });
+  }
+  await ctx.close();
+}
+
+// 5. Every page of each language but English, whole, on a phone: to read.
+{
+  const ctx = await context(browser, { viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  for (const lang of LANGS.filter((l) => l !== DEFAULT_LANG)) {
+    for (const { base } of pagesIn(lang)) {
+      await page.goto(BASE + locale(lang).path(base), { waitUntil: "networkidle" });
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: shot(lang, "full", base), fullPage: true });
+    }
+  }
+  await ctx.close();
+}
+
+await browser.close();
+const failed = results.filter((r) => r.startsWith("FAIL"));
+console.log(failed.join("\n") || "(no failures)");
+console.log(`\n${failed.length} failed of ${results.length}`);
+process.exit(failed.length ? 1 : 0);

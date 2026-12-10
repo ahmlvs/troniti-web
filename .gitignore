@@ -35,3 +35,5 @@ pnpm-debug.log*
 design/*
 !design/brand.md
 !design/brand/
+# the browser checks' screenshots (qa/site.mjs)
+qa/shots/

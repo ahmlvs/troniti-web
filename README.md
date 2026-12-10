@@ -8,13 +8,13 @@ that **can never move the client's funds**. The client keeps custody at all time
 
 ## Tech Stack
 
-- [Astro](https://astro.build) 6 — static site generator
+- [Astro](https://astro.build) 7 — static site generator
 - [Tailwind CSS](https://tailwindcss.com) v4 — styling (design tokens in `src/styles/global.css`)
 
 ## Development
 
 ```bash
-nvm use 22         # requires Node.js >= 22.12 (Astro 6)
+nvm use            # Node.js 24, from .nvmrc
 npm install
 npm run dev        # dev server at localhost:4321
 ```
@@ -36,8 +36,13 @@ with the domain.
 
 ## Structure
 
-- `src/pages/` — routes (`index.astro`, `privacy.astro`, `terms.astro`, `404.astro`)
-- `src/layouts/BaseLayout.astro` — HTML shell: head meta / OpenGraph / fonts
-- `src/components/` — one component per landing section (Hero, HowItWorks, TrustModel, Yield,
-  TrackRecord, Pricing, FAQ, CTA, Footer)
+- `src/pages/[...lang]/` — one file per kind of page, built once per language: English at the root,
+  Russian under `/ru/` ([docs/i18n.md](docs/i18n.md)). The 404s: `src/pages/404.astro` and `src/pages/[lang]/404.astro`
+- `src/i18n/` — the dictionaries (`en.js`, `ru.js`) and `L`, through which every word and number on the site is written
+- `src/content/learn/` — the articles: English at `<slug>.md`, other languages at `<lang>/<slug>.md`
+- `src/layouts/BaseLayout.astro` — HTML shell: head meta, OpenGraph, hreflang, fonts
+- `src/components/` — one component per section
 - `src/styles/global.css` — design tokens (`@theme` CSS variables)
+- `integrations/` — each page's `lastmod` for the sitemaps (one sitemap per language)
+- `qa/` — browser checks of the built site in every language, and a build-to-build comparison
+  ([docs/i18n.md](docs/i18n.md), "Checking a language")

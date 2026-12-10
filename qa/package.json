@@ -1,0 +1,9 @@
+{
+  "name": "troniti-web-qa",
+  "private": true,
+  "type": "module",
+  "description": "Browser checks of the built site in every language (docs/i18n.md). Not part of the site's build.",
+  "dependencies": {
+    "playwright-core": "1.49.1"
+  }
+}
