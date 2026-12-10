@@ -4,10 +4,21 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 
-// The library index: a curated reading path (order field), not a feed.
-const posts = (await getCollection("learn")).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+// The library index: two shelves (section field) — sending USDT first, for the buyers search brings, then
+// staking and earning — each a curated reading path (order field), not a feed. Numbers run across both.
+const all = await getCollection("learn");
+const SECTIONS = [
+  { key: "send", title: "Sending USDT on TRON", lead: "Fees, energy and failed transfers — measured on chain." },
+  { key: "earn", title: "Staking and earning", lead: "Stake 2.0, energy rental and the permission model." },
+] as const;
+let n = 0;
+const shelves = SECTIONS.map((s) => ({
+  ...s,
+  posts: all
+    .filter((p) => p.data.section === s.key)
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((p) => ({ p, i: n++ })),
+})).filter((s) => s.posts.length > 0);
 
 const readingTime = (body: string) =>
   Math.max(1, Math.round(body.split(/\s+/).length / 200));
@@ -16,6 +27,8 @@ const readingTime = (body: string) =>
 // topics go brand-orange, security goes trust-green, foundations stay neutral.
 const tagTone: Record<string, string> = {
   energy: "border-accent/25 bg-accent/10 text-accent/80",
+  fees: "border-accent/25 bg-accent/10 text-accent/80",
+  errors: "border-accent/25 bg-accent/10 text-accent/80",
   markets: "border-accent/25 bg-accent/10 text-accent/80",
   security: "border-live/25 bg-live/10 text-live/80",
 };
@@ -25,8 +38,8 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "
 ---
 
 <BaseLayout
-  title="Learn — how TRON yield actually works · troniti"
-  description="Evergreen explainers on TRON staking, energy rental and the non-custodial permission model — written by the people running the engine."
+  title="Learn — TRON energy, USDT fees and staking, explained · troniti"
+  description="What a USDT transfer on TRON really costs, why transfers fail with OUT_OF_ENERGY, how energy and staking work — measured on chain by the people who run an energy service."
 >
   <Header />
   <main class="mx-auto max-w-3xl px-6 py-16 sm:py-20">
@@ -34,46 +47,52 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "
       <span class="text-live">$</span> troniti/learn
     </p>
     <h1 class="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-      How TRON yield <span class="text-accent">actually</span> works
+      TRON energy, <span class="text-accent">actually</span> explained
     </h1>
     <p class="mt-4 max-w-xl text-lg text-text-muted">
-      Evergreen explainers — the mechanics behind staking, energy rental and the
-      permission model. Written by the people running the engine.
+      What a USDT transfer really costs, why one fails, and how staking and energy
+      rental work — measured on chain, written by the people running the engine.
     </p>
 
-    <div class="mt-12 flex flex-col gap-4">
-      {
-        posts.map((p, i) => (
-          <a
-            href={`/learn/${p.id}/`}
-            data-learn-card
-            data-slug={p.id}
-            class="group flex gap-5 rounded-xl border border-border bg-bg-card p-6 transition-colors hover:border-text-muted"
-          >
-            <span class="mono shrink-0 pt-0.5 text-lg font-bold text-accent/80">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div class="min-w-0">
-              <h2 class="learn-title text-lg font-semibold transition-colors group-hover:text-accent">
-                {p.data.title}
-              </h2>
-              <p class="mt-2 text-sm leading-relaxed text-text-muted">{p.data.description}</p>
-              <p class="mono mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-text-muted">
-                <span>{readingTime(p.body ?? "")} min read</span>
-                <span class="text-text-muted/50">·</span>
-                <span>updated {fmt(p.data.updated)}</span>
-                {p.data.tags.map((t) => (
-                  <span class={`rounded border px-1.5 py-0.5 text-[11px] leading-none ${chipTone(t)}`}>
-                    {t}
-                  </span>
-                ))}
-                <span class="read-mark hidden text-live">✓ read</span>
-              </p>
-            </div>
-          </a>
-        ))
-      }
-    </div>
+    {
+      shelves.map((shelf) => (
+        <section class="mt-12" aria-labelledby={`shelf-${shelf.key}`}>
+          <h2 id={`shelf-${shelf.key}`} class="text-xl font-bold tracking-tight">{shelf.title}</h2>
+          <p class="mt-1 text-sm text-text-muted">{shelf.lead}</p>
+          <div class="mt-5 flex flex-col gap-4">
+            {shelf.posts.map(({ p, i }) => (
+              <a
+                href={`/learn/${p.id}/`}
+                data-learn-card
+                data-slug={p.id}
+                class="group flex gap-5 rounded-xl border border-border bg-bg-card p-6 transition-colors hover:border-text-muted"
+              >
+                <span class="mono shrink-0 pt-0.5 text-lg font-bold text-accent/80">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div class="min-w-0">
+                  <h3 class="learn-title text-lg font-semibold transition-colors group-hover:text-accent">
+                    {p.data.title}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-text-muted">{p.data.description}</p>
+                  <p class="mono mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-text-muted">
+                    <span>{readingTime(p.body ?? "")} min read</span>
+                    <span class="text-text-muted/50">·</span>
+                    <span>updated {fmt(p.data.updated)}</span>
+                    {p.data.tags.map((t) => (
+                      <span class={`rounded border px-1.5 py-0.5 text-[11px] leading-none ${chipTone(t)}`}>
+                        {t}
+                      </span>
+                    ))}
+                    <span class="read-mark hidden text-live">✓ read</span>
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
   </main>
   <Footer />
 </BaseLayout>

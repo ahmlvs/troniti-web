@@ -13,7 +13,10 @@ const learn = defineCollection({
     description: z.string(),
     updated: z.coerce.date(),
     tags: z.array(z.string()).default([]),
-    // Curated reading order for the library index (a path, not a feed).
+    // Which shelf of the library index: send = sending USDT (fees, errors - the buyers search
+    // brings), earn = staking and renting out energy (the holders). Articles not marked are earn.
+    section: z.enum(["send", "earn"]).default("earn"),
+    // Curated reading order within its section (a path, not a feed).
     order: z.number().default(999),
     // Optional terminal vignette rendered above the article — the skimmer's
     // 3-second version of the piece. tone colors the right column:
