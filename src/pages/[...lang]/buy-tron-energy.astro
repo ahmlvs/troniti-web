@@ -4,94 +4,87 @@
 // network would burn and what we charge, then "Continue in the app" — orders are placed signed in there,
 // never anonymously (main repo: src/troniti/zapbuy/orders.py). The numbers are recomputed live by
 // src/scripts/buy.ts; the fees table below is static (network constants, our price).
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import SupportLinks from "../components/SupportLinks.astro";
-import { APP_URL, BUY, NETWORK, RENT, ourPriceTrx, toOrderEnergy } from "../config";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import SupportLinks from "../../components/SupportLinks.astro";
+import I18n from "../../components/I18n.astro";
+import { APP_URL, BUY, NETWORK, RENT, ourPriceTrx, toOrderEnergy } from "../../config";
+import { localeOf, langPaths, BUY_WORDS } from "../../i18n/index.js";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-const trx = (sun: number) => (sun / 1e6).toLocaleString("en-US", { maximumFractionDigits: 4 });
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
+
+const fmt = (n: number) => L.num(n);
+const trx = (sun: number) => L.dec(sun / 1e6, 4);
+const ours = (energy: number) => L.fixed(Number(ourPriceTrx(energy)), 2);
 const fees = [
-  { t: "USDT transfer (recipient holds USDT)", e: NETWORK.usdtToHolder, b: NETWORK.bandwidthPerUsdt },
-  { t: "USDT transfer (new recipient, no USDT)", e: NETWORK.usdtToNew, b: NETWORK.bandwidthPerUsdt },
-  { t: "TRX transfer", e: 0, b: NETWORK.bandwidthPerTrx },
+  { t: L.t("buy.fees.holder"), e: NETWORK.usdtToHolder, b: NETWORK.bandwidthPerUsdt },
+  { t: L.t("buy.fees.fresh"), e: NETWORK.usdtToNew, b: NETWORK.bandwidthPerUsdt },
+  { t: L.t("buy.fees.trx"), e: 0, b: NETWORK.bandwidthPerTrx },
 ];
-const faqs = [
-  {
-    q: "How much energy does a USDT transfer need?",
-    a: `About ${fmt(NETWORK.usdtToHolder)} energy when the recipient already holds USDT, and about ${fmt(NETWORK.usdtToNew)} when its USDT balance is zero — creating the new balance record costs extra. The figures move with TRON's dynamic energy model. Each transfer also uses about ${NETWORK.bandwidthPerUsdt} bandwidth.`,
-  },
-  {
-    q: "How much TRX do I need to send USDT on TRON?",
-    a: `Without energy the network burns ${NETWORK.burnSunPerEnergy} SUN per energy unit: about ${trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy)} TRX for a transfer to a USDT holder and about ${trx(NETWORK.usdtToNew * NETWORK.burnSunPerEnergy)} TRX to an address with no USDT. With energy from troniti you pay ${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)} energy instead.`,
-  },
-  {
-    q: "Is buying energy cheaper than burning TRX?",
-    a: "Yes — by well over half. The calculator above compares both for your exact transfers: what the network would burn, what we charge, and what you save.",
-  },
-  {
-    q: "What is bandwidth, and do I need it?",
-    a: `Bandwidth pays for a transaction's size. Every activated address gets 600 free bandwidth a day — enough for one USDT transfer (${NETWORK.bandwidthPerUsdt}) or two TRX transfers. Past that, the network burns 1,000 SUN per byte (about 0.35 TRX per USDT transfer). Energy does not include bandwidth.`,
-  },
-  {
-    q: "Why do I continue in the app to order?",
-    a: "Every order reserves its own exact amount to pay, so orders are placed signed in: each belongs to a wallet, you keep your order history, and nobody can flood the service with fake orders. You still pay from any wallet you like.",
-  },
-  {
-    q: "How do refunds work?",
-    a: "If we cannot deliver an order you paid correctly, the payment is refunded in full. A payment that matches no order is refunded minus a 1 TRX fee, which covers sending it back — a payment under 2 TRX is kept.",
-  },
-];
+const vars = {
+  holder: fmt(NETWORK.usdtToHolder),
+  fresh: fmt(NETWORK.usdtToNew),
+  bw: fmt(NETWORK.bandwidthPerUsdt),
+  sunPer: fmt(NETWORK.burnSunPerEnergy),
+  burnHolder: trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy),
+  burnFresh: trx(NETWORK.usdtToNew * NETWORK.burnSunPerEnergy),
+  price: L.dec(RENT.unitPriceTrx),
+  unit: fmt(RENT.unitEnergy),
+};
+const faqs = ["need", "trx", "cheaper", "bandwidth", "app", "refunds"].map((id) => ({
+  q: L.t(`buy.faq.${id}.q`),
+  a: L.t(`buy.faq.${id}.a`, vars),
+}));
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  inLanguage: L.lang,
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
 ---
 
-<BaseLayout
-  title="Buy TRON Energy — calculator for USDT transfers: energy, burn cost, savings · troniti"
-  description={`How much energy and TRX do your USDT transfers need? Calculate the energy, what the network would burn, and what you save buying it from troniti — ${RENT.unitPriceTrx} TRX per ${fmt(RENT.unitEnergy)} energy for one hour, for any address.`}
->
+<BaseLayout title={L.t("buy.title")} description={L.t("buy.description", vars)}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <Header />
   <main data-buy class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
     <div class="max-w-3xl">
-      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-        Buy <span class="text-accent">TRON Energy</span>
-      </h1>
+      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl" set:html={L.h("buy.h1")} />
       <p class="mt-4 text-lg text-text-muted">
-        How much energy do your USDT transfers need — and what do you save buying it instead of burning TRX? Any
-        amount, any receiver: calculate here, order in the app.
+        {L.t("buy.lead")}
       </p>
       <p class="mt-3 text-sm text-text-soft">
-        A USDT transfer burns ≈{holderBurn} TRX without energy, or ≈{trx(NETWORK.usdtToNew * NETWORK.burnSunPerEnergy)} TRX to an address
-        with no USDT. The same energy from troniti: {ourPriceTrx(toOrderEnergy(NETWORK.usdtToHolder))} and {ourPriceTrx(toOrderEnergy(NETWORK.usdtToNew))} TRX.
+        {L.t("buy.burnLine", {
+          holder: holderBurn,
+          fresh: vars.burnFresh,
+          oursHolder: ours(toOrderEnergy(NETWORK.usdtToHolder)),
+          oursFresh: ours(toOrderEnergy(NETWORK.usdtToNew)),
+        })}
       </p>
     </div>
 
     <div class="mt-10 grid gap-6 lg:grid-cols-2">
-      <section class="rounded-xl border border-border bg-bg-card p-6" aria-label="Your transfers">
+      <section class="rounded-xl border border-border bg-bg-card p-6" aria-label={L.t("buy.form")}>
         <div
           data-status
           data-state="checking"
           class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
         >
           <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
-          <span data-status-text>Checking the live status…</span>
+          <span data-status-text>{L.t("live.checking")}</span>
         </div>
 
         <form data-form novalidate class="mt-6 space-y-5">
           <div>
-            <span class="text-sm font-medium text-text-muted">USDT transfers — or an exact amount</span>
-            <div class="mt-2 grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Operation">
+            <span class="text-sm font-medium text-text-muted">{L.t("buy.what")}</span>
+            <div class="mt-2 grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={L.t("buy.op")}>
               {
                 [
-                  { v: "holder", t: "To a USDT holder", d: `${fmt(NETWORK.usdtToHolder)} energy` },
-                  { v: "fresh", t: "To an address with no USDT", d: `${fmt(NETWORK.usdtToNew)} energy` },
-                  { v: "custom", t: "Exact energy", d: "any amount" },
+                  { v: "holder", t: L.t("buy.op.holder"), d: L.t("buy.op.energy", { n: fmt(NETWORK.usdtToHolder) }) },
+                  { v: "fresh", t: L.t("buy.op.fresh"), d: L.t("buy.op.energy", { n: fmt(NETWORK.usdtToNew) }) },
+                  { v: "custom", t: L.t("buy.op.custom"), d: L.t("buy.op.any") },
                 ].map((o) => (
                   <button
                     type="button"
@@ -109,9 +102,9 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
           </div>
 
           <div data-transfers-box>
-            <span class="text-sm font-medium text-text-muted">Number of transfers</span>
+            <span class="text-sm font-medium text-text-muted">{L.t("buy.count")}</span>
             <div class="mt-2 flex items-stretch gap-2">
-              <button type="button" data-step="-1" aria-label="One less"
+              <button type="button" data-step="-1" aria-label={L.t("buy.less")}
                 class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">−</button>
               <input
                 data-transfers
@@ -120,19 +113,17 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
                 min="1"
                 step="1"
                 value="1"
-                aria-label="Number of transfers"
+                aria-label={L.t("buy.count")}
                 class="no-spin mono w-full rounded-lg border border-border bg-bg px-4 py-3 text-center text-sm outline-none focus:border-accent"
               />
-              <button type="button" data-step="1" aria-label="One more"
+              <button type="button" data-step="1" aria-label={L.t("buy.more")}
                 class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">+</button>
             </div>
-            <p data-transfers-hint class="mt-2 text-xs text-text-muted">
-              From 1 to <span data-max-transfers>15</span> in one order.
-            </p>
+            <p data-transfers-hint class="mt-2 text-xs text-text-muted" set:html={L.h("buy.range", { max: 15 })} />
           </div>
 
           <div data-energy-box class="hidden">
-            <span class="text-sm font-medium text-text-muted">Energy</span>
+            <span class="text-sm font-medium text-text-muted">{L.t("buy.energy")}</span>
             <div class="mt-2 flex flex-wrap gap-2">
               {
                 BUY.presets.map((n) => (
@@ -141,7 +132,7 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
                     data-preset={n}
                     class="mono rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-accent"
                   >
-                    {n >= 1_000_000 ? "1M" : `${n / 1000}k`}
+                    {n >= 1_000_000 ? L.t("fmt.M", { v: L.dec(n / 1_000_000) }) : L.t("fmt.k", { v: L.dec(n / 1000) })}
                   </button>
                 ))
               }
@@ -157,12 +148,12 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               class="no-spin mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
             <p data-limit class="mt-2 text-xs text-text-muted">
-              {fmt(BUY.minEnergy)} to {fmt(BUY.maxEnergy)} energy, in steps of {fmt(BUY.step)}.
+              {L.t("buy.limit", { min: fmt(BUY.minEnergy), max: fmt(BUY.maxEnergy), step: fmt(BUY.step) })}
             </p>
           </div>
 
           <label class="block">
-            <span class="text-sm font-medium text-text-muted">Receiver address <span class="font-normal">(optional)</span></span>
+            <span class="text-sm font-medium text-text-muted" set:html={L.h("buy.receiver")} />
             <input
               data-receiver
               autocomplete="off"
@@ -171,41 +162,41 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               class="mono mt-2 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
             <p data-receiver-error class="mt-2 hidden text-xs text-negative"></p>
-            <p class="mt-2 text-xs text-text-muted">Leave it empty and the app uses the wallet you sign in with.</p>
+            <p class="mt-2 text-xs text-text-muted">{L.t("buy.receiverHint")}</p>
           </label>
 
           <div class="flex items-baseline justify-between border-t border-border pt-4">
-            <span class="text-sm text-text-muted">Duration</span>
-            <span class="mono">1 hour</span>
+            <span class="text-sm text-text-muted">{L.t("buy.duration")}</span>
+            <span class="mono">{L.t("buy.hour")}</span>
           </div>
         </form>
       </section>
 
-      <section class="flex flex-col rounded-xl border border-border bg-bg-card p-6" aria-label="Your estimate">
-        <h2 class="font-semibold">Your estimate</h2>
+      <section class="flex flex-col rounded-xl border border-border bg-bg-card p-6" aria-label={L.t("buy.estimate")}>
+        <h2 class="font-semibold">{L.t("buy.estimate")}</h2>
         <dl class="mt-4 divide-y divide-border">
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm text-text-muted">Energy needed</dt>
+            <dt class="text-sm text-text-muted">{L.t("buy.needed")}</dt>
             <dd class="mono" data-needed>{fmt(NETWORK.usdtToHolder)}</dd>
           </div>
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm text-text-muted">Energy to order <span class="text-xs">(steps of 1,000)</span></dt>
+            <dt class="text-sm text-text-muted" set:html={L.h("buy.order", { step: fmt(BUY.step) })} />
             <dd class="mono" data-order-energy>{fmt(toOrderEnergy(NETWORK.usdtToHolder))}</dd>
           </div>
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm text-text-muted">Bandwidth</dt>
-            <dd class="mono" data-bandwidth>{NETWORK.bandwidthPerUsdt}</dd>
+            <dt class="text-sm text-text-muted">{L.t("buy.bandwidth")}</dt>
+            <dd class="mono" data-bandwidth>{fmt(NETWORK.bandwidthPerUsdt)}</dd>
           </div>
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm text-text-muted">If the network burns TRX</dt>
+            <dt class="text-sm text-text-muted">{L.t("buy.ifBurn")}</dt>
             <dd class="mono"><span data-burn>{holderBurn}</span> TRX</dd>
           </div>
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm text-text-muted">With troniti, 1 hour</dt>
-            <dd class="mono text-xl font-semibold text-accent"><span data-price>{ourPriceTrx(toOrderEnergy(NETWORK.usdtToHolder))}</span> TRX</dd>
+            <dt class="text-sm text-text-muted">{L.t("buy.withUs")}</dt>
+            <dd class="mono text-xl font-semibold text-accent"><span data-price>{ours(toOrderEnergy(NETWORK.usdtToHolder))}</span> TRX</dd>
           </div>
           <div class="flex items-baseline justify-between py-3">
-            <dt class="text-sm font-medium">You save</dt>
+            <dt class="text-sm font-medium">{L.t("buy.save")}</dt>
             <dd class="mono font-semibold text-live" data-save>—</dd>
           </div>
         </dl>
@@ -214,33 +205,29 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
           href={`${APP_URL}/buy`}
           class="mt-4 block w-full rounded-lg bg-accent px-4 py-3 text-center font-semibold text-ink transition-colors hover:bg-accent-hover"
         >
-          Continue in the app →
+          {L.t("buy.continue")}
         </a>
         <p class="mt-3 text-xs text-text-muted">
-          Connect your wallet in TronLink and place the order there — then pay the exact amount from any wallet.
-          The burn cost: {NETWORK.burnSunPerEnergy} SUN per missing energy unit; bandwidth past the free 600 a day is extra.
+          {L.t("buy.appNote", vars)}
         </p>
-        <p class="mt-auto pt-3 text-xs text-text-muted">
-          Just paying for your own USDT transfer? <a href="/rent-tron-energy/" class="text-accent hover:text-accent-hover">Rent energy</a> — send TRX, no sign-in.
-        </p>
+        <p class="mt-auto pt-3 text-xs text-text-muted" set:html={L.h("buy.justRent", { href: L.path("/rent-tron-energy/") })} />
       </section>
     </div>
 
-    <section class="mt-14" aria-label="TRON transaction fees by type">
-      <h2 class="text-2xl font-bold tracking-tight">TRON transaction fees by type</h2>
+    <section class="mt-14" aria-label={L.t("buy.fees.title")}>
+      <h2 class="text-2xl font-bold tracking-tight">{L.t("buy.fees.title")}</h2>
       <p class="mt-2 text-sm text-text-muted">
-        What the network burns when the address has no resources: {NETWORK.burnSunPerEnergy} SUN per energy unit, plus{" "}
-        {fmt(NETWORK.burnSunPerByte)} SUN per byte of bandwidth once the 600 free daily bandwidth is used.
+        {L.t("buy.fees.lead", { sunPer: vars.sunPer, perByte: fmt(NETWORK.burnSunPerByte) })}
       </p>
       <div class="mt-4 overflow-x-auto rounded-xl border border-border bg-bg-card">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-border text-left text-xs text-text-muted">
-              <th class="px-4 py-3 font-normal">Transaction</th>
-              <th class="px-4 py-3 text-right font-normal">Energy</th>
-              <th class="px-4 py-3 text-right font-normal">Bandwidth</th>
-              <th class="px-4 py-3 text-right font-normal">Burn cost</th>
-              <th class="px-4 py-3 text-right font-normal">With troniti (1 h)</th>
+              <th class="px-4 py-3 font-normal">{L.t("buy.fees.tx")}</th>
+              <th class="px-4 py-3 text-right font-normal">{L.t("buy.fees.energy")}</th>
+              <th class="px-4 py-3 text-right font-normal">{L.t("buy.fees.bandwidth")}</th>
+              <th class="px-4 py-3 text-right font-normal">{L.t("buy.fees.burn")}</th>
+              <th class="px-4 py-3 text-right font-normal">{L.t("buy.fees.ours")}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border">
@@ -249,13 +236,13 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
                 <tr>
                   <td class="px-4 py-3">{f.t}</td>
                   <td class="mono px-4 py-3 text-right">{fmt(f.e)}</td>
-                  <td class="mono px-4 py-3 text-right">{f.b}</td>
+                  <td class="mono px-4 py-3 text-right">{fmt(f.b)}</td>
                   <td class="mono px-4 py-3 text-right">
                     {trx(f.e * NETWORK.burnSunPerEnergy)} TRX
-                    <span class="block text-xs text-text-muted">+{trx(f.b * NETWORK.burnSunPerByte)} TRX without free bandwidth</span>
+                    <span class="block text-xs text-text-muted">{L.t("buy.fees.noFree", { trx: trx(f.b * NETWORK.burnSunPerByte) })}</span>
                   </td>
                   <td class="mono px-4 py-3 text-right text-accent">
-                    {f.e ? `${ourPriceTrx(toOrderEnergy(f.e))} TRX` : <span class="text-text-muted">No energy needed</span>}
+                    {f.e ? `${ours(toOrderEnergy(f.e))} TRX` : <span class="text-text-muted">{L.t("buy.fees.noEnergy")}</span>}
                   </td>
                 </tr>
               ))
@@ -265,8 +252,8 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
       </div>
     </section>
 
-    <section class="mt-16 max-w-3xl" aria-label="FAQ">
-      <h2 class="text-2xl font-bold tracking-tight">Questions</h2>
+    <section class="mt-16 max-w-3xl" aria-label={L.t("common.faq")}>
+      <h2 class="text-2xl font-bold tracking-tight">{L.t("common.questions")}</h2>
       <div class="mt-6 divide-y divide-border rounded-xl border border-border bg-bg-card">
         {
           faqs.map((f) => (
@@ -286,7 +273,7 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
 
     <div class="mt-10 max-w-3xl rounded-xl border border-border bg-bg-card p-6">
       <div class="flex items-center justify-between">
-        <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Support</p>
+        <p class="mono text-[10px] uppercase tracking-wider text-text-muted">{L.t("support.label")}</p>
         <span class="mono inline-flex items-center gap-1.5 text-xs text-live">
           <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>24/7
         </span>
@@ -295,10 +282,11 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
     </div>
   </main>
   <Footer />
+  <I18n keys={BUY_WORDS} />
 </BaseLayout>
 
 <script>
-  import "../scripts/buy.ts";
+  import "../../scripts/buy.ts";
 </script>
 
 <style>

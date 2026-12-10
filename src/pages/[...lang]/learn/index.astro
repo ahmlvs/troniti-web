@@ -1,15 +1,19 @@
 ---
-import { getCollection } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import { articles, slugOf } from "../../../lib/learn";
+import { localeOf, langPaths } from "../../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
 
 // The library index: two shelves (section field) — sending USDT first, for the buyers search brings, then
 // staking and earning — each a curated reading path (order field), not a feed. Numbers run across both.
-const all = await getCollection("learn");
+const all = await articles(L.lang);
 const SECTIONS = [
-  { key: "send", title: "Sending USDT on TRON", lead: "Fees, energy and failed transfers — measured on chain." },
-  { key: "earn", title: "Staking and earning", lead: "Stake 2.0, energy rental and the permission model." },
+  { key: "send", title: L.t("learn.send.title"), lead: L.t("learn.send.lead") },
+  { key: "earn", title: L.t("learn.earn.title"), lead: L.t("learn.earn.lead") },
 ] as const;
 let n = 0;
 const shelves = SECTIONS.map((s) => ({
@@ -34,24 +38,17 @@ const tagTone: Record<string, string> = {
 };
 const chipTone = (t: string) => tagTone[t] ?? "border-border/70 bg-bg/50 text-text-muted";
 
-const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 ---
 
-<BaseLayout
-  title="Learn — TRON energy, USDT fees and staking, explained · troniti"
-  description="What a USDT transfer on TRON really costs, why transfers fail with OUT_OF_ENERGY, how energy and staking work — measured on chain by the people who run an energy service."
->
+<BaseLayout title={L.t("learn.title")} description={L.t("learn.description")}>
   <Header />
   <main class="mx-auto max-w-3xl px-6 py-16 sm:py-20">
     <p class="mono text-sm tracking-wide text-text-muted">
       <span class="text-live">$</span> troniti/learn
     </p>
-    <h1 class="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-      TRON energy, <span class="text-accent">actually</span> explained
-    </h1>
+    <h1 class="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl" set:html={L.h("learn.h1")} />
     <p class="mt-4 max-w-xl text-lg text-text-muted">
-      What a USDT transfer really costs, why one fails, and how staking and energy
-      rental work — measured on chain, written by the people running the engine.
+      {L.t("learn.lead")}
     </p>
 
     {
@@ -62,9 +59,9 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "
           <div class="mt-5 flex flex-col gap-4">
             {shelf.posts.map(({ p, i }) => (
               <a
-                href={`/learn/${p.id}/`}
+                href={L.path(`/learn/${slugOf(p.id)}/`)}
                 data-learn-card
-                data-slug={p.id}
+                data-slug={slugOf(p.id)}
                 class="group flex gap-5 rounded-xl border border-border bg-bg-card p-6 transition-colors hover:border-text-muted"
               >
                 <span class="mono shrink-0 pt-0.5 text-lg font-bold text-accent/80">
@@ -76,15 +73,15 @@ const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "
                   </h3>
                   <p class="mt-2 text-sm leading-relaxed text-text-muted">{p.data.description}</p>
                   <p class="mono mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-text-muted">
-                    <span>{readingTime(p.body ?? "")} min read</span>
+                    <span>{L.t("learn.minRead", { n: readingTime(p.body ?? "") })}</span>
                     <span class="text-text-muted/50">·</span>
-                    <span>updated {fmt(p.data.updated)}</span>
+                    <span>{L.t("learn.updated", { at: L.monthYear(p.data.updated) })}</span>
                     {p.data.tags.map((t) => (
                       <span class={`rounded border px-1.5 py-0.5 text-[11px] leading-none ${chipTone(t)}`}>
-                        {t}
+                        {L.t(`tag.${t}`)}
                       </span>
                     ))}
-                    <span class="read-mark hidden text-live">✓ read</span>
+                    <span class="read-mark hidden text-live">{L.t("learn.read")}</span>
                   </p>
                 </div>
               </a>

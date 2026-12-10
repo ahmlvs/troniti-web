@@ -63,7 +63,7 @@ energy, and moved no USDT. Five of them:
 | 64,255 energy, no TRX | at least 64,285 — 30 energy short | all 64,255 energy ([tx](https://tronscan.org/#/transaction/6c75b83e7f8d720beabceca85d7220289e05dd36fe914396322ffc482910450b)) |
 | no energy, 3.97 TRX | at least 6.43 TRX worth | 3.97 TRX ([tx](https://tronscan.org/#/transaction/6956bf89382bf8570c7d032199132f188c5080e1841f9476fd0fcfc14a869ebe)) |
 
-Three patterns stand out:
+Four patterns stand out:
 
 - **Not one of the ten hit its fee limit.** The limits were 30 to 225 TRX, far above what
   the transfers burned. Every one of them simply ran out of energy and TRX.

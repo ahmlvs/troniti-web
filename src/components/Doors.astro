@@ -2,56 +2,57 @@
 // The three doors every energy seller has (landing v2): energy for your transfers, any amount for any address,
 // and earning on your TRX — sorted by who you are. Rent → its page; Buy → straight to the app; staking → its page.
 import { BUY, BUY_APP_URL, RENT, STAKING } from "../config";
+import { localeOf } from "../i18n/index.js";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
+const L = localeOf(Astro);
 const bolt = "M11.3 1.05 3.5 11.2a.6.6 0 0 0 .48.97H9l-1.3 6.8a.4.4 0 0 0 .71.31l7.8-10.15a.6.6 0 0 0-.48-.97H11l1.3-6.8a.4.4 0 0 0-.7-.31Z";
 const bars = "M3 13.5h3V17H3v-3.5Zm5.5-4H11.5V17H8.5V9.5ZM14 5h3v12h-3V5Z";
+// `cta`: the door's analytics name, the same in every language (data-cta).
 const groups = [
   {
-    who: "You send USDT",
+    who: L.t("doors.send"),
     doors: [
       {
-        title: "Rent TRON Energy",
-        line: "Send TRX, get energy.",
+        title: L.t("doors.rent.title"),
+        line: L.t("doors.rent.line"),
         facts: [
-          `${RENT.unitPriceTrx} TRX → ${fmt(RENT.unitEnergy)} energy for 1 hour`,
-          "Delegated to the wallet that pays, in ~15 s",
-          "No account — scan a QR or press TronLink",
+          L.t("doors.rent.f1", { price: L.dec(RENT.unitPriceTrx), unit: L.num(RENT.unitEnergy) }),
+          L.t("doors.rent.f2"),
+          L.t("doors.rent.f3"),
         ],
-        cta: "Rent energy",
-        href: "/rent-tron-energy/",
+        cta: L.t("doors.rent.cta"),
+        href: L.path("/rent-tron-energy/"),
         app: false,
+        id: "door-rent-tron-energy",
         icon: bolt,
       },
       {
-        title: "Buy TRON Energy",
-        line: "Any amount, any address.",
+        title: L.t("doors.buy.title"),
+        line: L.t("doors.buy.line"),
         facts: [
-          `${fmt(BUY.minEnergy)} to ${fmt(BUY.maxEnergy)} energy for 1 hour`,
-          "To any TRON wallet address, at the same rate",
-          "Sign in with TronLink, pay the exact TRX",
+          L.t("doors.buy.f1", { min: L.num(BUY.minEnergy), max: L.num(BUY.maxEnergy) }),
+          L.t("doors.buy.f2"),
+          L.t("doors.buy.f3"),
         ],
-        cta: "Buy energy",
+        cta: L.t("doors.buy.cta"),
         href: BUY_APP_URL,
         app: true,
+        id: "door-buy",
         icon: bolt,
       },
     ],
   },
   {
-    who: "You hold TRX",
+    who: L.t("doors.hold"),
     doors: [
       {
-        title: "TRON Staking, extended",
-        line: `Earn ~${STAKING.yieldPct}% on your TRX.`,
-        facts: [
-          "Voting rewards claimed and restaked daily",
-          "Your idle energy rented out to buyers",
-          "Your wallet, your keys — a permission that can never move funds",
-        ],
-        cta: "See how it works",
-        href: "/tron-staking/",
+        title: L.t("doors.stake.title"),
+        line: L.t("doors.stake.line", { yield: L.dec(STAKING.yieldPct) }),
+        facts: [L.t("doors.stake.f1"), L.t("doors.stake.f2"), L.t("doors.stake.f3")],
+        cta: L.t("doors.stake.cta"),
+        href: L.path("/tron-staking/"),
         app: false,
+        id: "door-tron-staking",
         icon: bars,
       },
     ],
@@ -62,10 +63,8 @@ const groups = [
 <section id="products" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-6xl">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        Pick what <span class="text-accent">you need</span>
-      </h2>
-      <p class="mt-4 text-lg text-text-muted">Save on every transfer, or put idle TRX to work.</p>
+      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("doors.h2")} />
+      <p class="mt-4 text-lg text-text-muted">{L.t("doors.lead")}</p>
     </div>
 
     <div class="mt-14 grid gap-8 lg:grid-cols-3">
@@ -77,7 +76,7 @@ const groups = [
               {g.doors.map((d) => (
                 <a
                   href={d.href}
-                  {...(d.app ? { "data-open-app": "door-buy" } : { "data-cta": `door-${d.href.replaceAll("/", "")}` })}
+                  {...(d.app ? { "data-open-app": d.id } : { "data-cta": d.id })}
                   class="group flex h-full flex-col rounded-xl border border-border bg-bg-card p-6 transition-colors hover:border-accent"
                 >
                   <span class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/60 text-accent">

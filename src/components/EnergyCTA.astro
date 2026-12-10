@@ -1,6 +1,9 @@
 ---
 // The homepage's closing call (landing v2): both energy doors, and the staking one in a line.
 import { BUY_APP_URL, RENT, STAKING } from "../config";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
 ---
 
 <section class="border-t border-border px-6 py-24 sm:py-32">
@@ -10,28 +13,29 @@ import { BUY_APP_URL, RENT, STAKING } from "../config";
     >
     </div>
     <div class="relative">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        Your next USDT transfer for <span class="whitespace-nowrap text-accent"><span class="mono">{RENT.unitPriceTrx}</span> TRX</span>
-      </h2>
-      <p class="mx-auto mt-4 max-w-md text-text-muted">Energy in seconds. No sign-up for Rent; any amount and any address with Buy.</p>
+      <h2
+        class="text-balance text-3xl font-bold tracking-tight sm:text-4xl"
+        set:html={L.h("ecta.h2", { price: L.dec(RENT.unitPriceTrx) })}
+      />
+      <p class="mx-auto mt-4 max-w-md text-text-muted">{L.t("ecta.lead")}</p>
       <div class="mx-auto mt-8 flex max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
         <a
-          href="/rent-tron-energy/"
+          href={L.path("/rent-tron-energy/")}
           data-cta="close-rent"
           class="w-full rounded-lg bg-accent px-8 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
         >
-          Rent energy
+          {L.t("cta.rent")}
         </a>
         <a
           href={BUY_APP_URL}
           data-open-app="close-buy"
           class="w-full rounded-lg border border-border px-8 py-3 font-medium text-text transition-colors hover:border-text-muted sm:w-auto"
         >
-          Buy any amount
+          {L.t("cta.buyAny")}
         </a>
       </div>
-      <a href="/tron-staking/" class="mt-5 inline-block text-sm text-text-muted hover:text-text hover:underline">
-        Hold TRX? Stake it for ~{STAKING.yieldPct}% →
+      <a href={L.path("/tron-staking/")} class="mt-5 inline-block text-sm text-text-muted hover:text-text hover:underline">
+        {L.t("ecta.stake", { yield: L.dec(STAKING.yieldPct) })}
       </a>
     </div>
   </div>

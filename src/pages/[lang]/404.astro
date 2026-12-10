@@ -1,0 +1,9 @@
+---
+import NotFound from "../../components/NotFound.astro";
+import { LANGS, DEFAULT_LANG } from "../../i18n/index.js";
+
+// English's is src/pages/404.astro; this is every other language's (/ru/404.html).
+export const getStaticPaths = () => LANGS.filter((l) => l !== DEFAULT_LANG).map((lang) => ({ params: { lang } }));
+---
+
+<NotFound />

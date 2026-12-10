@@ -7,6 +7,7 @@
 // module: the CSP allows no inline script.
 import { API_URL, APP_URL, BUY, NETWORK, ourPriceTrx, toOrderEnergy } from "../config";
 import { cleanAddress, isTronAddress } from "../lib/tronAddress";
+import { clientLocale } from "../i18n/client.js";
 
 type Terms = { ready: boolean; unit_energy: number; unit_price_sun: number; max_now: number;
                min_energy: number; max_energy: number; step: number };
@@ -15,8 +16,10 @@ type Op = "holder" | "fresh" | "custom";
 const root = document.querySelector<HTMLElement>("[data-buy]");
 if (root) {
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-  const fmt = (n: number) => n.toLocaleString("en-US");
-  const trx = (sun: number) => (sun / 1e6).toLocaleString("en-US", { maximumFractionDigits: 4 });
+  // The page's words and numbers (src/i18n, carried by the page): 64,285 / 64 285, 6.4285 / 6,4285.
+  const L = clientLocale();
+  const fmt = (n: number) => L.num(n);
+  const trx = (sun: number) => L.dec(sun / 1e6, 4);
   let terms: Terms | null = null;
   let receiverOk = true; // empty is fine: the app fills in the signed-in wallet
 
@@ -69,20 +72,23 @@ if (root) {
     const burnSun = needed * NETWORK.burnSunPerEnergy;
     $("[data-burn]").textContent = show ? trx(burnSun) : "—";
     const price = show ? ourPriceTrx(order, terms?.unit_price_sun, terms?.unit_energy) : null;
-    $("[data-price]").textContent = price ?? "—";
+    $("[data-price]").textContent = price ? L.fixed(Number(price), 2) : "—";
     if (show && price) {
       const save = burnSun / 1e6 - Number(price);
-      $("[data-save]").textContent = `${save.toFixed(2)} TRX (${Math.round((save / (burnSun / 1e6)) * 100)}%)`;
+      $("[data-save]").textContent = L.t("buyjs.save", {
+        trx: L.fixed(Number(save.toFixed(2)), 2),
+        pct: Math.round((save / (burnSun / 1e6)) * 100),
+      });
     } else $("[data-save]").textContent = "—";
 
     // more than one provider can fill right now: say so, and don't send them to an order that will be refused
     const overNow = show && terms !== null && terms.ready && order > terms.max_now;
     if (overNow) {
       $("[data-status]").dataset.state = "paused";
-      $("[data-status-text]").textContent = `Right now one order can carry up to ${fmt(terms!.max_now)} energy — order less, or try later.`;
+      $("[data-status-text]").textContent = L.t("live.buyOver", { max: fmt(terms!.max_now) });
     } else if (terms?.ready) {
       $("[data-status]").dataset.state = "ready";
-      $("[data-status-text]").textContent = `Ready — up to ${fmt(terms.max_now)} energy in one order right now.`;
+      $("[data-status-text]").textContent = L.t("live.buyReady", { max: fmt(terms.max_now) });
     }
 
     const q = new URLSearchParams({ energy: String(order) });
@@ -138,8 +144,8 @@ if (root) {
     const hopeless = !/^T?[1-9A-HJ-NP-Za-km-z]*$/.test(cleaned) || cleaned.length > 34;
     const show = Boolean(cleaned) && !ok && (final || hopeless || cleaned.length === 34);
     receiverError.textContent = !show ? "" : cleaned.length === 34 && !hopeless
-      ? "This address has a typo — its checksum does not match. Copy it again."
-      : "Not a TRON address — it starts with T and has 34 characters.";
+      ? L.t("buyjs.typo")
+      : L.t("buyjs.notTron");
     receiverError.classList.toggle("hidden", !show);
     receiverInput.classList.toggle("border-negative", show);
     update();
@@ -163,13 +169,13 @@ if (root) {
       terms = t;
       if (!t.ready) {
         $("[data-status]").dataset.state = "paused";
-        $("[data-status-text]").textContent = "Paused for a moment — orders open again soon.";
+        $("[data-status-text]").textContent = L.t("live.buyPaused");
       }
       update();
     })
     .catch(() => {
       $("[data-status]").dataset.state = "unknown";
-      $("[data-status-text]").textContent = "Live status unavailable — the service may still be running.";
+      $("[data-status-text]").textContent = L.t("live.unknown");
     });
 
   update();

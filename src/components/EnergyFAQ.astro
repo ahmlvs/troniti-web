@@ -2,55 +2,32 @@
 // The homepage FAQ (landing v2): energy only, as every energy seller's — staking has its own on /tron-staking/.
 // Rendered with FAQPage JSON-LD (data, never run — the CSP's script-src does not touch it).
 import { BUY, NETWORK, RENT, STAKING, SUPPORT, ourPriceTrx } from "../config";
+import { localeOf } from "../i18n/index.js";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-const burn = (Math.round((NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy) / 10_000) / 100).toFixed(2);
-const faqs = [
-  {
-    q: "What is TRON energy?",
-    a: "The resource TRON spends on smart-contract calls, such as a USDT transfer. Without enough of it, the network burns TRX from your wallet to pay for the call. Energy comes from staked TRX — and can be rented for a while instead.",
-  },
-  {
-    q: "How much energy does a USDT transfer need?",
-    a: `About ${fmt(NETWORK.usdtToHolder)} when the receiver already holds USDT, and ${fmt(NETWORK.usdtToNew)} when its USDT balance is zero — even if it held USDT before. One rented unit (${fmt(RENT.unitEnergy)}) covers the first; two cover the second.`,
-  },
-  {
-    q: "How much does it cost?",
-    a: `${RENT.unitPriceTrx} TRX for ${fmt(RENT.unitEnergy)} energy for one hour — instead of the ~${burn} TRX the network would burn. Larger amounts at the same rate: ${fmt(BUY.maxEnergy)} energy for ${ourPriceTrx(BUY.maxEnergy)} TRX.`,
-  },
-  {
-    q: "How fast does the energy arrive?",
-    a: "Usually within about 15 seconds of your payment, as an on-chain delegation to the receiving wallet.",
-  },
-  {
-    q: "Is it safe?",
-    a: "You only send TRX — to a public address (Rent) or for an order from your own wallet (Buy). Nobody asks for your keys, an approval or a permission. The energy arrives as a standard on-chain delegation you can check on Tronscan.",
-  },
-  {
-    q: "Can I get energy for another address?",
-    a: `Yes — with Buy: ${fmt(BUY.minEnergy)} to ${fmt(BUY.maxEnergy)} energy to any activated TRON wallet address. Rent always delivers to the wallet that pays.`,
-  },
-  {
-    q: "Do I need an account?",
-    a: "Rent: no — just send TRX. Buy: sign in with TronLink (a signature, not a transaction); the order and its history are your wallet's.",
-  },
-  {
-    q: "Can I pay from an exchange?",
-    a: "Not for Rent: the energy goes to the sender, and an exchange withdrawal comes from the exchange's own wallet. For Buy, pay from your own wallet too, so a refund can reach you.",
-  },
-  {
-    q: "What if the energy doesn't arrive?",
-    a: `If we cannot deliver, your payment is refunded in full. Support, 24/7: @${SUPPORT.telegram} on Telegram or ${SUPPORT.email}.`,
-  },
-  {
-    q: "I hold TRX — can it earn from energy too?",
-    a: `Yes: extended TRON staking. Your TRX stays in your wallet; we claim and restake voting rewards daily and rent your idle energy out — ~${STAKING.yieldPct}% a year before our ${STAKING.feePct}% fee. See TRON Staking.`,
-  },
-];
+const L = localeOf(Astro);
+const vars = {
+  holder: L.num(NETWORK.usdtToHolder),
+  fresh: L.num(NETWORK.usdtToNew),
+  unit: L.num(RENT.unitEnergy),
+  price: L.dec(RENT.unitPriceTrx),
+  burn: L.trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy),
+  max: L.num(BUY.maxEnergy),
+  maxPrice: L.fixed(Number(ourPriceTrx(BUY.maxEnergy)), 2),
+  min: L.num(BUY.minEnergy),
+  tg: SUPPORT.telegram,
+  email: SUPPORT.email,
+  yield: L.dec(STAKING.yieldPct),
+  fee: L.dec(STAKING.feePct),
+};
+const faqs = ["what", "need", "cost", "fast", "safe", "other", "account", "exchange", "missing", "hold"].map((id) => ({
+  q: L.t(`efaq.${id}.q`),
+  a: L.t(`efaq.${id}.a`, vars),
+}));
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  inLanguage: L.lang,
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 ---
@@ -58,7 +35,7 @@ const faqSchema = {
 <section id="faq" class="border-t border-border px-6 py-20 sm:py-24">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <div class="mx-auto max-w-3xl">
-    <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">Questions about energy</h2>
+    <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{L.t("efaq.title")}</h2>
     <div class="mt-10 divide-y divide-border rounded-xl border border-border bg-bg-card">
       {
         faqs.map((f) => (
@@ -74,8 +51,6 @@ const faqSchema = {
         ))
       }
     </div>
-    <p class="mt-6 text-center text-sm text-text-muted">
-      About staking? <a href="/tron-staking/#faq" class="text-accent hover:underline">The staking FAQ →</a>
-    </p>
+    <p class="mt-6 text-center text-sm text-text-muted" set:html={L.h("efaq.more", { href: L.path("/tron-staking/#faq") })} />
   </div>
 </section>

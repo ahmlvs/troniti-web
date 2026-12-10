@@ -1,41 +1,49 @@
 ---
 import Logo from "./Logo.astro";
+import LangSwitch from "./LangSwitch.astro";
 import { APP_URL, BUY_APP_URL } from "../config";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
 ---
 
 {/* One line at every width (2026-12-01): the links never wrap, and each width shows only what fits beside the
      logo - measured, as the buttons broke onto two lines and ran into the logo on a phone (375px) and between
-     640 and 860px. The "live on mainnet" badge waits for lg; "Open app" leaves the smallest phones (<360px). */}
+     640 and 860px. Measured again for the language flag and the Russian words (2026-12-10), with room left for a
+     longer language from 360px up: a phone holds Rent and the flag; "Open app" and Buy come at sm, Staking and
+     Business at md, Learn and the "live on mainnet" badge at lg. Below 360px the gaps close up, and the Russian Rent
+     button just fits. */}
 <header class="sticky top-0 z-50 border-b border-border/60 bg-bg/80 backdrop-blur-md">
   <nav class="mx-auto flex max-w-6xl items-center justify-between gap-3 whitespace-nowrap px-4 py-4 sm:px-6">
     <div class="flex items-center gap-3">
-      <Logo size="md" />
+      <Logo size="md" href={L.path("/")} />
       <span
         class="mono hidden items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-text-muted lg:inline-flex"
       >
         <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>
-        live on mainnet
+        {L.t("nav.live")}
       </span>
     </div>
-    <div class="flex items-center gap-3 text-sm text-text-muted sm:gap-6">
+    <div class="flex items-center gap-2 text-sm text-text-muted min-[360px]:gap-3 sm:gap-6">
       <a
-        href="/rent-tron-energy/"
+        href={L.path("/rent-tron-energy/")}
         class="inline-flex items-center gap-1 rounded-lg border border-accent/60 px-3 py-1.5 font-medium text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
       >
         <svg viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M11.3 1.05 3.5 11.2a.6.6 0 0 0 .48.97H9l-1.3 6.8a.4.4 0 0 0 .71.31l7.8-10.15a.6.6 0 0 0-.48-.97H11l1.3-6.8a.4.4 0 0 0-.7-.31Z" /></svg>
-        Rent energy
+        {L.t("nav.rent")}
       </a>
-      <a href={BUY_APP_URL} data-open-app="header-buy" class="hidden transition-colors hover:text-text sm:inline">Buy energy</a>
-      <a href="/tron-staking/" class="hidden transition-colors hover:text-text sm:inline">Staking</a>
-      <a href="/business/" class="hidden transition-colors hover:text-text md:inline">Business</a>
-      <a href="/learn/" class="hidden transition-colors hover:text-text md:inline">Learn</a>
+      <a href={BUY_APP_URL} data-open-app="header-buy" class="hidden transition-colors hover:text-text sm:inline">{L.t("nav.buy")}</a>
+      <a href={L.path("/tron-staking/")} class="hidden transition-colors hover:text-text md:inline">{L.t("nav.staking")}</a>
+      <a href={L.path("/business/")} class="hidden transition-colors hover:text-text md:inline">{L.t("nav.business")}</a>
+      <a href={L.path("/learn/")} class="hidden transition-colors hover:text-text lg:inline">{L.t("nav.learn")}</a>
       <a
         href={APP_URL}
         data-open-app="header"
-        class="hidden rounded-lg bg-accent px-3 py-2 font-semibold text-ink transition-colors hover:bg-accent-hover min-[360px]:inline-block sm:px-4"
+        class="hidden rounded-lg bg-accent px-3 py-2 font-semibold text-ink transition-colors hover:bg-accent-hover sm:inline-block sm:px-4"
       >
-        Open app
+        {L.t("nav.app")}
       </a>
+      <LangSwitch />
     </div>
   </nav>
 </header>

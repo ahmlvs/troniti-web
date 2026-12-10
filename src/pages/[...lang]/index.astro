@@ -1,0 +1,47 @@
+---
+// The homepage, energy first (landing v2, 2026-11-30): Rent TRON Energy leads, as every energy seller's does;
+// Buy goes straight to the app; extended TRON staking (the yield product, Seller Partner in the app) has its own
+// page, /tron-staking/, holding the sections that were this page until now. Plan: troniti docs/web/landing-v2-plan.md.
+// One page per language: `/` and `/ru/` (src/i18n/index.js).
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import EnergyHero from "../../components/EnergyHero.astro";
+import EnergyPrices from "../../components/EnergyPrices.astro";
+import Doors from "../../components/Doors.astro";
+import EnergySteps from "../../components/EnergySteps.astro";
+import StakingBand from "../../components/StakingBand.astro";
+import Business from "../../components/Business.astro";
+import EnergyFAQ from "../../components/EnergyFAQ.astro";
+import EnergyCTA from "../../components/EnergyCTA.astro";
+import Footer from "../../components/Footer.astro";
+import I18n from "../../components/I18n.astro";
+import { RENT, STAKING } from "../../config";
+import { localeOf, langPaths, HOME_WORDS } from "../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
+const price = L.dec(RENT.unitPriceTrx);
+---
+
+<BaseLayout
+  title={L.t("home.title", { price })}
+  description={L.t("home.description", { price, unit: L.num(RENT.unitEnergy), yield: L.dec(STAKING.yieldPct) })}
+>
+  <Header />
+  <main>
+    <EnergyHero />
+    <EnergyPrices />
+    <Doors />
+    <EnergySteps />
+    <StakingBand />
+    <Business />
+    <EnergyFAQ />
+    <EnergyCTA />
+  </main>
+  <Footer />
+  <I18n keys={HOME_WORDS} />
+</BaseLayout>
+
+<script>
+  import "../../scripts/home.ts";
+</script>

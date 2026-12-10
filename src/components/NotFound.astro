@@ -1,0 +1,51 @@
+---
+// The page for an address that is not there, in the language of the folder it was asked under: dist/404.html for
+// English, dist/<lang>/404.html for the others - Cloudflare Pages serves the nearest 404.html up the path
+// (astro.config.mjs moves <lang>/404/index.html there after the build).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Logo from "./Logo.astro";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
+---
+
+<BaseLayout title={L.t("nf.title")} noindex>
+  <section class="flex min-h-screen flex-col items-center justify-center px-6">
+    <Logo size="lg" href={L.path("/")} class="mb-10" />
+    <h1 class="sr-only">{L.t("nf.h1")}</h1>
+
+    <div class="w-full max-w-md overflow-hidden rounded-xl border border-border bg-bg-card">
+      <div class="flex items-center gap-1.5 border-b border-border px-4 py-2.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-negative/60"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-warning/60"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-live/60"></span>
+        <span class="mono ml-2 text-xs text-text-muted">{L.t("nf.window")}</span>
+      </div>
+      <div class="mono p-5 text-sm sm:p-6">
+        <div><span class="text-live">$</span> cd /this-page</div>
+        <div class="mt-1 text-text-muted">{L.t("nf.noSuch")}</div>
+
+        <div class="mt-4"><span class="text-live">$</span> troniti-cycle --find-page</div>
+        <div class="mt-1 text-text-muted">{L.t("nf.mainnet")}</div>
+        <div class="text-text-muted">{L.t("nf.testnet")}</div>
+        <div class="text-text-muted">
+          {L.t("nf.wallet")} <span class="text-text">{L.t("nf.yours")}</span>
+          <span class="text-live">✓</span>
+        </div>
+
+        <div class="mt-4 border-t border-border pt-3 leading-relaxed">
+          <span class="font-bold"><span class="text-accent">404</span> — {L.t("nf.gone")}</span>
+          <span class="text-text-soft">{L.t("nf.safe")}</span>
+          <span class="text-live">▮</span>
+        </div>
+      </div>
+    </div>
+
+    <a
+      href={L.path("/")}
+      class="mt-8 rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
+    >
+      {L.t("nf.back")}
+    </a>
+  </section>
+</BaseLayout>

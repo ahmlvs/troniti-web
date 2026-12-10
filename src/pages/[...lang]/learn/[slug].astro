@@ -1,25 +1,33 @@
 ---
 import { getCollection, render } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header.astro";
-import Footer from "../../components/Footer.astro";
-import { APP_URL, RENT } from "../../config";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Header from "../../../components/Header.astro";
+import Footer from "../../../components/Footer.astro";
+import { APP_URL, RENT } from "../../../config";
+import { langOf, slugOf } from "../../../lib/learn";
+import { localeOf, langParam, LANGS } from "../../../i18n/index.js";
 
+// Every article in every language it is written in, at the same slug (/learn/x/, /ru/learn/x/), and the languages
+// it is written in: only those are its versions (the head, the switcher).
 export async function getStaticPaths() {
-  const posts = await getCollection("learn");
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = (await getCollection("learn")).filter((p) => LANGS.includes(langOf(p.id)));
+  const langsOf = (slug: string) => LANGS.filter((l) => posts.some((p) => slugOf(p.id) === slug && langOf(p.id) === l));
+  return posts.map((post) => ({
+    params: { lang: langParam(langOf(post.id)), slug: slugOf(post.id) },
+    props: { post, langs: langsOf(slugOf(post.id)) },
+  }));
 }
 
-const { post } = Astro.props;
+const L = localeOf(Astro);
+const { post, langs } = Astro.props;
+Astro.locals.langs = langs;
 const { Content } = await render(post);
 
 const readingTime = Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 200));
 // Articles on sending USDT are read by buyers: their energy door comes first.
 const buyerFirst = post.data.section === "send";
-const updated = post.data.updated.toLocaleDateString("en-US", {
-  month: "long",
-  year: "numeric",
-});
+const updated = L.monthYearLong(post.data.updated);
+const url = `https://troniti.com${L.path(`/learn/${slugOf(post.id)}/`)}`;
 
 // Article + breadcrumb entities; the author byline doubles as founder presence.
 const articleSchema = {
@@ -28,16 +36,17 @@ const articleSchema = {
   headline: post.data.title,
   description: post.data.description,
   dateModified: post.data.updated.toISOString(),
+  inLanguage: L.lang,
   author: { "@type": "Person", name: "Andrejs", url: "https://x.com/ahmlvs" },
   publisher: { "@type": "Organization", name: "troniti", url: "https://troniti.com" },
-  mainEntityOfPage: `https://troniti.com/learn/${post.id}/`,
+  mainEntityOfPage: url,
 };
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "learn", item: "https://troniti.com/learn/" },
+    { "@type": "ListItem", position: 1, name: L.t("learn.crumb"), item: `https://troniti.com${L.path("/learn/")}` },
     { "@type": "ListItem", position: 2, name: post.data.title },
   ],
 };
@@ -49,7 +58,7 @@ const breadcrumbSchema = {
   <Header />
   <main class="mx-auto max-w-2xl px-6 py-16 sm:py-20">
     <nav class="mono text-sm text-text-muted">
-      <a href="/learn/" class="transition-colors hover:text-text">
+      <a href={L.path("/learn/")} class="transition-colors hover:text-text">
         <span class="text-live">$</span> troniti/learn
       </a>
     </nav>
@@ -58,7 +67,7 @@ const breadcrumbSchema = {
       {post.data.title}
     </h1>
     <p class="mono mt-4 text-xs text-text-muted">
-      {readingTime} min read · updated {updated} · by{" "}
+      {L.t("learn.minRead", { n: readingTime })} · {L.t("learn.updated", { at: updated })} · {L.t("learn.by")}{" "}
       <a
         href="https://x.com/ahmlvs"
         target="_blank"
@@ -81,11 +90,11 @@ const breadcrumbSchema = {
           <div class="mono p-5 text-sm">
             {post.data.figure.lines.map((line) => (
               <div class="mt-1.5 flex items-baseline justify-between gap-4 first:mt-0">
-                <span class="text-text-soft">{line.l}</span>
+                <span class="min-w-0 break-words text-text-soft">{line.l}</span>
                 {line.r && (
                   <span
                     class:list={[
-                      "shrink-0",
+                      "max-w-[55%] shrink-0 text-right",
                       line.tone === "ok" && "text-live",
                       line.tone === "bad" && "text-negative",
                       line.tone === "accent" && "font-bold text-accent",
@@ -111,34 +120,31 @@ const breadcrumbSchema = {
         pages), so every article links to Rent and to the price index. */}
     <div class="mt-14 grid gap-4 sm:grid-cols-2">
       <div class="flex flex-col rounded-xl border border-border bg-bg-card p-6 text-center">
-        <p class="font-semibold">See the math on your own stake</p>
+        <p class="font-semibold">{L.t("learn.math")}</p>
         <p class="mt-1 flex-1 text-sm text-text-muted">
-          Connect a wallet — the dashboard reads it as is. Non-custodial.
+          {L.t("learn.mathText")}
         </p>
         <a
           href={APP_URL}
           data-open-app="learn"
           class="mt-4 inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
         >
-          Connect wallet
+          {L.t("cta.connect")}
         </a>
       </div>
       <div class:list={["flex flex-col rounded-xl border border-border bg-bg-card p-6 text-center", buyerFirst && "order-first"]}>
-        <p class="font-semibold">Need energy for a USDT transfer?</p>
+        <p class="font-semibold">{L.t("learn.need")}</p>
         <div class="mt-1 flex-1 text-sm text-text-muted">
-          <p>
-            <span class="mono">{RENT.unitPriceTrx}</span> TRX for <span class="mono">{RENT.unitEnergy.toLocaleString("en-US")}</span> energy,
-            in about 15 seconds. No sign-up.
-          </p>
-          <a href="/tron-energy-price/" class="mt-2 inline-block transition-colors hover:text-text">
-            Today's prices at every provider →
+          <p set:html={L.h("learn.needText", { price: L.dec(RENT.unitPriceTrx), unit: L.num(RENT.unitEnergy) })} />
+          <a href={L.path("/tron-energy-price/")} class="mt-2 inline-block transition-colors hover:text-text">
+            {L.t("learn.prices")}
           </a>
         </div>
         <a
-          href="/rent-tron-energy/"
+          href={L.path("/rent-tron-energy/")}
           class="mt-4 inline-block rounded-lg border border-accent/60 px-6 py-3 font-semibold text-accent transition-colors hover:border-accent hover:bg-bg-brand-soft"
         >
-          Rent energy
+          {L.t("cta.rent")}
         </a>
       </div>
     </div>
@@ -146,7 +152,7 @@ const breadcrumbSchema = {
   <Footer />
 </BaseLayout>
 
-<div data-learn-article={post.id} hidden></div>
+<div data-learn-article={slugOf(post.id)} hidden></div>
 <script>
   // Mark this article read for the /learn index (this browser only). A bundled module reading
   // the slug from the page, not define:vars - that makes a script inline, and the CSP

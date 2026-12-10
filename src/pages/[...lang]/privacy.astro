@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Logo from "../../components/Logo.astro";
+import { localeOf, langPaths } from "../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
+const h2 = "mb-3 text-lg font-semibold text-text";
+---
+
+<BaseLayout title={L.t("privacy.title")} noindex>
+  <div class="mx-auto max-w-3xl px-6 py-24">
+    <div class="mb-12 flex justify-center">
+      <Logo size="lg" href={L.path("/")} />
+    </div>
+    <h1 class="break-words hyphens-auto text-3xl font-bold sm:text-4xl">{L.t("privacy.h1")}</h1>
+    <p class="mt-4 text-sm text-text-muted">{L.t("privacy.updated")}</p>
+
+    <div class="mt-12 space-y-8 text-text-muted">
+      <section>
+        <p>{L.t("privacy.intro")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("privacy.collect.h")}</h2>
+        <p>{L.t("privacy.collect.1")}</p>
+        <p class="mt-2">{L.t("privacy.collect.2")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("privacy.use.h")}</h2>
+        <ul class="list-inside list-disc space-y-1">
+          <li>{L.t("privacy.use.1")}</li>
+          <li>{L.t("privacy.use.2")}</li>
+        </ul>
+        <p class="mt-2">{L.t("privacy.use.3")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("privacy.choices.h")}</h2>
+        <p>{L.t("privacy.choices.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("privacy.contact.h")}</h2>
+        <p set:html={L.h("privacy.contact.1")} />
+      </section>
+    </div>
+
+    <div class="mt-16">
+      <a href={L.path("/")} class="text-sm text-text-muted hover:text-text">&larr; {L.t("legal.back")}</a>
+    </div>
+  </div>
+</BaseLayout>

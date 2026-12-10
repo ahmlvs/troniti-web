@@ -1,6 +1,7 @@
 // The TRON energy price index (/tron-energy-price/): the API's answer to GET /energy-prices (main repo:
 // src/troniti/supply/index.py) and the helpers the page and its script share. Prices are integer SUN for one
-// 65,000-energy package; TRX only for display.
+// 65,000-energy package; TRX only for display - in the page's language, through its `L` (src/i18n): the build's
+// for the page, the browser's (client.js) for the script.
 
 export type Stat = { min_sun: number; median_sun: number; max_sun: number; samples: number; cheapest_share: number };
 export type ProviderPrice = {
@@ -23,8 +24,9 @@ export type EnergyPrices = {
   series: PricePoint[];
 };
 
-export const DURATIONS = ["300", "900", "3600"] as const;
-export const DURATION_LABEL: Record<string, string> = { "300": "5 min", "900": "15 min", "3600": "1 hour" };
+/** What a helper here needs of `L` (src/i18n/core.js). */
+export type Locale = { t: (key: string, vars?: Record<string, unknown>) => string; trx: (sun: number) => string };
+
 export const HOUR = "3600";
 export const FRESH_MS = 2 * 3600_000; // the capture runs hourly: older than two hours = something is wrong
 
@@ -39,9 +41,6 @@ const NAMES: Record<string, string> = {
   feee: "Feee.io",
 };
 export const providerName = (slug: string) => NAMES[slug] ?? slug;
-
-/** SUN → TRX with two decimals, rounded half up on the integer (never a float artefact like 1.105 → "1.10"). */
-export const trx = (sun: number) => (Math.round(sun / 10_000) / 100).toFixed(2);
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -90,16 +89,17 @@ export function hourExtremes(byHour: HourCheapest[]) {
 // refresh (src/scripts/prices.ts), so the two never drift apart.
 export type Cell = { text: string; cls: string };
 const CELL = "whitespace-nowrap px-3 py-3 text-right sm:px-5";
-export const COLUMNS: Cell[] = [
-  { text: "Provider", cls: "px-3 py-3 text-left font-normal sm:px-5" },
-  { text: "5 min", cls: "hidden px-5 py-3 text-right font-normal md:table-cell" },
-  { text: "15 min", cls: "hidden px-5 py-3 text-right font-normal md:table-cell" },
-  { text: "1 hour", cls: "px-3 py-3 text-right font-normal sm:px-5" },
-  { text: "1 hour, week median", cls: "hidden px-5 py-3 text-right font-normal sm:table-cell" },
-  { text: "Cheapest, % of checks", cls: "hidden px-5 py-3 text-right font-normal lg:table-cell" },
+export const columns = (L: Locale): Cell[] => [
+  { text: L.t("price.col.provider"), cls: "px-3 py-3 text-left font-normal sm:px-5" },
+  { text: L.t("price.col.m5"), cls: "hidden px-5 py-3 text-right font-normal md:table-cell" },
+  { text: L.t("price.col.m15"), cls: "hidden px-5 py-3 text-right font-normal md:table-cell" },
+  { text: L.t("price.col.h1"), cls: "px-3 py-3 text-right font-normal sm:px-5" },
+  { text: L.t("price.col.week"), cls: "hidden px-5 py-3 text-right font-normal sm:table-cell" },
+  { text: L.t("price.col.share"), cls: "hidden px-5 py-3 text-right font-normal lg:table-cell" },
 ];
 
-export function rowCells(p: ProviderPrice, cheapest: boolean): Cell[] {
+export function rowCells(L: Locale, p: ProviderPrice, cheapest: boolean): Cell[] {
+  const trx = L.trx;
   const price = (d: string, cls: string) => {
     const sun = p.now_sun[d];
     return sun == null ? { text: "—", cls: `${cls} text-text-muted/60` } : { text: trx(sun), cls: `${cls} text-text-soft` };
@@ -117,21 +117,6 @@ export function rowCells(p: ProviderPrice, cheapest: boolean): Cell[] {
     week ? { text: `${Math.round(week.cheapest_share * 100)}%`, cls: `hidden ${CELL} text-text-muted lg:table-cell` } : { text: "—", cls: `hidden ${CELL} text-text-muted/60 lg:table-cell` },
   ];
 }
-
-/** "1 Dec 2026, 09:05 UTC" */
-export const utcTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }) + " UTC";
-
-/** "28 Nov" */
-export const utcDay = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
 
 /** Whole days the series covers (at least 1). */
 export const daysCovered = (d: EnergyPrices) =>

@@ -2,22 +2,18 @@
 // How renting works — the four steps of the Rent page, on the homepage (landing v2). Anchored #renting: the old
 // #how belongs to the staking page now (src/scripts/home.ts sends it there).
 import { RENT } from "../config";
+import { localeOf } from "../i18n/index.js";
 
-const steps = [
-  { t: "Pick the transfers", d: `One unit, ${RENT.unitPriceTrx} TRX, covers one USDT transfer to a wallet that already holds USDT.` },
-  { t: "Send TRX from your wallet", d: "Press the TronLink button or scan the QR — from your own wallet, never an exchange." },
-  { t: "Energy lands in ~15 s", d: "Delegated on chain to the wallet that paid — check it on Tronscan." },
-  { t: "Send your USDT", d: "The energy is yours for one hour. The transfer burns no TRX for energy." },
-];
+const L = localeOf(Astro);
+const price = L.dec(RENT.unitPriceTrx);
+const steps = [1, 2, 3, 4].map((i) => ({ t: L.t(`esteps.${i}.t`), d: L.t(`esteps.${i}.d`, { price }) }));
 ---
 
 <section id="renting" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-5xl">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        How renting <span class="text-accent">works</span>
-      </h2>
-      <p class="mt-4 text-lg text-text-muted">Four steps, under a minute.</p>
+      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("esteps.h2")} />
+      <p class="mt-4 text-lg text-text-muted">{L.t("esteps.lead")}</p>
     </div>
     <ol class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {
@@ -34,11 +30,11 @@ const steps = [
     </ol>
     <div class="mt-10 text-center">
       <a
-        href="/rent-tron-energy/"
+        href={L.path("/rent-tron-energy/")}
         data-cta="steps-rent"
         class="inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
       >
-        Rent energy — {RENT.unitPriceTrx} TRX
+        {L.t("cta.rentPrice", { price })}
       </a>
     </div>
   </div>

@@ -4,6 +4,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import monoLatinUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import { localeOf, locale, basePath, LANGS, DEFAULT_LANG, OG_LOCALES } from "../i18n/index.js";
+import { RENT } from "../config";
 
 interface Props {
   title: string;
@@ -12,22 +14,25 @@ interface Props {
   noindex?: boolean;
   /** The social card, a path under public/ (default: the homepage's energy card). */
   ogImage?: string;
-  /** The page's language (default English). */
-  lang?: "en" | "ru";
-  /** The same page in every language it has, for hreflang - the default (x-default) first. */
-  alternates?: { lang: "en" | "ru"; path: string }[];
 }
 
-const isProd = import.meta.env.PROD;
+// The page's language is its address (src/i18n/index.js): /ru/... is Russian, the rest English.
+const L = localeOf(Astro);
 
 const {
   title,
   noindex = false,
   ogImage = "/images/og-image.png",
-  lang = "en",
-  alternates = [],
-  description ="TRON energy for USDT transfers — rent it in seconds for 2.5 TRX or buy any amount for any address — and extended TRON staking in your own wallet, non-custodial.",
+  description = L.t("site.description", { price: L.dec(RENT.unitPriceTrx) }),
 } = Astro.props;
+
+// The same page in every language it exists in, itself included (docs/i18n.md): absolute, in the head only, and only
+// on pages search is offered - a noindex page names no versions, as it names no canonical.
+const base = basePath(Astro.url.pathname);
+const have = Astro.locals.langs ?? LANGS;
+const versions =
+  noindex || have.length < 2 ? [] : have.map((l) => ({ lang: l, href: `https://troniti.com${locale(l).path(base)}` }));
+const xDefault = versions.find((v) => v.lang === DEFAULT_LANG);
 
 // Entity layer: disambiguates "troniti" from the tronity/tronit name-collision
 // cluster in Google's graph (docs/web/seo-marketing.md §1 in the main repo).
@@ -37,8 +42,7 @@ const orgSchema = {
   name: "troniti",
   url: "https://troniti.com",
   logo: "https://troniti.com/images/logo-mark.svg",
-  description:
-    "TRON energy for USDT transfers (rent or buy, delivered in seconds) and non-custodial TRON staking: voting rewards and energy rental through a restricted on-chain permission that can never move client funds.",
+  description: L.t("site.org"),
   sameAs: [
     "https://x.com/tronitiapp",
     "https://x.com/ahmlvs",
@@ -57,13 +61,14 @@ const websiteSchema = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={L.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
-    {lang === "ru" && <meta property="og:locale" content="ru_RU" />}
+    <meta property="og:locale" content={OG_LOCALES[L.lang]} />
+    {versions.filter((v) => v.lang !== L.lang).map((v) => <meta property="og:locale:alternate" content={OG_LOCALES[v.lang]} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`https://troniti.com${ogImage}`} />
@@ -92,11 +97,8 @@ const websiteSchema = {
       // not-found URL at /404/, which Cloudflare Pages redirects to /404 (served with a 200).
       !noindex && <link rel="canonical" href={`https://troniti.com${Astro.url.pathname}`} />
     }
-    {
-      // hreflang: each language version lists all of them, itself included, and the default as x-default.
-      alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={`https://troniti.com${a.path}`} />)
-    }
-    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={`https://troniti.com${alternates[0].path}`} />}
+    {versions.map((v) => <link rel="alternate" hreflang={v.lang} href={v.href} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />

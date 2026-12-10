@@ -3,39 +3,38 @@
 // from config: the Rent rate (RENT) priced as an order rounds it (ourPriceTrx) and the network constants (NETWORK).
 // Integer SUN throughout; TRX only for display.
 import { BUY, NETWORK, RENT, ourPriceTrx, toOrderEnergy } from "../config";
+import { localeOf } from "../i18n/index.js";
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-const trx2 = (sun: number) => (Math.round(sun / 10_000) / 100).toFixed(2);
+const L = localeOf(Astro);
 const rows = [
-  { what: "1 USDT transfer", needed: NETWORK.usdtToHolder, energy: RENT.unitEnergy },
-  { what: "1 USDT transfer to an address with no USDT", needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
-  { what: "10 USDT transfers", needed: 10 * NETWORK.usdtToHolder, energy: toOrderEnergy(10 * NETWORK.usdtToHolder) },
-  { what: `${fmt(BUY.maxEnergy)} energy`, needed: BUY.maxEnergy, energy: BUY.maxEnergy },
+  { what: L.t("eprices.one"), needed: NETWORK.usdtToHolder, energy: RENT.unitEnergy },
+  { what: L.t("eprices.fresh"), needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
+  { what: L.t("eprices.ten"), needed: 10 * NETWORK.usdtToHolder, energy: toOrderEnergy(10 * NETWORK.usdtToHolder) },
+  { what: L.t("eprices.max", { energy: L.num(BUY.maxEnergy) }), needed: BUY.maxEnergy, energy: BUY.maxEnergy },
 ].map((r) => {
   const ours = Number(ourPriceTrx(r.energy));
-  const burned = Number(trx2(r.needed * NETWORK.burnSunPerEnergy));
-  return { ...r, ours: ours.toFixed(2), burned: burned.toFixed(2), save: Math.round(((burned - ours) / burned) * 100) };
+  const burnedSun = r.needed * NETWORK.burnSunPerEnergy;
+  const burned = Math.round(burnedSun / 10_000) / 100;
+  return { ...r, ours: L.fixed(ours, 2), burned: L.trx(burnedSun), save: Math.round(((burned - ours) / burned) * 100) };
 });
 ---
 
 <section id="prices" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-4xl">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        What a transfer <span class="text-accent">costs</span>
-      </h2>
-      <p class="mt-4 text-lg text-text-muted">Energy for one hour, against what the network burns without it.</p>
+      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("eprices.h2")} />
+      <p class="mt-4 text-lg text-text-muted">{L.t("eprices.lead")}</p>
     </div>
 
     <div class="mt-12 overflow-x-auto rounded-xl border border-border bg-bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border text-left text-xs text-text-muted">
-            <th class="px-3 py-3 font-normal sm:px-5">You send</th>
-            <th class="hidden px-5 py-3 text-right font-normal sm:table-cell">Energy</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">troniti</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">Burned</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">Save</th>
+            <th class="px-3 py-3 font-normal sm:px-5">{L.t("eprices.colSend")}</th>
+            <th class="hidden px-5 py-3 text-right font-normal sm:table-cell">{L.t("eprices.colEnergy")}</th>
+            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colOurs")}</th>
+            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colBurned")}</th>
+            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colSave")}</th>
           </tr>
         </thead>
         <tbody class="mono divide-y divide-border">
@@ -43,7 +42,7 @@ const rows = [
             rows.map((r) => (
               <tr>
                 <td class="px-3 py-3.5 font-sans text-text-soft sm:px-5">{r.what}</td>
-                <td class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell">{fmt(r.energy)}</td>
+                <td class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell">{L.num(r.energy)}</td>
                 <td class="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-accent sm:px-5">{r.ours}<span class="hidden sm:inline"> TRX</span></td>
                 <td class="whitespace-nowrap px-3 py-3.5 text-right text-text-muted sm:px-5">{r.burned}<span class="hidden sm:inline"> TRX</span></td>
                 <td class="px-3 py-3.5 text-right text-live sm:px-5">{r.save}%</td>
@@ -55,14 +54,12 @@ const rows = [
     </div>
 
     <p class="mx-auto mt-5 max-w-2xl text-center text-xs text-text-muted">
-      Prices in TRX, energy for one hour. A transfer to an address whose USDT balance is zero needs about twice the
-      energy. Energy burns at {NETWORK.burnSunPerEnergy} SUN a unit (November 2026); bandwidth is separate — the free
-      600 a day covers about one USDT transfer.
+      {L.t("eprices.note", { sunPer: L.num(NETWORK.burnSunPerEnergy) })}
     </p>
     <div class="mt-8 flex flex-col items-center justify-center gap-3 text-sm sm:flex-row sm:gap-6">
-      <a href="/rent-tron-energy/" class="font-medium text-accent hover:underline">Rent energy →</a>
-      <a href="/buy-tron-energy/" class="text-text-muted hover:text-text hover:underline">Calculate your transfers →</a>
-      <a href="/tron-energy-price/" class="text-text-muted hover:text-text hover:underline">Market prices today →</a>
+      <a href={L.path("/rent-tron-energy/")} class="font-medium text-accent hover:underline">{L.t("eprices.rent")}</a>
+      <a href={L.path("/buy-tron-energy/")} class="text-text-muted hover:text-text hover:underline">{L.t("eprices.calc")}</a>
+      <a href={L.path("/tron-energy-price/")} class="text-text-muted hover:text-text hover:underline">{L.t("eprices.market")}</a>
     </div>
   </div>
 </section>

@@ -1,5 +1,8 @@
 ---
 import { STAKING, STAKING_APP_URL } from "../config";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
 ---
 
 <section class="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden px-6 py-16">
@@ -12,17 +15,12 @@ import { STAKING, STAKING_APP_URL } from "../config";
   <div class="relative mx-auto max-w-3xl text-center">
     {/* category eyebrow: the 3-second "what is this" answer, terminal-style */}
     <p class="mono mb-6 text-sm tracking-wide text-text-muted">
-      <span class="text-live">$</span> extended TRON staking · non-custodial
+      <span class="text-live">$</span> {L.t("stk.hero.prompt")}
     </p>
 
-    <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-7xl">
-      Earn the <span class="text-accent">maximum</span> on your TRX.
-    </h1>
+    <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-7xl" set:html={L.h("stk.hero.h1")} />
 
-    <p class="mx-auto mt-6 max-w-xl text-balance text-lg text-text-muted sm:text-xl">
-      <span class="text-text">Keep your keys</span> — troniti operates your stake through
-      an on-chain permission that can <span class="text-text">never move your funds</span>.
-    </p>
+    <p class="mx-auto mt-6 max-w-xl text-balance text-lg text-text-muted sm:text-xl" set:html={L.h("stk.hero.lead")} />
 
     <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
       <a
@@ -30,22 +28,22 @@ import { STAKING, STAKING_APP_URL } from "../config";
         data-open-app="staking-hero"
         class="w-full rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
       >
-        Start staking
+        {L.t("cta.startStaking")}
       </a>
       <a
         href="#how"
         class="w-full rounded-lg border border-border px-6 py-3 font-medium text-text-muted transition-colors hover:border-text-muted hover:text-text sm:w-auto"
       >
-        See how it works
+        {L.t("cta.how")}
       </a>
     </div>
 
     {/* headline number — THE figure carries the brand color (terminal-system emphasis) */}
     <div class="mt-14 flex items-center justify-center gap-3">
-      <span class="mono text-5xl font-bold tracking-tight text-accent sm:text-6xl">~{STAKING.yieldPct}%</span>
+      <span class="mono text-5xl font-bold tracking-tight text-accent sm:text-6xl">~{L.dec(STAKING.yieldPct)}%</span>
       <div class="text-left text-sm text-text-muted">
-        combined TRX yield<br />
-        <span class="text-text-muted/70">voting + energy rental, before our fee</span>
+        {L.t("stk.hero.combined")}<br />
+        <span class="text-text-muted/70">{L.t("stk.hero.split")}</span>
       </div>
     </div>
   </div>

@@ -7,7 +7,12 @@
 // Everything from the API goes into the page with textContent, never as HTML.
 import { API_URL } from "../config";
 import type { EnergyPrices } from "../lib/prices";
-import { FRESH_MS, headline, providerName, rowCells, trx, utcTime } from "../lib/prices";
+import { FRESH_MS, headline, providerName, rowCells } from "../lib/prices";
+import { clientLocale } from "../i18n/client.js";
+
+// The page's words and numbers (src/i18n, carried by the page): what it says and how it writes 1.85 / 1,85.
+const L = clientLocale();
+const trx = L.trx;
 
 const root = document.querySelector<HTMLElement>("[data-prices]");
 
@@ -21,7 +26,7 @@ function showUpdated(at: string | null) {
   if (!chip || !at) return;
   const fresh = Date.now() - Date.parse(at) < FRESH_MS;
   chip.dataset.state = fresh ? "ready" : "stale";
-  setText("[data-updated-text]", fresh ? `Checked ${utcTime(at)}` : `Last checked ${utcTime(at)} — the hourly check is late`);
+  setText("[data-updated-text]", L.t(fresh ? "pricejs.checked" : "pricejs.late", { at: L.utc(at) }));
 }
 
 function render(d: EnergyPrices) {
@@ -30,9 +35,9 @@ function render(d: EnergyPrices) {
   const head = headline(d);
   if (head) {
     setText("[data-tile-cheapest]", trx(head.cheapest.sun));
-    setText("[data-tile-cheapest-who]", `${providerName(head.cheapest.provider)} · 1 hour`);
+    setText("[data-tile-cheapest-who]", L.t("pricejs.who", { who: providerName(head.cheapest.provider) }));
     setText("[data-tile-median]", trx(head.median));
-    setText("[data-tile-median-who]", `${head.count} providers · 1 hour`);
+    setText("[data-tile-median-who]", L.tn("pricejs.count", head.count));
     // The USDT-fee block: one package covers a transfer to a holder, two cover one to an empty balance.
     setText("[data-fee-cheapest-1]", trx(head.cheapest.sun));
     setText("[data-fee-cheapest-2]", trx(2 * head.cheapest.sun));
@@ -41,7 +46,7 @@ function render(d: EnergyPrices) {
   if (tbody && d.providers.length) {
     const rows = d.providers.map((p, i) => {
       const tr = document.createElement("tr");
-      for (const c of rowCells(p, i === 0 && p.now_sun["3600"] != null)) {
+      for (const c of rowCells(L, p, i === 0 && p.now_sun["3600"] != null)) {
         const td = document.createElement("td");
         td.className = c.cls;
         td.textContent = c.text;
@@ -58,7 +63,8 @@ function render(d: EnergyPrices) {
       const v = document.createElement("span");
       v.className = "mono text-text-soft";
       v.textContent = trx(d.market_avg_sun);
-      avg.replaceChildren("Market average across about ten providers (TRONAgg's own figure): ", v, " TRX for an hour.");
+      const [before, after] = L.t("pricejs.avg").split("{avg}");
+      avg.replaceChildren(before, v, after);
     }
   }
 }
@@ -74,7 +80,7 @@ if (root) {
         const chip = root.querySelector<HTMLElement>("[data-updated]");
         if (chip && chip.dataset.state === "checking") {
           chip.dataset.state = "unknown";
-          setText("[data-updated-text]", "Live prices unavailable right now — try again in a minute.");
+          setText("[data-updated-text]", L.t("pricejs.unavailable"));
         }
       });
   void refresh();
@@ -108,7 +114,7 @@ if (chart && island?.textContent) {
     dotC.style.left = dotM.style.left = `${left}%`;
     dotC.style.top = `${yPct(c)}%`;
     dotM.style.top = `${yPct(m)}%`;
-    q("[data-tip-time]").textContent = utcTime(new Date(t).toISOString());
+    q("[data-tip-time]").textContent = L.utc(t);
     q("[data-tip-c]").textContent = `${trx(c)} TRX`;
     q("[data-tip-p]").textContent = who;
     q("[data-tip-m]").textContent = `${trx(m)} TRX`;

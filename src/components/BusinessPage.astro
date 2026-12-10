@@ -1,19 +1,17 @@
 ---
 // /business/ and /ru/business/ (roadmap step 1.4 in the main repo, 2026-12-10): the Energy Autopilot for wallets that
-// send USDT all day - the link in every outreach message. One page in two languages: the copy below, every figure
-// computed at build time from config (BUSINESS, NETWORK), in SUN. It promises only what is decided (the main repo's
-// docs/energy-exchange-plan.md §7.2 and §16: the price per 65k used, the bandwidth add-on, the credit cap, the free
-// shadow week, TRX or USDT top-ups); a pilot's own terms are agreed in the conversation. The call to action is the
-// free wallet check - Telegram or email, answered by hand (`troniti-leads wallet`).
+// send USDT all day - the link in every outreach message. Its words are the dictionary's `bp.*` (src/i18n), every
+// figure computed at build time from config (BUSINESS, NETWORK), in SUN. It promises only what is decided (the main
+// repo's docs/energy-exchange-plan.md §7.2 and §16: the price per 65k used, the bandwidth add-on, the credit cap, the
+// free shadow week, TRX or USDT top-ups); a pilot's own terms are agreed in the conversation. The call to action is
+// the free wallet check - Telegram or email, answered by hand (`troniti-leads wallet`).
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
 import { BUSINESS, NETWORK, SUPPORT } from "../config";
+import { localeOf } from "../i18n/index.js";
 
-interface Props {
-  lang: "en" | "ru";
-}
-const { lang } = Astro.props;
+const L = localeOf(Astro);
 
 // One USDT transfer, in SUN: what the network burns for it, and what it costs with us.
 const burnHolder = NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy;
@@ -34,242 +32,39 @@ const month = [100, 500, 1_000, 5_000].map((n) => ({
   ours: n * DAYS * oursTotal,
 }));
 
-const locale = lang === "ru" ? "ru-RU" : "en-US";
-const trx = (sun: number) =>
-  (Math.round(sun / 10_000) / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const whole = (sun: number) => Math.round(sun / 1_000_000).toLocaleString(locale);
-const int = (n: number) => n.toLocaleString(locale);
-
-const P = trx(BUSINESS.unitPriceSun);
-const K = `${BUSINESS.unitEnergy / 1_000}k`;
-const BW = trx(bwOurs);
-const BWB = trx(bwBurn);
-const CAP = BUSINESS.creditCapPct;
+const trx = L.trx;
+const whole = (sun: number) => L.num(Math.round(sun / 1_000_000));
 const FREE_BANDWIDTH = 600;
+// The slots the page's sentences share.
+const v = {
+  price: trx(BUSINESS.unitPriceSun),
+  k: L.t("fmt.k", { v: L.num(BUSINESS.unitEnergy / 1_000) }),
+  burn: trx(burnHolder),
+  cap: L.num(BUSINESS.creditCapPct),
+  bw: trx(bwOurs),
+  bwBurn: trx(bwBurn),
+  holder: L.num(NETWORK.usdtToHolder),
+  fresh: L.num(NETWORK.usdtToNew),
+  oursHolder: trx(oursHolder),
+  oursFresh: trx(oursNew),
+  burnFresh: trx(burnNew),
+  bwUnits: L.num(NETWORK.bandwidthPerUsdt),
+  free: L.num(FREE_BANDWIDTH),
+};
+const OFFER = [1, 2, 3, 4, 5, 6].map((i) => ({ t: L.t(`bp.offer.${i}.t`), d: L.t(`bp.offer.${i}.d`, v) }));
+const STEPS = [1, 2, 3, 4].map((i) => ({ t: L.t(`bp.step.${i}.t`), d: L.t(`bp.step.${i}.d`) }));
+const FAQS = ["keys", "when", "pay", "gaps", "burn", "how", "lock", "better", "bandwidth", "source"].map((id) => ({
+  q: L.t(`bp.faq.${id}.q`),
+  a: L.t(`bp.faq.${id}.a`, v),
+}));
 
-const COPY = {
-  en: {
-    title: "TRON Energy for Business — USDT payouts without burning TRX · troniti",
-    description: `Energy Autopilot for wallets that send USDT all day: energy on the wallet ahead of its transfers, nothing to integrate, no keys. ${P} TRX per ${K} energy used instead of ${trx(burnHolder)} TRX burned. Free wallet check.`,
-    prompt: "energy autopilot · for business",
-    h1: ["TRON Energy ", "for Business"],
-    lead: `Your hot wallet stops burning TRX. We keep energy on it ahead of your USDT transfers — nothing to integrate, no keys — and you pay ${P} TRX per ${K} energy it used.`,
-    who: "For payment services, exchangers, exchange hot wallets, payout bots and OTC desks — anything that sends USDT all day.",
-    line: ["One USDT transfer: ", " with troniti vs ", " burned"],
-    ctaMain: "Check my wallet — free",
-    ctaMail: "By email",
-    ctaNote: "Send the public address — we reply with last week's numbers: what it burned and what it would cost with us.",
-    chips: ["Nothing to integrate", "No keys, no permission", "Pay for energy used", "Burns on our watch credited"],
-    other: { href: "/ru/business/", lang: "ru", label: "Читать по-русски →" },
-    offerTitle: ["What you ", "get"],
-    offer: [
-      {
-        t: "Energy ahead of your transfers",
-        d: "We read the wallet's free energy every block and keep a buffer sized to how fast it spends, refilled as it goes.",
-      },
-      {
-        t: "Nothing to integrate",
-        d: "No API, no SDK, no keys, no permission. You give us a public address; energy arrives as standard on-chain delegations you can see on Tronscan.",
-      },
-      {
-        t: "Pay for energy used",
-        d: `${P} TRX per ${K} energy your transfers took from our delegations. Energy that expires unused is not billed.`,
-      },
-      {
-        t: "A service level",
-        d: `TRX burned while we cover the wallet and your balance is positive is credited on the statement, up to ${CAP}% of that week's bill.`,
-      },
-      {
-        t: "A daily statement",
-        d: "Every transfer: the energy it used, what it cost, any burn and its credit — built from on-chain receipts.",
-      },
-      {
-        t: "Bandwidth too",
-        d: `An add-on: ${BW} TRX a transfer for bandwidth, instead of the ~${BWB} TRX the network burns.`,
-      },
-    ],
-    numbersTitle: ["The ", "numbers"],
-    numbersLead: "What the network burns for a USDT transfer, and what the same transfer costs with troniti.",
-    perTransfer: "One USDT transfer, TRX",
-    rows: ["Energy", "Bandwidth", "Total"],
-    cols: ["Burned", "With troniti"],
-    saved: `${savedPct}% less`,
-    monthTitle: `A month of transfers (${DAYS} days), TRX`,
-    monthCols: ["Transfers a day", "Burned", "With troniti", "You keep"],
-    monthNote: `Transfers to wallets that hold USDT, each burning for energy and bandwidth. A transfer to a wallet with zero USDT takes twice the energy: ${trx(burnNew)} TRX burned, ${trx(oursNew)} with troniti. Already stake or rent? Keep it — we cover only what your own energy doesn't.`,
-    startTitle: ["How it ", "starts"],
-    steps: [
-      { t: "Send us the wallet", d: "Its public address and roughly how many transfers a day. We reply with last week's numbers." },
-      {
-        t: "A free shadow week",
-        d: "For 7 days we only watch and deliver nothing. Then you get the statement: every burn and what it would have cost with us.",
-      },
-      { t: "Top up a balance", d: "Prepaid, in TRX or USDT. No invoices, no credit; we tell you before it runs low." },
-      { t: "Stop burning", d: "From then on the energy is there before your transfers. A statement every day; stop any time." },
-    ],
-    faqTitle: "Questions from businesses",
-    faqs: [
-      {
-        q: "Do you need our keys or a permission?",
-        a: "No. Energy is delegated to your address: any wallet can receive a delegation, and nothing is signed on your side. We never touch your funds.",
-      },
-      {
-        q: "How do you know when to send energy?",
-        a: "We read the wallet's free energy every block (~3 seconds) and keep a buffer sized to how fast it spends. A heads-up before a big batch lets us stock up in advance.",
-      },
-      {
-        q: "What exactly do we pay for?",
-        a: `${P} TRX per ${K} energy your transfers took from our delegations, by the exact energy: an ordinary transfer (${int(NETWORK.usdtToHolder)} energy) costs ${trx(oursHolder)} TRX, one to a wallet with zero USDT (${int(NETWORK.usdtToNew)}) ${trx(oursNew)} TRX. Energy that expires unused is not billed.`,
-      },
-      {
-        q: "We already stake TRX, or rent. Can you cover only the gaps?",
-        a: "Yes. Keep your stake; we deliver only when the wallet runs short, so you pay only for the gaps.",
-      },
-      {
-        q: "What if a transfer still burns TRX?",
-        a: `While we cover the wallet and your balance is positive, burned TRX is credited on the statement, up to ${CAP}% of that week's bill. Both sides can check every burn in the receipts.`,
-      },
-      {
-        q: "How do we pay?",
-        a: "From a prepaid balance, topped up in TRX or USDT. No invoices and no credit; we tell you before the balance runs low.",
-      },
-      { q: "Is there a lock-in?", a: "No. A free shadow week first; after that, stop any time." },
-      {
-        q: "How is this better than renting energy ourselves?",
-        a: "Rentals are bought ahead, in fixed blocks, and expire whether you used them or not — and someone has to watch the wallet. The Autopilot watches it for you, buys from the cheapest source as you spend, and bills only what was used.",
-      },
-      {
-        q: "What about bandwidth?",
-        a: `Each USDT transfer also needs about ${int(NETWORK.bandwidthPerUsdt)} bandwidth. Past the free ${int(FREE_BANDWIDTH)} a day, the network burns ~${BWB} TRX for it. Our add-on: ${BW} TRX a transfer.`,
-      },
-      {
-        q: "Where does the energy come from?",
-        a: "From several sources: we route each delivery to the cheapest one and keep a backstop for bursts.",
-      },
-    ],
-    closeTitle: ["Send us ", "one wallet"],
-    closeLead: "We reply with what it burned last week and what it would have cost with troniti. Free, and nothing to sign.",
-    mailSubject: "Wallet check",
-    mailBody: "Wallet address: \nUSDT transfers a day, roughly: \n",
-  },
-  ru: {
-    title: "TRON энергия для бизнеса — выплаты USDT без сжигания TRX · troniti",
-    description: `Energy Autopilot для кошельков, которые весь день отправляют USDT: энергия на кошельке раньше переводов, без интеграции и ключей. ${P} TRX за ${K} израсходованной энергии вместо ${trx(burnHolder)} TRX сжигания. Бесплатная проверка кошелька.`,
-    prompt: "energy autopilot · для бизнеса",
-    h1: ["TRON энергия ", "для бизнеса"],
-    lead: `Ваш горячий кошелёк перестаёт сжигать TRX. Мы держим на нём энергию раньше ваших переводов USDT — без интеграции и без ключей, — а вы платите ${P} TRX за ${K} энергии, которую он израсходовал.`,
-    who: "Для платёжных сервисов, обменников, горячих кошельков бирж, ботов выплат и OTC — для всех, кто отправляет USDT весь день.",
-    line: ["Один перевод USDT: ", " с troniti против ", " сжигания"],
-    ctaMain: "Проверить кошелёк бесплатно",
-    ctaMail: "По почте",
-    ctaNote: "Пришлите публичный адрес — ответим цифрами за прошлую неделю: сколько он сжёг и сколько это стоило бы с нами.",
-    chips: ["Без интеграции", "Без ключей и разрешений", "Оплата за израсходованное", "Сожжённое по нашей вине компенсируем"],
-    other: { href: "/business/", lang: "en", label: "Read in English →" },
-    offerTitle: ["Что вы ", "получаете"],
-    offer: [
-      {
-        t: "Энергия раньше переводов",
-        d: "Каждый блок мы читаем свободную энергию кошелька и держим запас по скорости его расходов, пополняя по ходу.",
-      },
-      {
-        t: "Ничего не нужно интегрировать",
-        d: "Ни API, ни SDK, ни ключей, ни разрешений. Нам нужен только публичный адрес; энергия приходит обычным делегированием, которое видно на Tronscan.",
-      },
-      {
-        t: "Оплата за израсходованное",
-        d: `${P} TRX за ${K} энергии, которую ваши переводы взяли из наших делегирований. Энергию, которая истекла неиспользованной, вы не оплачиваете.`,
-      },
-      {
-        t: "Гарантия",
-        d: `TRX, сожжённые, пока мы ведём кошелёк и баланс положительный, компенсируем на выписке — до ${CAP}% счёта за неделю.`,
-      },
-      {
-        t: "Ежедневная выписка",
-        d: "Каждый перевод: сколько энергии взял, сколько стоил, было ли сжигание и его компенсация — по квитанциям из блокчейна.",
-      },
-      {
-        t: "И bandwidth",
-        d: `Дополнительно: ${BW} TRX за перевод за bandwidth вместо ~${BWB} TRX, которые сжигает сеть.`,
-      },
-    ],
-    numbersTitle: ["Считаем ", "в TRX"],
-    numbersLead: "Сколько сеть сжигает за перевод USDT — и сколько тот же перевод стоит с troniti.",
-    perTransfer: "Один перевод USDT, TRX",
-    rows: ["Энергия", "Bandwidth", "Итого"],
-    cols: ["Сжигает сеть", "С troniti"],
-    saved: `на ${savedPct}% меньше`,
-    monthTitle: `Месяц переводов (${DAYS} дней), TRX`,
-    monthCols: ["Переводов в день", "Сжигаете", "С troniti", "Остаётся у вас"],
-    monthNote: `Переводы на кошельки, где уже есть USDT, каждый со сжиганием за энергию и bandwidth. Перевод на кошелёк с нулевым балансом USDT берёт вдвое больше энергии: сеть сожжёт ${trx(burnNew)} TRX, с troniti — ${trx(oursNew)}. Уже стейкаете или арендуете? Оставьте как есть — мы закроем только то, на что вашей энергии не хватает.`,
-    startTitle: ["С чего ", "начать"],
-    steps: [
-      { t: "Пришлите кошелёк", d: "Публичный адрес и примерно сколько переводов в день. В ответ — цифры за прошлую неделю." },
-      {
-        t: "Бесплатная теневая неделя",
-        d: "7 дней мы только наблюдаем и ничего не поставляем. Потом присылаем выписку: каждое сжигание и сколько оно стоило бы с нами.",
-      },
-      { t: "Пополните баланс", d: "Предоплата в TRX или USDT. Без счетов и кредита; предупредим, когда баланс подходит к концу." },
-      { t: "Больше не сжигаете", d: "Дальше энергия на кошельке раньше ваших переводов. Выписка каждый день; остановить можно в любой момент." },
-    ],
-    faqTitle: "Вопросы от бизнеса",
-    faqs: [
-      {
-        q: "Нужны наши ключи или разрешение?",
-        a: "Нет. Энергию делегируют на ваш адрес: принять делегирование может любой кошелёк, с вашей стороны ничего не подписывается. К вашим средствам мы не прикасаемся.",
-      },
-      {
-        q: "Как вы понимаете, когда слать энергию?",
-        a: "Каждый блок (~3 секунды) мы читаем свободную энергию кошелька и держим запас по скорости его расходов. Предупреждение перед большой пачкой выплат позволяет запастись заранее.",
-      },
-      {
-        q: "За что именно мы платим?",
-        a: `${P} TRX за ${K} энергии, которую ваши переводы взяли из наших делегирований, по точному количеству: обычный перевод (${int(NETWORK.usdtToHolder)} энергии) — ${trx(oursHolder)} TRX, перевод на кошелёк с нулевым USDT (${int(NETWORK.usdtToNew)}) — ${trx(oursNew)} TRX. Энергию, которая истекла неиспользованной, вы не оплачиваете.`,
-      },
-      {
-        q: "Мы уже стейкаем TRX или арендуем. Можно закрывать только нехватку?",
-        a: "Да. Стейк остаётся вашим; мы поставляем энергию, только когда своей не хватает, — вы платите только за эти пробелы.",
-      },
-      {
-        q: "А если перевод всё же сжёг TRX?",
-        a: `Пока мы ведём кошелёк и баланс положительный, сожжённое компенсируется на выписке — до ${CAP}% счёта за неделю. Каждое сжигание обе стороны видят в квитанциях.`,
-      },
-      {
-        q: "Как платить?",
-        a: "С предоплаченного баланса, пополнение в TRX или USDT. Без счетов и кредита; предупредим заранее, когда баланс подходит к концу.",
-      },
-      { q: "Есть обязательства?", a: "Нет. Сначала бесплатная теневая неделя, потом остановиться можно в любой момент." },
-      {
-        q: "Чем это лучше, чем арендовать энергию самим?",
-        a: "Аренду покупают заранее, фиксированными блоками, и она истекает, использовали её или нет, — а за кошельком кто-то должен следить. Autopilot следит за ним сам, докупает у самого дешёвого источника по мере расхода и берёт плату только за израсходованное.",
-      },
-      {
-        q: "А bandwidth?",
-        a: `Каждому переводу USDT нужно ~${int(NETWORK.bandwidthPerUsdt)} bandwidth. Сверх бесплатных ${int(FREE_BANDWIDTH)} в день сеть сжигает за него ~${BWB} TRX. Наша дополнительная услуга — ${BW} TRX за перевод.`,
-      },
-      {
-        q: "Откуда энергия?",
-        a: "Из нескольких источников: каждую поставку берём у самого дешёвого и держим резерв на пики.",
-      },
-    ],
-    closeTitle: ["Пришлите адрес ", "одного кошелька"],
-    closeLead: "Ответим, сколько он сжёг за прошлую неделю и сколько это стоило бы с troniti. Бесплатно, подписывать ничего не нужно.",
-    mailSubject: "Проверка кошелька",
-    mailBody: "Адрес кошелька: \nПереводов USDT в день, примерно: \n",
-  },
-} as const;
-const t = COPY[lang];
-
-const mailHref = `mailto:${SUPPORT.email}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(t.mailBody)}`;
-const alternates = [
-  { lang: "en" as const, path: "/business/" },
-  { lang: "ru" as const, path: "/ru/business/" },
-];
+const mailHref = `mailto:${SUPPORT.email}?subject=${encodeURIComponent(L.t("bp.mailSubject"))}&body=${encodeURIComponent(L.t("bp.mailBody"))}`;
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  inLanguage: lang,
-  mainEntity: t.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  inLanguage: L.lang,
+  mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
 
 const TG = "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z";
@@ -280,7 +75,7 @@ const mailCta =
   "inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-6 py-3 font-medium text-text transition-colors hover:border-text-muted sm:w-auto";
 ---
 
-<BaseLayout title={t.title} description={t.description} lang={lang} alternates={alternates}>
+<BaseLayout title={L.t("bp.title")} description={L.t("bp.description", v)}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <Header />
   <main>
@@ -290,49 +85,34 @@ const mailCta =
       >
       </div>
       <div class="relative mx-auto max-w-3xl text-center">
-        <p class="mono mb-6 text-sm tracking-wide text-text-muted"><span class="text-live">$</span> {t.prompt}</p>
-        <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-6xl">
-          {t.h1[0]}<span class="text-accent">{t.h1[1]}</span>
-        </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-balance text-lg text-text-muted">{t.lead}</p>
-        <p class="mono mt-6 text-sm text-text-muted">
-          {t.line[0]}<span class="whitespace-nowrap text-accent">{trx(oursHolder)} TRX</span>{t.line[1]}<span
-            class="whitespace-nowrap text-text">{trx(burnHolder)} TRX</span
-          >{t.line[2]}
-        </p>
+        <p class="mono mb-6 text-sm tracking-wide text-text-muted"><span class="text-live">$</span> {L.t("bp.prompt")}</p>
+        <h1 class="text-balance text-5xl font-bold tracking-tight sm:text-6xl" set:html={L.h("bp.h1")} />
+        <p class="mx-auto mt-5 max-w-2xl text-balance text-lg text-text-muted">{L.t("bp.lead", v)}</p>
+        <p class="mono mt-6 text-sm text-text-muted" set:html={L.h("bp.line", { ours: trx(oursHolder), burned: trx(burnHolder) })} />
         <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" data-contact="business-hero-telegram" class={mainCta}>
             <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true"><path d={TG} /></svg>
-            {t.ctaMain}
+            {L.t("bp.ctaMain")}
           </a>
           <a href={mailHref} data-contact="business-hero-email" class={mailCta}>
             <svg viewBox="0 0 20 20" class="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true"><path d={MAIL} /></svg>
-            {t.ctaMail}
+            {L.t("bp.ctaMail")}
           </a>
         </div>
-        <p class="mx-auto mt-4 max-w-md text-balance text-sm text-text-muted">{t.ctaNote}</p>
+        <p class="mx-auto mt-4 max-w-md text-balance text-sm text-text-muted">{L.t("bp.ctaNote")}</p>
         <ul class="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-2">
-          {t.chips.map((c) => <li class="rounded-full border border-border bg-bg-card px-3 py-1 text-xs text-text-muted">{c}</li>)}
+          {(L.v("bp.chips") as string[]).map((c) => <li class="rounded-full border border-border bg-bg-card px-3 py-1 text-xs text-text-muted">{c}</li>)}
         </ul>
-        <p class="mx-auto mt-8 max-w-xl text-balance text-sm text-text-muted">{t.who}</p>
-        <a
-          href={t.other.href}
-          hreflang={t.other.lang}
-          class="mt-4 inline-block text-sm text-text-muted underline-offset-4 hover:text-text hover:underline"
-        >
-          {t.other.label}
-        </a>
+        <p class="mx-auto mt-8 max-w-xl text-balance text-sm text-text-muted">{L.t("bp.who")}</p>
       </div>
     </section>
 
     <section id="offer" class="border-t border-border px-6 py-20 sm:py-24">
       <div class="mx-auto max-w-5xl">
-        <h2 class="text-balance text-center text-3xl font-bold tracking-tight sm:text-4xl">
-          {t.offerTitle[0]}<span class="text-accent">{t.offerTitle[1]}</span>
-        </h2>
+        <h2 class="text-balance text-center text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("bp.offerTitle")} />
         <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {
-            t.offer.map((o) => (
+            OFFER.map((o) => (
               <div class="rounded-xl border border-border bg-bg-card p-6">
                 <h3 class="font-semibold">{o.t}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-text-muted">{o.d}</p>
@@ -346,56 +126,54 @@ const mailCta =
     <section id="numbers" class="border-t border-border px-6 py-20 sm:py-24">
       <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
-          <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-            {t.numbersTitle[0]}<span class="text-accent">{t.numbersTitle[1]}</span>
-          </h2>
-          <p class="mt-4 text-lg text-text-muted">{t.numbersLead}</p>
+          <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("bp.numbersTitle")} />
+          <p class="mt-4 text-lg text-text-muted">{L.t("bp.numbersLead")}</p>
         </div>
         <div class="mt-12 grid gap-6 lg:grid-cols-5">
-          <div class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-2">
-            <h3 class="font-semibold">{t.perTransfer}</h3>
+          <div class="min-w-0 rounded-xl border border-border bg-bg-card p-6 lg:col-span-2">
+            <h3 class="font-semibold">{L.t("bp.perTransfer")}</h3>
             <table class="mt-4 w-full text-sm">
               <thead>
                 <tr class="text-text-muted">
                   <th class="pb-2"></th>
-                  <th class="pb-2 text-right font-normal">{t.cols[0]}</th>
-                  <th class="pb-2 pl-4 text-right font-normal">{t.cols[1]}</th>
+                  <th class="pb-2 text-right font-normal">{L.t("bp.colBurned")}</th>
+                  <th class="pb-2 pl-4 text-right font-normal">{L.t("bp.colOurs")}</th>
                 </tr>
               </thead>
               <tbody class="mono">
                 <tr class="border-t border-border">
-                  <td class="py-2.5 font-sans text-text-muted">{t.rows[0]}</td>
+                  <td class="py-2.5 font-sans text-text-muted">{L.t("bp.rowEnergy")}</td>
                   <td class="py-2.5 text-right">{trx(burnHolder)}</td>
                   <td class="py-2.5 pl-4 text-right text-accent">{trx(oursHolder)}</td>
                 </tr>
                 <tr class="border-t border-border">
-                  <td class="py-2.5 font-sans text-text-muted">{t.rows[1]}</td>
+                  <td class="py-2.5 font-sans text-text-muted">{L.t("bp.rowBandwidth")}</td>
                   <td class="py-2.5 text-right">{trx(bwBurn)}</td>
                   <td class="py-2.5 pl-4 text-right text-accent">{trx(bwOurs)}</td>
                 </tr>
                 <tr class="border-t border-border font-semibold">
-                  <td class="py-2.5 font-sans">{t.rows[2]}</td>
+                  <td class="py-2.5 font-sans">{L.t("bp.rowTotal")}</td>
                   <td class="py-2.5 text-right">{trx(burnedTotal)}</td>
                   <td class="py-2.5 pl-4 text-right text-accent">{trx(oursTotal)}</td>
                 </tr>
               </tbody>
             </table>
-            <p class="mono mt-4 text-right text-sm text-accent">{t.saved}</p>
+            <p class="mono mt-4 text-right text-sm text-accent">{L.t("bp.saved", { pct: savedPct })}</p>
           </div>
-          <div class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-3">
-            <h3 class="font-semibold">{t.monthTitle}</h3>
+          <div class="min-w-0 rounded-xl border border-border bg-bg-card p-6 lg:col-span-3">
+            <h3 class="font-semibold">{L.t("bp.monthTitle", { days: DAYS })}</h3>
             <div class="mt-4 overflow-x-auto">
               <table class="w-full text-xs sm:text-sm">
                 <thead>
                   <tr class="text-text-muted">
-                    {t.monthCols.map((c, i) => <th class={`pb-2 font-normal ${i === 0 ? "text-left" : "pl-3 text-right"}`}>{c}</th>)}
+                    {(L.v("bp.monthCols") as string[]).map((c, i) => <th class={`pb-2 font-normal ${i === 0 ? "text-left" : "pl-3 text-right"}`}>{c}</th>)}
                   </tr>
                 </thead>
                 <tbody class="mono">
                   {
                     month.map((m) => (
                       <tr class="border-t border-border">
-                        <td class="py-2.5">{int(m.n)}</td>
+                        <td class="py-2.5">{L.num(m.n)}</td>
                         <td class="py-2.5 pl-3 text-right">{whole(m.burned)}</td>
                         <td class="py-2.5 pl-3 text-right">{whole(m.ours)}</td>
                         <td class="py-2.5 pl-3 text-right text-accent">{whole(m.burned - m.ours)}</td>
@@ -405,7 +183,7 @@ const mailCta =
                 </tbody>
               </table>
             </div>
-            <p class="mt-4 text-xs leading-relaxed text-text-muted">{t.monthNote}</p>
+            <p class="mt-4 text-xs leading-relaxed text-text-muted">{L.t("bp.monthNote", v)}</p>
           </div>
         </div>
       </div>
@@ -413,12 +191,10 @@ const mailCta =
 
     <section id="start" class="border-t border-border px-6 py-20 sm:py-24">
       <div class="mx-auto max-w-5xl">
-        <h2 class="text-balance text-center text-3xl font-bold tracking-tight sm:text-4xl">
-          {t.startTitle[0]}<span class="text-accent">{t.startTitle[1]}</span>
-        </h2>
+        <h2 class="text-balance text-center text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("bp.startTitle")} />
         <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {
-            t.steps.map((s, i) => (
+            STEPS.map((s, i) => (
               <li class="rounded-xl border border-border bg-bg-card p-6">
                 <span class="mono flex h-7 w-7 items-center justify-center rounded-md border border-accent/60 text-sm text-accent">
                   {i + 1}
@@ -434,10 +210,10 @@ const mailCta =
 
     <section id="faq" class="border-t border-border px-6 py-20 sm:py-24">
       <div class="mx-auto max-w-3xl">
-        <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{t.faqTitle}</h2>
+        <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{L.t("bp.faqTitle")}</h2>
         <div class="mt-10 divide-y divide-border rounded-xl border border-border bg-bg-card">
           {
-            t.faqs.map((f) => (
+            FAQS.map((f) => (
               <details class="group px-6 py-5">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                   {f.q}
@@ -460,10 +236,8 @@ const mailCta =
         >
         </div>
         <div class="relative">
-          <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-            {t.closeTitle[0]}<span class="text-accent">{t.closeTitle[1]}</span>
-          </h2>
-          <p class="mx-auto mt-4 max-w-md text-text-muted">{t.closeLead}</p>
+          <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("bp.closeTitle")} />
+          <p class="mx-auto mt-4 max-w-md text-text-muted">{L.t("bp.closeLead")}</p>
           <div class="mx-auto mt-8 flex max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
             <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" data-contact="business-close-telegram" class={mainCta}>
               <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="currentColor" aria-hidden="true"><path d={TG} /></svg>

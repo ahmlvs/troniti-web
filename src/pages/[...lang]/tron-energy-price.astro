@@ -1,0 +1,398 @@
+---
+// TRON Energy Price Today (main repo roadmap step 1.3): what 65,000 energy — one USDT transfer — costs for an hour
+// at every provider in the hourly capture, the week behind it and the cheapest hour of the day. The numbers come
+// from GET /energy-prices (main repo: src/troniti/supply/index.py) at BUILD time, so they are in the HTML for
+// search engines and AI crawlers that run no script; src/scripts/prices.ts then refreshes "now" while the page is
+// open. If the API is unreachable at build, the page still builds — the script fills it in.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import PriceChart from "../../components/PriceChart.astro";
+import PriceHours from "../../components/PriceHours.astro";
+import I18n from "../../components/I18n.astro";
+import { API_URL, BUY_APP_URL, NETWORK, RENT, SUPPORT, ourPriceTrx } from "../../config";
+import type { EnergyPrices } from "../../lib/prices";
+import { columns, daysCovered, headline, hourExtremes, providerName, rowCells } from "../../lib/prices";
+import { localeOf, langPaths, PRICE_WORDS } from "../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
+const trx = L.trx;
+
+// Read once per build and shared by every language's page, so all of them say the same numbers.
+const g = globalThis as unknown as { __energyPrices?: Promise<EnergyPrices | null> };
+g.__energyPrices ??= (async () => {
+  try {
+    const r = await fetch(`${API_URL}/energy-prices`, { signal: AbortSignal.timeout(15_000) });
+    const d = r.ok ? ((await r.json()) as EnergyPrices) : null;
+    return d && d.captured_at ? d : null;
+  } catch {
+    return null;
+  }
+})();
+const data = await g.__energyPrices;
+
+const fmt = (n: number) => L.num(n);
+const pkg = fmt(65_000);
+const head = data ? headline(data) : null;
+const hours = data ? hourExtremes(data.by_hour) : null;
+const days = data ? daysCovered(data) : 0;
+const burn = trx(65_000 * NETWORK.burnSunPerEnergy);
+const ours = L.fixed(Number(ourPriceTrx(RENT.unitEnergy)), 2);
+// The USDT TRC-20 fee block: a transfer to an address holding USDT, and one to an address whose USDT balance is
+// zero (twice the energy: one package covers the first, two the second). Burn = the network's price, no energy.
+const feeRows = [
+  { what: L.t("price.fee.holder"), energy: NETWORK.usdtToHolder, packages: 1, ours: L.fixed(Number(ourPriceTrx(RENT.unitEnergy)), 2) },
+  { what: L.t("price.fee.fresh"), energy: NETWORK.usdtToNew, packages: 2, ours: L.fixed(Number(ourPriceTrx(2 * RENT.unitEnergy)), 2) },
+].map((r) => ({ ...r, burned: trx(r.energy * NETWORK.burnSunPerEnergy) }));
+const burnBandwidth = L.fixed((NETWORK.bandwidthPerUsdt * NETWORK.burnSunPerByte) / 1e6, 3); // 0.345: two decimals would say 0.35
+const builtAt = new Date().toISOString();
+const avgLine = (avg: string) => {
+  const [before, after] = L.h("pricejs.avg").split("{avg}");
+  return `${before}<span class="mono text-text-soft">${avg}</span>${after}`;
+};
+
+const title = head ? L.t("price.title", { cheapest: trx(head.cheapest.sun) }) : L.t("price.titleNone");
+const description = head
+  ? L.t("price.description", {
+      pkg,
+      count: head.count,
+      cheapest: trx(head.cheapest.sun),
+      who: providerName(head.cheapest.provider),
+      dearest: trx(head.dearest.sun),
+      burn,
+    })
+  : L.t("price.descriptionNone", { pkg, burn });
+
+const sunPer = fmt(NETWORK.burnSunPerEnergy);
+const faqs = [
+  {
+    q: L.t("price.faq.today.q"),
+    a: head
+      ? L.t("price.faq.today.a", {
+          at: L.utc(data!.captured_at!),
+          count: head.count,
+          pkg,
+          cheapest: trx(head.cheapest.sun),
+          dearest: trx(head.dearest.sun),
+          who: providerName(head.cheapest.provider),
+          median: trx(head.median),
+          burn,
+        })
+      : L.t("price.faq.today.aNone", { pkg, burn }),
+  },
+  {
+    q: L.t("price.faq.cheapest.q"),
+    a: hours
+      ? L.tn("price.faq.cheapest.a", days, {
+          low: hours.low.label,
+          lowTrx: trx(hours.low.sun),
+          lowWho: L.and(hours.low.providers),
+          high: hours.high.label,
+          highTrx: trx(hours.high.sun),
+          spread: hours.spreadPct,
+        })
+      : L.t("price.faq.cheapest.aNone"),
+  },
+  { q: L.t("price.faq.differ.q"), a: L.t("price.faq.differ.a", { pkg, sunPer, burn }) },
+  {
+    q: L.t("price.faq.fee.q"),
+    a: L.t("price.faq.fee.a", {
+      burnHolder: feeRows[0].burned,
+      burnFresh: feeRows[1].burned,
+      bw: burnBandwidth,
+      rented: head ? L.t("price.faq.fee.rented", { one: trx(head.cheapest.sun), two: trx(2 * head.cheapest.sun) }) : "",
+      oursHolder: feeRows[0].ours,
+      oursFresh: feeRows[1].ours,
+    }),
+  },
+  {
+    q: L.t("price.faq.need.q"),
+    a: L.t("price.faq.need.a", {
+      holder: fmt(NETWORK.usdtToHolder),
+      fresh: fmt(NETWORK.usdtToNew),
+      pkg,
+      bw: fmt(NETWORK.bandwidthPerUsdt),
+    }),
+  },
+  { q: L.t("price.faq.updated.q"), a: L.t("price.faq.updated.a") },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  inLanguage: L.lang,
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: L.t("price.schemaName"),
+  url: `https://troniti.com${L.path("/tron-energy-price/")}`,
+  inLanguage: L.lang,
+  dateModified: data?.captured_at ?? builtAt,
+  description,
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <Header />
+  <main data-prices class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    <div class="max-w-3xl">
+      <div
+        data-updated
+        data-state={data ? "ready" : "checking"}
+        data-at={data?.captured_at ?? ""}
+        class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
+      >
+        <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
+        <span data-updated-text>{data ? L.t("pricejs.checked", { at: L.utc(data.captured_at!) }) : L.t("price.loading")}</span>
+      </div>
+      <h1 class="mt-6 text-balance text-4xl font-bold tracking-tight sm:text-5xl" set:html={L.h("price.h1")} />
+      <p class="mt-4 text-lg text-text-muted" set:html={L.h("price.lead", { pkg, burn })} />
+    </div>
+
+    <div class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">{L.t("price.tile.cheapest")}</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span data-tile-cheapest class="mono">{head ? trx(head.cheapest.sun) : "—"}</span> TRX</p>
+        <p data-tile-cheapest-who class="mt-1 text-xs text-text-muted">{head ? L.t("pricejs.who", { who: providerName(head.cheapest.provider) }) : L.t("price.tile.oneHour")}</p>
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">{L.t("price.tile.median")}</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span data-tile-median class="mono">{head ? trx(head.median) : "—"}</span> TRX</p>
+        <p data-tile-median-who class="mt-1 text-xs text-text-muted">{head ? L.tn("pricejs.count", head.count) : L.t("price.tile.oneHour")}</p>
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">{L.t("price.tile.burned")}</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span class="mono">{burn}</span> TRX</p>
+        <p class="mt-1 text-xs text-text-muted" set:html={L.h("price.tile.perUnit", { sunPer })} />
+      </div>
+      <div class="rounded-xl border border-border bg-bg-card p-4 sm:p-5">
+        <p class="text-xs text-text-muted">{L.t("price.tile.hours")}</p>
+        <p class="mt-2 text-2xl font-semibold sm:text-3xl"><span class="mono">{hours ? hours.low.short : "—"}</span></p>
+        <p class="mt-1 text-xs text-text-muted">{hours ? L.t("price.tile.hoursTrx", { trx: trx(hours.low.sun) }) : L.t("price.tile.hoursNone")}</p>
+      </div>
+    </div>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="fee-title">
+      <h2 id="fee-title" class="text-2xl font-bold tracking-tight">{L.t("price.fee.title")}</h2>
+      <p class="mt-2 text-sm text-text-muted">
+        {L.t("price.fee.lead")}
+      </p>
+      <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-bg-card">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border text-left text-xs text-text-muted">
+              <th class="px-3 py-3 font-normal sm:px-5">{L.t("price.fee.one")}</th>
+              <th class="hidden px-5 py-3 text-right font-normal sm:table-cell">{L.t("price.fee.energy")}</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("price.fee.burned")}</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("price.fee.cheapest")}</th>
+              <th class="px-3 py-3 text-right font-normal sm:px-5">troniti</th>
+            </tr>
+          </thead>
+          <tbody class="mono divide-y divide-border">
+            {
+              feeRows.map((r) => (
+                <tr>
+                  <td class="px-3 py-3.5 font-sans text-text-soft sm:px-5">{r.what}</td>
+                  <td class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell">{fmt(r.energy)}</td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right text-negative sm:px-5">{r.burned}</td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right text-live sm:px-5">
+                    <span data-fee-cheapest-1={r.packages === 1 ? "" : undefined} data-fee-cheapest-2={r.packages === 2 ? "" : undefined}>
+                      {head ? trx(r.packages * head.cheapest.sun) : "—"}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-accent sm:px-5">{r.ours}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p
+        class="mt-4 text-xs leading-relaxed text-text-muted"
+        set:html={L.h("price.fee.note", {
+          pkg,
+          bw: burnBandwidth,
+          measured: fmt(14_408),
+          href: L.path("/learn/usdt-trc20-transfer-fee/"),
+        })}
+      />
+    </section>
+
+    <section class="mt-16" aria-labelledby="now-title">
+      <h2 id="now-title" class="text-2xl font-bold tracking-tight">{L.t("price.now.title", { pkg })}</h2>
+      <p class="mt-2 text-sm text-text-muted">
+        {L.t("price.now.lead")}
+      </p>
+      <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-bg-card">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border text-xs text-text-muted">
+              {columns(L).map((c) => <th class={c.cls}>{c.text}</th>)}
+            </tr>
+          </thead>
+          <tbody data-now-rows class="mono divide-y divide-border">
+            {
+              data ? (
+                data.providers.map((p, i) => (
+                  <tr>
+                    {rowCells(L, p, i === 0 && p.now_sun["3600"] != null).map((c) => (
+                      <td class={c.cls}>{c.text}</td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colspan="6" class="px-5 py-6 text-center font-sans text-text-muted">{L.t("price.loading")}</td>
+                </tr>
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-4 space-y-1.5 text-xs text-text-muted">
+        <p data-market-avg>
+          {
+            data?.market_avg_sun != null && (
+              <Fragment set:html={avgLine(trx(data.market_avg_sun))} />
+            )
+          }
+        </p>
+        <p>{L.t("price.now.justlend")}</p>
+        <p>{L.t("price.now.share")}</p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-accent/40 bg-bg-brand-soft p-5">
+          <p class="mono text-xs text-text-muted">$ {L.t("price.rent.prompt")}</p>
+          <p
+            class="mt-2 font-semibold"
+            set:html={L.h("price.rent.head", { price: L.dec(RENT.unitPriceTrx), unit: fmt(RENT.unitEnergy) })}
+          />
+          <p class="mt-2 text-sm text-text-muted">
+            {L.t("price.rent.text")}
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href={L.path("/rent-tron-energy/")} class="font-medium text-accent hover:underline">{L.t("price.rent.go")}</a>
+            <a href={BUY_APP_URL} data-open-app="prices-buy" class="text-text-muted hover:text-text hover:underline">{L.t("price.rent.buy")}</a>
+          </div>
+        </div>
+        <div class="rounded-xl border border-border bg-bg-card p-5">
+          <p class="mono text-xs text-text-muted">$ {L.t("price.auto.prompt")}</p>
+          <p class="mt-2 font-semibold">{L.t("price.auto.head")}</p>
+          <p class="mt-2 text-sm text-text-muted">
+            {L.t("price.auto.text")}
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href={SUPPORT.telegramUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline">{L.t("price.auto.tg")}</a>
+            <a href={`mailto:${SUPPORT.email}`} class="text-text-muted hover:text-text hover:underline">{SUPPORT.email}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      data && (
+        <section class="mt-16" aria-labelledby="week-title">
+          <h2 id="week-title" class="text-2xl font-bold tracking-tight">{L.tn("price.week.title", days)}</h2>
+          <p class="mt-2 text-sm text-text-muted">
+            {L.t("price.week.lead", { pkg })}
+          </p>
+          <div class="mt-4 rounded-xl border border-border bg-bg-card p-4 sm:p-6">
+            <PriceChart data={data} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      data && data.by_hour.length === 24 && hours && (
+        <section class="mt-16" aria-labelledby="hours-title">
+          <h2 id="hours-title" class="text-2xl font-bold tracking-tight">{L.t("price.hours.title")}</h2>
+          <p
+            class="mt-2 text-sm text-text-muted"
+            set:html={L.h("price.hours.lead", {
+              low: hours.low.label,
+              lowTrx: trx(hours.low.sun),
+              high: hours.high.label,
+              highTrx: trx(hours.high.sun),
+              spread: hours.spreadPct,
+            })}
+          />
+          <div class="mt-4 rounded-xl border border-border bg-bg-card p-4 sm:p-6">
+            <PriceHours byHour={data.by_hour} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="moves-title">
+      <h2 id="moves-title" class="text-2xl font-bold tracking-tight">{L.t("price.moves.title")}</h2>
+      <ul class="mt-5 space-y-4 text-text-soft">
+        {[1, 2, 3, 4].map((i) => <li set:html={L.h(`price.moves.${i}`, { sunPer, burn, pkg })} />)}
+      </ul>
+    </section>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="how-title">
+      <h2 id="how-title" class="text-2xl font-bold tracking-tight">{L.t("price.how.title")}</h2>
+      <div class="mt-5 space-y-4 text-text-soft">
+        <p>
+          {L.t("price.how.1", { pkg })}
+        </p>
+        <p>
+          {L.t("price.how.2")}
+        </p>
+      </div>
+    </section>
+
+    <section class="mt-16 max-w-3xl" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="text-2xl font-bold tracking-tight">{L.t("common.questions")}</h2>
+      <div class="mt-6 divide-y divide-border border-y border-border">
+        {
+          faqs.map((f) => (
+            <details class="group py-4">
+              <summary class="cursor-pointer list-none font-medium text-text marker:hidden">
+                <span class="mr-2 text-accent group-open:hidden">+</span>
+                <span class="mr-2 hidden text-accent group-open:inline">−</span>
+                {f.q}
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p
+        class="mt-6 text-sm text-text-muted"
+        set:html={L.h("price.calc", { calc: L.path("/buy-tron-energy/"), ours, rent: L.path("/rent-tron-energy/") })}
+      />
+    </section>
+  </main>
+  <Footer />
+  <I18n keys={PRICE_WORDS} />
+</BaseLayout>
+
+<script>
+  import "../../scripts/prices.ts";
+</script>
+
+<style>
+  [data-state="checking"] .status-dot,
+  [data-state="unknown"] .status-dot {
+    background: var(--color-text-muted);
+  }
+  [data-state="ready"] .status-dot {
+    background: var(--color-live);
+  }
+  [data-state="stale"] .status-dot {
+    background: var(--color-warning);
+  }
+  [data-state="stale"] {
+    color: var(--color-warning);
+  }
+  [data-state="ready"] {
+    color: var(--color-text-soft);
+  }
+</style>

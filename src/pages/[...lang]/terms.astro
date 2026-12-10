@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Logo from "../../components/Logo.astro";
+import { STAKING } from "../../config";
+import { localeOf, langPaths } from "../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
+const h2 = "mb-3 text-lg font-semibold text-text";
+---
+
+<BaseLayout title={L.t("terms.title")} noindex>
+  <div class="mx-auto max-w-3xl px-6 py-24">
+    <div class="mb-12 flex justify-center">
+      <Logo size="lg" href={L.path("/")} />
+    </div>
+    <h1 class="break-words hyphens-auto text-3xl font-bold sm:text-4xl">{L.t("terms.h1")}</h1>
+    <p class="mt-4 text-sm text-text-muted">{L.t("terms.updated")}</p>
+
+    <div class="mt-12 space-y-8 text-text-muted">
+      <section>
+        <h2 class={h2}>{L.t("terms.accept.h")}</h2>
+        <p>{L.t("terms.accept.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.use.h")}</h2>
+        <p>{L.t("terms.use.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.advice.h")}</h2>
+        <p>{L.t("terms.advice.1", { yield: L.dec(STAKING.yieldPct) })}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.custody.h")}</h2>
+        <p>{L.t("terms.custody.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.ip.h")}</h2>
+        <p>{L.t("terms.ip.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.liability.h")}</h2>
+        <p>{L.t("terms.liability.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.changes.h")}</h2>
+        <p>{L.t("terms.changes.1")}</p>
+      </section>
+
+      <section>
+        <h2 class={h2}>{L.t("terms.contact.h")}</h2>
+        <p set:html={L.h("terms.contact.1")} />
+      </section>
+    </div>
+
+    <div class="mt-16">
+      <a href={L.path("/")} class="text-sm text-text-muted hover:text-text">&larr; {L.t("legal.back")}</a>
+    </div>
+  </div>
+</BaseLayout>

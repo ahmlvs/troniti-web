@@ -1,32 +1,19 @@
 ---
 import { APP_URL } from "../config";
+import { localeOf } from "../i18n/index.js";
 
 // Screen 4 of the question ladder: "what do I actually do?" Three steps, one
 // line each — the USER's actions only (the operator's daily work is screen 6).
 // Step order mirrors the real app flow behind the Connect-wallet CTA.
-const steps = [
-  {
-    title: "Connect your wallet",
-    body: "No email, no KYC, no deposit — the dashboard reads your stake as is.",
-  },
-  {
-    title: "Grant the restricted permission",
-    body: "Five actions: stake, vote, claim, delegate, reclaim. No transfers. Revocable anytime.",
-  },
-  {
-    title: "The operator takes over",
-    body: "Daily cycles — claim → restake → re-vote, plus energy rental. Income lands in your wallet.",
-  },
-];
+const L = localeOf(Astro);
+const steps = [1, 2, 3].map((i) => ({ title: L.t(`stk.how.${i}.t`), body: L.t(`stk.how.${i}.d`) }));
 ---
 
 <section id="how" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-3xl">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        Connect. Grant. <span class="text-accent">Done.</span>
-      </h2>
-      <p class="mt-4 text-lg text-text-muted">You stay in custody the whole time.</p>
+      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("stk.how.h2")} />
+      <p class="mt-4 text-lg text-text-muted">{L.t("stk.how.lead")}</p>
     </div>
 
     <ol class="mx-auto mt-14 max-w-xl">
@@ -50,7 +37,7 @@ const steps = [
         data-open-app="how"
         class="inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
       >
-        Connect wallet
+        {L.t("cta.connect")}
       </a>
     </div>
   </div>

@@ -1,5 +1,8 @@
 ---
 import { STAKING_APP_URL } from "../config";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
 ---
 
 <section id="cta" class="border-t border-border px-6 py-24 sm:py-32">
@@ -9,11 +12,9 @@ import { STAKING_APP_URL } from "../config";
     >
     </div>
     <div class="relative">
-      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
-        Start the <span class="text-accent">engine</span>
-      </h2>
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("stk.cta.h2")} />
       <p class="mx-auto mt-4 max-w-md text-text-muted">
-        A few minutes of setup in the app — the daily cycle takes it from there.
+        {L.t("stk.cta.lead")}
       </p>
 
       <div class="mx-auto mt-8 flex max-w-md flex-col items-center justify-center gap-3 sm:flex-row">
@@ -22,10 +23,10 @@ import { STAKING_APP_URL } from "../config";
           data-open-app="staking-cta"
           class="w-full rounded-lg bg-accent px-8 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover sm:w-auto"
         >
-          Start staking
+          {L.t("cta.startStaking")}
         </a>
       </div>
-      <p class="mt-4 text-xs text-text-muted">Non-custodial · no lockup · revocable anytime</p>
+      <p class="mt-4 text-xs text-text-muted">{L.t("stk.cta.note")}</p>
     </div>
   </div>
 </section>

@@ -1,59 +1,58 @@
 ---
 import { STAKING, STAKING_APP_URL } from "../config";
+import { localeOf } from "../i18n/index.js";
 
 // Screen 7 of the question ladder: "what do I earn, what does it cost?" One
 // ledger card runs the 100k-TRX example on both sides; the fee is the only
 // fixed number. Replaces the old Yield section (duplicated screen 3's split)
 // and the Pricing section (merged here). Figures from config STAKING: 3.3% + 8.7%
 // ≈ 12% before the fee (founder, 2026-11-30), fee 2%/yr flat.
+const L = localeOf(Astro);
 const example = 100_000;
-const trx = (pct: number) => `~${Math.round((example * pct) / 100).toLocaleString("en-US")}`;
+const trx = (pct: number) => `~${L.num(Math.round((example * pct) / 100))}`;
+const amount = L.num(example);
+const fee = L.dec(STAKING.feePct);
+const perYear = L.t("stk.math.perYear");
 ---
 
 <section id="pricing" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-3xl">
     <div class="mx-auto max-w-2xl text-center">
-      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-        The math on <span class="whitespace-nowrap"><span class="mono">100,000</span> TRX</span>
-      </h2>
-      <p class="mt-4 text-lg text-text-muted">
-        Flat <span class="mono">2%</span>/yr on managed capital. No profit share — you keep
-        the yield.
-      </p>
+      <h2 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" set:html={L.h("stk.math.h2", { amount })} />
+      <p class="mt-4 text-lg text-text-muted" set:html={L.h("stk.math.lead", { fee })} />
     </div>
 
     {/* the ledger: earn side, cost side, net */}
     <div class="mx-auto mt-12 max-w-xl overflow-hidden rounded-xl border border-border bg-bg-card">
       <div class="mono border-b border-border px-5 py-3 text-xs tracking-wide text-text-muted sm:px-6">
-        example · 100,000 TRX staked
+        {L.t("stk.math.example", { amount })}
       </div>
       <div class="mono p-5 text-sm sm:p-6 sm:text-base">
         <div class="flex items-baseline justify-between gap-4">
-          <span class="text-text-soft">voting rewards</span>
-          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.votingPct)} <span class="text-text-muted">TRX/yr</span></span>
+          <span class="text-text-soft">{L.t("stk.math.voting")}</span>
+          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.votingPct)} <span class="text-text-muted">{perYear}</span></span>
         </div>
         <div class="mt-2 flex items-baseline justify-between gap-4">
-          <span class="text-text-soft">energy rental</span>
-          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.energyPct)} <span class="text-text-muted">TRX/yr</span></span>
+          <span class="text-text-soft">{L.t("stk.math.energy")}</span>
+          <span class="shrink-0 whitespace-nowrap">{trx(STAKING.energyPct)} <span class="text-text-muted">{perYear}</span></span>
         </div>
         <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-3">
-          <span>the model earns</span>
-          <span class="shrink-0 whitespace-nowrap font-bold">{trx(STAKING.yieldPct)} <span class="font-normal text-text-muted">TRX/yr</span></span>
+          <span>{L.t("stk.math.model")}</span>
+          <span class="shrink-0 whitespace-nowrap font-bold">{trx(STAKING.yieldPct)} <span class="font-normal text-text-muted">{perYear}</span></span>
         </div>
         <div class="mt-2 flex items-baseline justify-between gap-4">
-          <span class="text-text-soft">troniti fee (2%)</span>
-          <span class="shrink-0 whitespace-nowrap text-text-muted">−{Math.round((example * STAKING.feePct) / 100).toLocaleString("en-US")} TRX/yr</span>
+          <span class="text-text-soft">{L.t("stk.math.fee", { fee })}</span>
+          <span class="shrink-0 whitespace-nowrap text-text-muted">−{L.num(Math.round((example * STAKING.feePct) / 100))} {perYear}</span>
         </div>
         <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-3 font-bold">
-          <span>yours to keep</span>
-          <span class="shrink-0 whitespace-nowrap text-accent">{trx(STAKING.yieldPct - STAKING.feePct)} <span class="font-normal">TRX/yr</span></span>
+          <span>{L.t("stk.math.keep")}</span>
+          <span class="shrink-0 whitespace-nowrap text-accent">{trx(STAKING.yieldPct - STAKING.feePct)} <span class="font-normal">{perYear}</span></span>
         </div>
       </div>
     </div>
 
     <p class="mx-auto mt-8 max-w-xl text-center text-sm text-text-muted">
-      Prepaid credit, drawn down as it accrues — no lockup, stop anytime. The yield floats
-      with the market; the fee is the only fixed number.
+      {L.t("stk.math.note")}
     </p>
 
     {/* mid-page beat #2: after the money math */}
@@ -63,7 +62,7 @@ const trx = (pct: number) => `~${Math.round((example * pct) / 100).toLocaleStrin
         data-open-app="staking-math"
         class="inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover"
       >
-        Start staking
+        {L.t("cta.startStaking")}
       </a>
     </div>
   </div>

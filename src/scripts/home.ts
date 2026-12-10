@@ -3,9 +3,11 @@
 //    staking page, where those sections live now. A fragment never reaches the server, so _redirects cannot.
 // 2. The live status of the Rent service (api.troniti.com/zapbuy), refreshed every minute while visible.
 import { API_URL, RENT } from "../config";
+import { clientLocale } from "../i18n/client.js";
 
+const L = clientLocale();
 const MOVED = new Set(["#how", "#trust", "#pricing", "#proof", "#engine", "#yield", "#cta"]);
-if (MOVED.has(location.hash)) location.replace(`/tron-staking/${location.hash}`);
+if (MOVED.has(location.hash)) location.replace(`${L.path("/tron-staking/")}${location.hash}`);
 
 const chip = document.querySelector<HTMLElement>("[data-status]");
 const text = document.querySelector<HTMLElement>("[data-status-text]");
@@ -20,10 +22,10 @@ const check = () =>
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((s: { address: string | null; ready: boolean }) => {
       // the address the page sends people to pay is built in (config.ts); a status naming another is no "go"
-      if (s.address !== RENT.address || !s.ready) show("paused", "Paused for a moment — please don't send now");
-      else show("ready", "Live — energy lands in about 15 seconds");
+      if (s.address !== RENT.address || !s.ready) show("paused", L.t("live.homePaused"));
+      else show("ready", L.t("live.homeReady"));
     })
-    .catch(() => show("unknown", "Live status unavailable — the service may still be running"));
+    .catch(() => show("unknown", L.t("live.homeUnknown")));
 
 if (chip) {
   void check();

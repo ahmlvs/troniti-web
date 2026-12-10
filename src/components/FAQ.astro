@@ -2,44 +2,20 @@
 // Screen 9 of the question ladder: the practical tail. The big questions are
 // answered by the page above (custody → trust screen, incl. the hacked-server
 // worst case; yield → screen 3; cost → the ledger) — no duplicates here.
-const faqs = [
-  {
-    q: "Is this custodial?",
-    a: "No. Your TRX never leaves your wallet — troniti holds a restricted on-chain permission (five operations, no transfers), not your funds.",
-  },
-  {
-    q: "Is there a minimum?",
-    a: "No hard minimum — in practice it starts making sense around 10,000 TRX and works best from ~100,000 TRX, since energy markets reward scale. Connect your wallet and the dashboard shows your numbers.",
-  },
-  {
-    q: "Is my TRX locked up?",
-    a: "Not by troniti — no lockup, no notice period. TRON's own rules still apply: unstaking waits the protocol's 14-day window, and energy already rented out stays delegated for its term (days, capped at 30 by the protocol).",
-  },
-  {
-    q: "How do I stop?",
-    a: "Two levels. Pause in the app — the engine skips your wallet until you resume (the permission stays granted, so the fee keeps accruing). Or remove the permission in any TRON wallet: from that block on, the network itself rejects every operator transaction — the stop is chain-enforced, not a courtesy — and the fee clock stops with it.",
-  },
-  {
-    q: "What if troniti disappears?",
-    a: "Nothing happens to your funds. The stake sits in your wallet under your keys — it just goes back to earning plain voting rewards until you revoke the permission or take over. Delegations expire on their own.",
-  },
-  {
-    q: "What if energy demand drops?",
-    a: "Then we simply don't sell — no forced fills at junk rates; your energy sits unrented while the staking loop keeps compounding as the baseline. And the app shows actuals, not projections: rentals are booked only after the payout lands on-chain, itemized line by line.",
-  },
-  {
-    q: "How is the fee collected if the permission can't move funds?",
-    a: "Prepaid credit: you send a small deposit yourself — a regular transfer you initiate. The 2%/yr fee meters against that balance as the service runs; at zero we simply stop until you top up. Billing can only draw down what you've already deposited — it can't reach into the wallet.",
-  },
-  {
-    q: "Which chain?",
-    a: "TRON (Stake 2.0).",
-  },
-];
+import { STAKING } from "../config";
+import { localeOf } from "../i18n/index.js";
+
+const L = localeOf(Astro);
+const vars = { small: L.num(10_000), big: L.num(100_000), fee: L.dec(STAKING.feePct) };
+const faqs = ["custodial", "minimum", "locked", "stop", "gone", "demand", "fee", "chain"].map((id) => ({
+  q: L.t(`stk.faq.${id}.q`),
+  a: L.t(`stk.faq.${id}.a`, vars),
+}));
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  inLanguage: L.lang,
   mainEntity: faqs.map((f) => ({
     "@type": "Question",
     name: f.q,
@@ -52,7 +28,7 @@ const faqSchema = {
 
 <section id="faq" class="border-t border-border px-6 py-20 sm:py-24">
   <div class="mx-auto max-w-3xl">
-    <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">Frequently asked</h2>
+    <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{L.t("stk.faq.title")}</h2>
 
     <div class="mt-12 divide-y divide-border rounded-xl border border-border bg-bg-card">
       {

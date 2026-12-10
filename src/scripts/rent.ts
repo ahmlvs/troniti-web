@@ -2,6 +2,7 @@
 // status from api.troniti.com/zapbuy (the ZapBuy service's last check). A bundled module: the
 // CSP allows no inline script. Everything degrades to the static page if a fetch fails.
 import { API_URL, RENT } from "../config";
+import { clientLocale } from "../i18n/client.js";
 
 const root = document.querySelector<HTMLElement>("[data-rent]");
 if (root) {
@@ -9,8 +10,12 @@ if (root) {
   let unitPrice = RENT.unitPriceTrx;
   let units = 1;
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
-  const fmt = (n: number) => n.toLocaleString("en-US");
-  const trx = (n: number) => `${Number(n.toFixed(6))}`;
+  // The page's words and numbers (src/i18n): the amount is shown the page's way (2,5 on a Russian page), and copied
+  // the way a wallet reads it (2.5).
+  const L = clientLocale();
+  const fmt = (n: number) => L.num(n);
+  const plain = (n: number) => `${Number(n.toFixed(6))}`;
+  const trx = (n: number) => L.dec(Number(n.toFixed(6)));
 
   const render = () => {
     $("[data-energy]")!.textContent = fmt(units * unitEnergy);
@@ -32,11 +37,11 @@ if (root) {
 
   root.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
     b.addEventListener("click", async () => {
-      const what = b.dataset.copy === "pay" ? $("[data-pay]")!.textContent ?? "" : RENT.address;
+      const what = b.dataset.copy === "pay" ? plain(units * unitPrice) : RENT.address;
       try {
         await navigator.clipboard.writeText(what);
         const label = b.textContent;
-        b.textContent = "Copied";
+        b.textContent = L.t("rentjs.copied");
         setTimeout(() => (b.textContent = label), 1500);
       } catch {
         /* the value stays selectable by hand */
@@ -73,17 +78,17 @@ if (root) {
       if (link?.request) await link.request({ method: "tron_requestAccounts" });
       const tw = link?.tronWeb || w.tronWeb;
       if (!tw) {
-        say(line, "No TronLink here — scan the QR with your wallet app, or open this page in TronLink.");
+        say(line, L.t("rentjs.noLink"));
         return;
       }
       const from: string | undefined = tw.defaultAddress?.base58;
       if (!from) {
-        say(line, "Unlock TronLink and allow troniti.com, then press the button again.", "error");
+        say(line, L.t("rentjs.unlock"), "error");
         return;
       }
       const host: string = tw.fullNode?.host ?? "";
       if (/nile|shasta/i.test(host)) {
-        say(line, "TronLink is on a test network — switch it to TRON Mainnet first.", "error");
+        say(line, L.t("rentjs.testnet"), "error");
         return;
       }
       const sun = Math.round(units * unitPrice * 1_000_000);
@@ -91,23 +96,23 @@ if (root) {
       const txid: string | undefined = res?.txid ?? res?.transaction?.txID;
       if (res?.result || txid) {
         say(line, "", "ok");
-        line.append(`Sent ✓ — ${fmt(units * unitEnergy)} energy lands on ${from.slice(0, 5)}…${from.slice(-4)} in about 15 s. `);
+        line.append(L.t("rentjs.sent", { energy: fmt(units * unitEnergy), wallet: `${from.slice(0, 5)}…${from.slice(-4)}` }));
         if (txid) {
           const a = document.createElement("a");
           a.href = `https://tronscan.org/#/transaction/${txid}`;
           a.target = "_blank";
           a.rel = "noopener";
           a.className = "underline";
-          a.textContent = "View the payment";
+          a.textContent = L.t("rentjs.view");
           line.append(a);
         }
       } else {
-        say(line, "The payment was not sent. Nothing left your wallet.", "error");
+        say(line, L.t("rentjs.notSent"), "error");
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      if (/cancel|reject|declin/i.test(msg)) say(line, "Cancelled in TronLink — nothing was sent.");
-      else say(line, "TronLink could not send it. Try again, or scan the QR.", "error");
+      if (/cancel|reject|declin/i.test(msg)) say(line, L.t("rentjs.cancelled"));
+      else say(line, L.t("rentjs.failed"), "error");
     } finally {
       button.disabled = false;
     }
@@ -130,7 +135,7 @@ if (root) {
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((s: { address: string | null; ready: boolean; unit_energy: number; unit_price_sun: number }) => {
       if (s.address !== RENT.address) {
-        status("paused", "Paused — please don't send now.");
+        status("paused", L.t("live.rentHold"));
         return;
       }
       // the live terms only within sane bounds: the address is built in, and so is a ceiling on what the
@@ -138,16 +143,16 @@ if (root) {
       const sane = s.unit_price_sun >= 1_000_000 && s.unit_price_sun <= 10_000_000 &&
         s.unit_energy >= 10_000 && s.unit_energy <= 200_000;
       if (!sane) {
-        status("paused", "Paused — please don't send now.");
+        status("paused", L.t("live.rentHold"));
         return;
       }
       unitEnergy = s.unit_energy;
       unitPrice = s.unit_price_sun / 1_000_000;
       render();
-      if (s.ready) status("ready", "Ready — energy lands in about 15 seconds.");
-      else status("paused", "Paused for a moment — please don't send now.");
+      if (s.ready) status("ready", L.t("live.rentReady"));
+      else status("paused", L.t("live.rentPaused"));
     })
-    .catch(() => status("unknown", "Live status unavailable — the service may still be running."));
+    .catch(() => status("unknown", L.t("live.unknown")));
   void check();
   setInterval(() => {
     if (document.visibilityState === "visible") void check();

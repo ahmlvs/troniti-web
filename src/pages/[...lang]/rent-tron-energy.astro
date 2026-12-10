@@ -4,11 +4,16 @@
 // the live "ready / paused" comes from api.troniti.com/zapbuy (src/scripts/rent.ts). The QR code
 // is rendered here at build time — an SVG, no script.
 import QRCode from "qrcode";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import SupportLinks from "../components/SupportLinks.astro";
-import { RENT, SUPPORT } from "../config";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import SupportLinks from "../../components/SupportLinks.astro";
+import I18n from "../../components/I18n.astro";
+import { NETWORK, RENT, SUPPORT } from "../../config";
+import { localeOf, langPaths, RENT_WORDS } from "../../i18n/index.js";
+
+export const getStaticPaths = langPaths;
+const L = localeOf(Astro);
 
 const qrSvg = await QRCode.toString(RENT.address, {
   type: "svg",
@@ -17,63 +22,28 @@ const qrSvg = await QRCode.toString(RENT.address, {
 });
 const maxUnits = Math.floor(RENT.maxTrx / RENT.unitPriceTrx);
 const presets = Array.from({ length: maxUnits }, (_, i) => i + 1);
-const fmt = (n: number) => n.toLocaleString("en-US");
-
-const steps = [
-  { t: "Pick the transfers", d: "One unit covers one USDT transfer to a wallet that already holds USDT." },
-  {
-    t: "Send exactly that TRX",
-    d: "From your own wallet — TronLink, Trust, any TRON wallet. Not from an exchange.",
-  },
-  {
-    t: "Energy lands on your wallet",
-    d: "Delegated to the wallet that sent the TRX, usually within ~15 seconds.",
-  },
-  { t: "Send your USDT", d: "The energy is yours for one hour. The transfer burns no TRX for energy." },
-];
-
-const faqs = [
-  {
-    q: "How much energy does a USDT transfer need?",
-    a: `64,285 to a wallet that holds USDT, 130,285 to one whose USDT balance is zero — even if it held USDT before. One unit (${fmt(RENT.unitEnergy)}) covers the first; two units (${fmt(2 * RENT.unitEnergy)}) cover the second.`,
-  },
-  {
-    q: "Where does the energy go?",
-    a: "To the wallet that sent the TRX. Pay from the same wallet you will send the USDT from.",
-  },
-  {
-    q: "Can I pay from an exchange?",
-    a: "No. A withdrawal comes from the exchange's own wallet, so the energy would go to the exchange — and such a payment is not refunded.",
-  },
-  {
-    q: `What if I send less than ${RENT.unitPriceTrx} TRX?`,
-    a: `Nothing is delegated, and the payment is not refunded. ${RENT.unitPriceTrx} TRX is the minimum.`,
-  },
-  {
-    q: "What if I send more?",
-    a: `Any amount from ${RENT.unitPriceTrx} to ${RENT.maxTrx} TRX buys proportional energy (${RENT.unitPriceTrx} TRX → ${fmt(RENT.unitEnergy)}, ${2 * RENT.unitPriceTrx} TRX → ${fmt(2 * RENT.unitEnergy)}). Above ${RENT.maxTrx} TRX in one payment you get energy for ${RENT.maxTrx} TRX and the rest is refunded minus a 1 TRX refund fee (it covers sending it back). Less than 2 TRX over the maximum is kept.`,
-  },
-  {
-    q: "How long does the energy last?",
-    a: "One hour from delivery. Energy left unused when the hour ends is not refunded.",
-  },
-  {
-    q: "What about bandwidth?",
-    a: "A USDT transfer also needs about 345 bandwidth. Every activated wallet gets 600 free each day — enough for one transfer; past that, the network burns about 0.35 TRX. Energy rental does not include bandwidth.",
-  },
-  {
-    q: "What if the energy doesn't arrive?",
-    a: `If we cannot deliver, your payment is refunded in full. Write to @${SUPPORT.telegram} on Telegram or ${SUPPORT.email} with the transaction hash.`,
-  },
-  {
-    q: "Is it safe?",
-    a: "You only send TRX to a public address; nobody asks for your keys or a signature. The energy arrives as a standard on-chain delegation you can check on TronScan.",
-  },
-];
+const price = L.dec(RENT.unitPriceTrx);
+const steps = [1, 2, 3, 4].map((i) => ({ t: L.t(`rent.s${i}.t`), d: L.t(`rent.s${i}.d`) }));
+const vars = {
+  holder: L.num(NETWORK.usdtToHolder),
+  fresh: L.num(NETWORK.usdtToNew),
+  unit: L.num(RENT.unitEnergy),
+  two: L.num(2 * RENT.unitEnergy),
+  price,
+  price2: L.dec(2 * RENT.unitPriceTrx),
+  max: L.dec(RENT.maxTrx),
+  tg: SUPPORT.telegram,
+  email: SUPPORT.email,
+};
+const faqs = ["need", "where", "exchange", "less", "more", "long", "bandwidth", "missing", "safe"].map((id) => ({
+  q: L.t(`rent.faq.${id}.q`, vars),
+  a: L.t(`rent.faq.${id}.a`, vars),
+}));
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  inLanguage: L.lang,
   mainEntity: faqs.map((f) => ({
     "@type": "Question",
     name: f.q,
@@ -82,35 +52,29 @@ const faqSchema = {
 };
 ---
 
-<BaseLayout
-  title="Rent TRON Energy — energy for a USDT transfer in seconds · troniti"
-  description={`Send ${RENT.unitPriceTrx} TRX, get ${fmt(RENT.unitEnergy)} TRON energy on the same wallet in about 15 seconds — enough for one USDT transfer. No sign-up, no wallet connection.`}
->
+<BaseLayout title={L.t("rent.title")} description={L.t("rent.description", { price, unit: L.num(RENT.unitEnergy) })}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <Header />
   <main data-rent class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
     <div class="max-w-2xl">
-      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-        Rent <span class="text-accent">TRON Energy</span>
-      </h1>
+      <h1 class="text-balance text-4xl font-bold tracking-tight sm:text-5xl" set:html={L.h("rent.h1")} />
       <p class="mt-4 text-lg text-text-muted">
-        Send TRX to one address — energy for your USDT transfer lands on the same wallet in seconds.
-        No sign-up, no wallet connection.
+        {L.t("rent.lead")}
       </p>
     </div>
 
     <div class="mt-10 grid gap-6 lg:grid-cols-5">
-      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-3" aria-label="Rent energy">
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-3" aria-label={L.t("rent.form")}>
         <div
           data-status
           data-state="checking"
           class="mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-text-muted"
         >
           <span class="status-dot inline-block h-1.5 w-1.5 rounded-full"></span>
-          <span data-status-text>Checking the live status…</span>
+          <span data-status-text>{L.t("live.checking")}</span>
         </div>
 
-        <h2 class="mt-6 text-sm font-medium text-text-muted">USDT transfers</h2>
+        <h2 class="mt-6 text-sm font-medium text-text-muted">{L.t("rent.transfers")}</h2>
         <div class="mt-3 flex flex-wrap gap-2">
           {
             presets.map((n) => (
@@ -126,33 +90,33 @@ const faqSchema = {
           }
         </div>
         <p class="mt-3 text-xs text-text-muted">
-          Sending to a wallet with no USDT on it right now? That transfer takes 2 units.
+          {L.t("rent.twoUnits")}
         </p>
 
         <dl class="mt-6 divide-y divide-border border-y border-border">
           <div class="flex items-baseline justify-between py-4">
-            <dt class="text-sm text-text-muted">Energy</dt>
+            <dt class="text-sm text-text-muted">{L.t("rent.energy")}</dt>
             <dd class="mono text-lg">
-              <span data-energy>{fmt(RENT.unitEnergy)}</span>
-              <span class="text-sm text-text-muted"> / 1 hour</span>
+              <span data-energy>{L.num(RENT.unitEnergy)}</span>
+              <span class="text-sm text-text-muted"> {L.t("rent.perHour")}</span>
             </dd>
           </div>
           <div class="flex items-baseline justify-between gap-4 py-4">
-            <dt class="text-sm text-text-muted">Send exactly</dt>
-            <dd class="flex items-baseline gap-3">
-              <span class="mono text-2xl font-semibold text-accent"><span data-pay>{RENT.unitPriceTrx}</span> TRX</span>
+            <dt class="text-sm text-text-muted">{L.t("rent.sendExactly")}</dt>
+            <dd class="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
+              <span class="mono whitespace-nowrap text-2xl font-semibold text-accent"><span data-pay>{price}</span> TRX</span>
               <button type="button" data-copy="pay" class="text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
-                Copy
+                {L.t("rent.copy")}
               </button>
             </dd>
           </div>
         </dl>
 
-        <h2 class="mt-6 text-sm font-medium text-text-muted">To this address</h2>
+        <h2 class="mt-6 text-sm font-medium text-text-muted">{L.t("rent.toAddress")}</h2>
         <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-bg px-4 py-3">
           <span class="mono min-w-0 break-all text-sm">{RENT.address}</span>
           <button type="button" data-copy="address" class="shrink-0 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">
-            Copy
+            {L.t("rent.copy")}
           </button>
         </div>
         <div data-pay-box class="mt-4">
@@ -161,21 +125,20 @@ const faqSchema = {
             data-tronlink
             class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
           >
-            Send <span data-pay>{RENT.unitPriceTrx}</span> TRX with TronLink
+            <Fragment set:html={L.h("rent.sendWith", { price })} />
           </button>
           <p data-send-status class="mt-2 text-center text-xs text-text-muted">
-            Or send it from any wallet to the address above —{" "}
-            <button type="button" data-qr-open class="underline underline-offset-4 hover:text-text">show the QR code</button>.
+            {L.t("rent.orAny")}{" "}
+            <button type="button" data-qr-open class="underline underline-offset-4 hover:text-text">{L.t("rent.showQr")}</button>.
           </p>
         </div>
         <p class="mt-6 text-xs leading-relaxed text-text-muted">
-          Minimum {RENT.unitPriceTrx} TRX — less is not refunded. Up to {RENT.maxTrx} TRX per payment. From your own
-          wallet only, never an exchange.
+          {L.t("rent.terms", { price, max: L.dec(RENT.maxTrx) })}
         </p>
       </section>
 
-      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-2" aria-label="How it works">
-        <h2 class="font-semibold">How it works</h2>
+      <section class="rounded-xl border border-border bg-bg-card p-6 lg:col-span-2" aria-label={L.t("rent.how")}>
+        <h2 class="font-semibold">{L.t("rent.how")}</h2>
         <ol class="mt-5 space-y-5">
           {
             steps.map((s, i) => (
@@ -193,7 +156,7 @@ const faqSchema = {
         </ol>
         <div class="mt-6 border-t border-border pt-5">
           <div class="flex items-center justify-between">
-            <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Support</p>
+            <p class="mono text-[10px] uppercase tracking-wider text-text-muted">{L.t("support.label")}</p>
             <span class="mono inline-flex items-center gap-1.5 text-xs text-live">
               <span class="inline-block h-1.5 w-1.5 rounded-full bg-live"></span>24/7
             </span>
@@ -213,24 +176,24 @@ const faqSchema = {
           <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-accent text-accent" aria-hidden="true">
             <svg viewBox="0 0 20 20" class="h-4 w-4" fill="currentColor"><path d="M11.3 1.05 3.5 11.2a.6.6 0 0 0 .48.97H9l-1.3 6.8a.4.4 0 0 0 .71.31l7.8-10.15a.6.6 0 0 0-.48-.97H11l1.3-6.8a.4.4 0 0 0-.7-.31Z" /></svg>
           </span>
-          <h2 id="qr-title" class="font-semibold">Scan to pay</h2>
+          <h2 id="qr-title" class="font-semibold">{L.t("rent.scan")}</h2>
         </div>
-        <button type="button" data-qr-close aria-label="Close" class="rounded-lg border border-border p-1.5 text-text-muted outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-accent">
+        <button type="button" data-qr-close aria-label={L.t("rent.close")} class="rounded-lg border border-border p-1.5 text-text-muted outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-accent">
           <svg viewBox="0 0 20 20" class="h-4 w-4" fill="currentColor"><path d="M5.3 4.3a1 1 0 0 1 1.4 0L10 7.6l3.3-3.3a1 1 0 1 1 1.4 1.4L11.4 9l3.3 3.3a1 1 0 0 1-1.4 1.4L10 10.4l-3.3 3.3a1 1 0 0 1-1.4-1.4L8.6 9 5.3 5.7a1 1 0 0 1 0-1.4Z" /></svg>
         </button>
       </div>
       <div class="space-y-4 p-5">
         <div class="mx-auto w-52 rounded-xl bg-white p-3" set:html={qrSvg} />
         <div class="rounded-lg border border-border bg-bg px-4 py-3">
-          <p class="mono text-[10px] uppercase tracking-wider text-text-muted">Payment address</p>
+          <p class="mono text-[10px] uppercase tracking-wider text-text-muted">{L.t("rent.payAddress")}</p>
           <div class="mt-1 flex items-center justify-between gap-3">
             <span class="mono min-w-0 break-all text-sm">{RENT.address}</span>
-            <button type="button" data-copy="address" class="shrink-0 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">Copy</button>
+            <button type="button" data-copy="address" class="shrink-0 text-xs text-text-muted underline-offset-4 hover:text-text hover:underline">{L.t("rent.copy")}</button>
           </div>
         </div>
         <div class="flex items-center justify-between rounded-lg border border-border bg-bg px-4 py-3">
-          <span class="text-sm text-text-muted">Amount</span>
-          <span class="mono font-semibold text-accent"><span data-pay>{RENT.unitPriceTrx}</span> TRX</span>
+          <span class="text-sm text-text-muted">{L.t("rent.amount")}</span>
+          <span class="mono font-semibold text-accent"><span data-pay>{price}</span> TRX</span>
         </div>
         <div data-pay-box class="space-y-2">
           <button
@@ -238,17 +201,17 @@ const faqSchema = {
             data-tronlink
             class="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
           >
-            Send <span data-pay>{RENT.unitPriceTrx}</span> TRX with TronLink
+            <Fragment set:html={L.h("rent.sendWith", { price })} />
           </button>
           <p data-send-status class="text-center text-xs text-text-muted">
-            Pay from your connected wallet instead of scanning the QR. The energy goes to the wallet that pays.
+            {L.t("rent.dialogHint")}
           </p>
         </div>
       </div>
     </dialog>
 
-    <section class="mt-16 max-w-3xl" aria-label="FAQ">
-      <h2 class="text-2xl font-bold tracking-tight">Questions</h2>
+    <section class="mt-16 max-w-3xl" aria-label={L.t("common.faq")}>
+      <h2 class="text-2xl font-bold tracking-tight">{L.t("common.questions")}</h2>
       <div class="mt-6 divide-y divide-border rounded-xl border border-border bg-bg-card">
         {
           faqs.map((f) => (
@@ -267,10 +230,11 @@ const faqSchema = {
     </section>
   </main>
   <Footer />
+  <I18n keys={RENT_WORDS} />
 </BaseLayout>
 
 <script>
-  import "../scripts/rent.ts";
+  import "../../scripts/rent.ts";
 </script>
 
 <style>

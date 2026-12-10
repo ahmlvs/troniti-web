@@ -1,0 +1,18 @@
+---
+/**
+ * The words this page's scripts use, in the page's language, as data (src/i18n/client.js reads them). `keys` are
+ * dictionary prefixes (src/i18n/index.js names each script's). JSON, never run: the CSP's script-src does not
+ * touch it, as with JSON-LD.
+ */
+import { localeOf, clientPart } from "../i18n/index.js";
+
+interface Props {
+  keys: string[];
+}
+const { keys } = Astro.props;
+const L = localeOf(Astro);
+// `<` written as its escape: a word with a tag in it cannot end the script element early.
+const json = JSON.stringify(clientPart(L.lang, keys)).replace(/</g, "\\u003c");
+---
+
+<script is:inline type="application/json" data-i18n set:html={json} />
