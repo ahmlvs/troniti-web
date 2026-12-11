@@ -3,6 +3,8 @@
 // 65,000-energy package; TRX only for display - in the page's language, through its `L` (src/i18n): the build's
 // for the page, the browser's (client.js) for the script.
 
+import { API_URL } from "../config";
+
 export type Stat = { min_sun: number; median_sun: number; max_sun: number; samples: number; cheapest_share: number };
 export type ProviderPrice = {
   provider: string;
@@ -23,6 +25,25 @@ export type EnergyPrices = {
   by_hour: HourCheapest[];
   series: PricePoint[];
 };
+
+/**
+ * The index as the BUILD reads it: once per build and shared by every page that prints it (/tron-energy-price/ in each
+ * language, /llms.txt), so all of them say the same numbers. null when the API is unreachable or has no capture yet —
+ * the pages still build. The site is rebuilt daily (main repo: deploy/bin/run-seo.sh) to keep these fresh.
+ */
+export function pricesAtBuild(): Promise<EnergyPrices | null> {
+  const g = globalThis as unknown as { __energyPrices?: Promise<EnergyPrices | null> };
+  g.__energyPrices ??= (async () => {
+    try {
+      const r = await fetch(`${API_URL}/energy-prices`, { signal: AbortSignal.timeout(15_000) });
+      const d = r.ok ? ((await r.json()) as EnergyPrices) : null;
+      return d && d.captured_at ? d : null;
+    } catch {
+      return null;
+    }
+  })();
+  return g.__energyPrices;
+}
 
 /** What a helper here needs of `L` (src/i18n/core.js). */
 export type Locale = { t: (key: string, vars?: Record<string, unknown>) => string; trx: (sun: number) => string };

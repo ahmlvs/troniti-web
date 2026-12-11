@@ -39,6 +39,7 @@ with the domain.
 - `src/pages/[...lang]/` — one file per kind of page, built once per language: English at the root,
   Russian under `/ru/` ([docs/i18n.md](docs/i18n.md)). The 404s: `src/pages/404.astro` and `src/pages/[lang]/404.astro`
 - `src/i18n/` — the dictionaries (`en.js`, `ru.js`) and `L`, through which every word and number on the site is written
+- `src/pages/llms.txt.ts` — `/llms.txt` for AI assistants: the offer and the day's energy prices, written at build time
 - `src/content/learn/` — the articles: English at `<slug>.md`, other languages at `<lang>/<slug>.md`
 - `src/layouts/BaseLayout.astro` — HTML shell: head meta, OpenGraph, hreflang, fonts
 - `src/components/` — one component per section

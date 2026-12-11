@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://troniti.com/sitemap-index.xml
+
+# For AI assistants: the site in one plain-text file, with the day's TRON energy prices.
+# https://troniti.com/llms.txt
