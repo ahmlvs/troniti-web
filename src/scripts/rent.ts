@@ -1,6 +1,8 @@
-// Rent TRON Energy — the page's client side: the unit presets, the copy buttons, and the live
-// status from api.troniti.com/zapbuy (the ZapBuy service's last check). A bundled module: the
-// CSP allows no inline script. Everything degrades to the static page if a fetch fails.
+// Rent TRON Energy — the page's client side: the unit buttons, the copy buttons, and the live
+// status from api.troniti.com/zapbuy (the ZapBuy service's last check): whether to send now, and how many units one
+// payment can carry right now (`max_units`: what one provider can fill, less a unit to spare — the buttons go 1..that,
+// founder 2026-12-11). A bundled module: the CSP allows no inline script. Everything degrades to the static page (its
+// RENT.fallbackUnits buttons) if a fetch fails.
 import { API_URL, RENT } from "../config";
 import { clientLocale } from "../i18n/client.js";
 
@@ -9,6 +11,7 @@ if (root) {
   let unitEnergy = RENT.unitEnergy;
   let unitPrice = RENT.unitPriceTrx;
   let units = 1;
+  let maxUnits = RENT.fallbackUnits;
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
   // The page's words and numbers (src/i18n): the amount is shown the page's way (2,5 on a Russian page), and copied
   // the way a wallet reads it (2.5).
@@ -20,6 +23,7 @@ if (root) {
   const render = () => {
     $("[data-energy]")!.textContent = fmt(units * unitEnergy);
     root.querySelectorAll<HTMLElement>("[data-pay]").forEach((el) => (el.textContent = trx(units * unitPrice)));
+    root.querySelectorAll<HTMLElement>("[data-max-pay]").forEach((el) => (el.textContent = trx(maxUnits * unitPrice)));
     root.querySelectorAll<HTMLButtonElement>("[data-units]").forEach((b) => {
       const on = Number(b.dataset.units) === units;
       b.setAttribute("aria-pressed", String(on));
@@ -28,12 +32,29 @@ if (root) {
     });
   };
 
-  root.querySelectorAll<HTMLButtonElement>("[data-units]").forEach((b) =>
-    b.addEventListener("click", () => {
-      units = Number(b.dataset.units);
-      render();
-    }),
-  );
+  // The unit buttons, 1..n — redrawn when the live status says how many one payment can carry now. A choice above the
+  // new top comes down to it: the page never asks for more than can be filled.
+  const box = $("[data-units-box]")!;
+  const template = box.querySelector<HTMLButtonElement>("[data-units]")!.cloneNode(true) as HTMLButtonElement;
+  const drawUnits = (n: number) => {
+    if (n === maxUnits && box.children.length === n) return;
+    maxUnits = n;
+    units = Math.min(units, n);
+    box.replaceChildren(
+      ...Array.from({ length: n }, (_, i) => {
+        const b = template.cloneNode(true) as HTMLButtonElement;
+        b.dataset.units = String(i + 1);
+        b.textContent = String(i + 1);
+        return b;
+      }),
+    );
+  };
+  box.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-units]");
+    if (!b) return;
+    units = Number(b.dataset.units);
+    render();
+  });
 
   root.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
     b.addEventListener("click", async () => {
@@ -133,7 +154,8 @@ if (root) {
   // "Ready" after the service paused (audit 2026-11-30).
   const check = () => fetch(`${API_URL}/zapbuy`, { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((s: { address: string | null; ready: boolean; unit_energy: number; unit_price_sun: number }) => {
+    .then((s: { address: string | null; ready: boolean; unit_energy: number; unit_price_sun: number; max_sun: number;
+                max_units?: number }) => {
       if (s.address !== RENT.address) {
         status("paused", L.t("live.rentHold"));
         return;
@@ -148,6 +170,14 @@ if (root) {
       }
       unitEnergy = s.unit_energy;
       unitPrice = s.unit_price_sun / 1_000_000;
+      // How many units one payment can carry now — never past the product's 100 TRX, whatever the status says. An API
+      // from before 2026-12-11 says only its cap (max_sun): then no more than the buttons before it. A value that is
+      // not a whole number, or 0 (paused), leaves the buttons as they were.
+      const ceiling = Math.floor((RENT.maxTrx * 1_000_000) / s.unit_price_sun);
+      const now = s.max_units === undefined
+        ? Math.min(RENT.fallbackUnits, Math.floor(s.max_sun / s.unit_price_sun))
+        : s.max_units;
+      if (typeof now === "number" && Number.isInteger(now) && now >= 1) drawUnits(Math.min(ceiling, now));
       render();
       if (s.ready) status("ready", L.t("live.rentReady"));
       else status("paused", L.t("live.rentPaused"));

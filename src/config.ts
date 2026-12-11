@@ -19,13 +19,20 @@ export const STAKING = { yieldPct: 12, votingPct: 3.3, energyPct: 8.7, feePct: 2
 export const API_URL = import.meta.env.PUBLIC_API_URL ?? "https://api.troniti.com";
 
 // Rent TRON Energy (the ZapBuy service in the main repo): the address it watches and its terms.
-// The page renders these at build time (the QR code too); the live status from the API only says
-// whether to send now — and turns the page to "paused" if the API ever names another address.
+// The page renders these at build time (the QR code too); the live status from the API says whether to send now
+// and how many units one payment can carry right now — and turns the page to "paused" if the API ever names another
+// address.
 export const RENT = {
   address: "TJfAQqWCHxYp8jriNwREhhCDhU4yUcm8JB",
   unitEnergy: 65_500,
   unitPriceTrx: 2.5,
-  maxTrx: 10,
+  // The most one payment ever buys energy for (the service's cap; above it: energy for this much, the rest refunded
+  // minus the fee). What it can carry RIGHT NOW is less: what one provider can fill, less a unit to spare — the API's
+  // max_units (founder, 2026-12-11), which the buttons follow.
+  maxTrx: 100,
+  // The buttons the page renders before the live status has said (and keeps if it cannot be read): the cap before
+  // 2026-12-11, 10 TRX.
+  fallbackUnits: 4,
   support: "energy@troniti.com",
 };
 

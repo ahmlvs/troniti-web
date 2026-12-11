@@ -1,1 +1,1 @@
-{"address":"TJfAQqWCHxYp8jriNwREhhCDhU4yUcm8JB","ready":true,"unit_energy":65500,"unit_price_sun":2500000,"max_sun":10000000,"duration_s":3600,"checked_at":"2026-12-10T17:46:46.739076Z"}
+{"address":"TJfAQqWCHxYp8jriNwREhhCDhU4yUcm8JB","ready":true,"unit_energy":65500,"unit_price_sun":2500000,"max_sun":100000000,"max_units":8,"duration_s":3600,"checked_at":"2026-12-11T14:50:19.911905Z"}

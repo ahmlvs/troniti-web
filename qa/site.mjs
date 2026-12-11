@@ -14,8 +14,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
-  BASE, ROOT, LANGS, DEFAULT_LANG, OG_LOCALES, locale, launch, context, builtPages, notFoundPath, clippedText,
+  BASE, ROOT, LANGS, DEFAULT_LANG, OG_LOCALES, locale, launch, context, builtPages, notFoundPath, clippedText, apiAnswer,
 } from "./common.mjs";
+
+const USDT_TO_HOLDER = 64_285; // src/config.ts NETWORK.usdtToHolder: the energy of one USDT transfer to a holder
 
 const SITE = "https://troniti.com";
 const OUT = join(ROOT, "qa/shots/");
@@ -190,6 +192,9 @@ for (const lang of LANGS) {
   await page.waitForFunction(() => document.querySelector("[data-status]")?.dataset.state !== "checking", null, { timeout: 5000 }).catch(() => {});
   const status = (await page.textContent("[data-status-text]")).trim();
   ok(`${L.path("/rent-tron-energy/")}: the live status`, status === L.t("live.rentReady"), status);
+  const units = await page.$$eval("[data-rent] [data-units-box] [data-units]", (bs) => bs.map((b) => b.dataset.units).join(","));
+  const want = Array.from({ length: apiAnswer("zapbuy").max_units }, (_, i) => i + 1).join(",");
+  ok(`${L.path("/rent-tron-energy/")}: the buttons go 1..what one payment carries now`, units === want, units);
   await page.click('[data-rent] [data-units="3"]');
   const pay = (await page.textContent("[data-rent] [data-pay]")).trim();
   const energy = (await page.textContent("[data-rent] [data-energy]")).trim();
@@ -205,13 +210,22 @@ for (const lang of LANGS) {
   ok(`${L.path("/rent-tron-energy/")}: the QR opens and closes`, dialogOpen && !(await page.$eval("[data-qr]", (d) => d.open)));
 
   // Buy: the calculator's numbers, a wrong address refused, the way on to the app (English, the order in its link).
+  // The most one order carries is the API's max_now (qa/api/buy: 555,000 — eight USDT transfers); ten are over it.
   await page.goto(BASE + L.path("/buy-tron-energy/"), { waitUntil: "networkidle" });
-  await page.fill("[data-transfers]", "10");
+  const maxNow = apiAnswer("buy").max_now;
+  const most = Math.floor(maxNow / USDT_TO_HOLDER);
+  ok(`${L.path("/buy-tron-energy/")}: from 1 to what one order carries now`, (await page.textContent("[data-max-transfers]")).trim() === String(most), `${most}`);
+  await page.fill("[data-transfers]", String(most + 2));
+  await page.dispatchEvent("[data-transfers]", "input");
+  const over = await page.$eval("[data-transfers-hint]", (e) => e.classList.contains("text-negative"));
+  ok(`${L.path("/buy-tron-energy/")}: more than that is refused`, over && (await page.textContent("[data-needed]")).trim() === "—"
+     && (await page.$eval("[data-continue]", (a) => a.getAttribute("aria-disabled"))) === "true");
+  await page.fill("[data-transfers]", String(most));
   await page.dispatchEvent("[data-transfers]", "input");
   const needed = (await page.textContent("[data-needed]")).trim();
   const price = (await page.textContent("[data-price]")).trim();
   const save = (await page.textContent("[data-save]")).trim();
-  ok(`${L.path("/buy-tron-energy/")}: ten transfers' energy, the ${lang} way`, needed === L.num(back(L, needed)) && back(L, needed) > 0, JSON.stringify(needed));
+  ok(`${L.path("/buy-tron-energy/")}: ${most} transfers' energy, the ${lang} way`, needed === L.num(back(L, needed)) && back(L, needed) > 0, JSON.stringify(needed));
   ok(`${L.path("/buy-tron-energy/")}: the price and the saving, the ${lang} way`, new RegExp(`^${dec2}$`).test(price) && pattern(L.v("buyjs.save"), { trx: dec2, pct: "\\d+" }).test(save), `${price} / ${save}`);
   await page.fill("[data-receiver]", "0x1234");
   await page.dispatchEvent("[data-receiver]", "input");

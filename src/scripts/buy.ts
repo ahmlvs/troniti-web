@@ -33,8 +33,15 @@ if (root) {
 
   const op = () => current;
   const perTransfer = () => (op() === "fresh" ? NETWORK.usdtToNew : NETWORK.usdtToHolder);
-  const maxEnergy = () => terms?.max_energy ?? BUY.maxEnergy;
-  const maxTransfers = () => Math.floor(maxEnergy() / perTransfer());
+  // The most one order carries: once the live terms say, what one provider can fill right now (`max_now`, less a unit
+  // to spare — founder, 2026-12-11: "why show 1M if we cannot fill it"); the product's range before that, or while
+  // paused. At least one transfer, so a cap under a new-holder transfer is said by the status line (`overNow`), not by
+  // an empty range.
+  const maxEnergy = () => {
+    const top = terms?.max_energy ?? BUY.maxEnergy;
+    return terms?.ready && terms.max_now >= minEnergy() ? Math.min(top, terms.max_now) : top;
+  };
+  const maxTransfers = () => Math.max(1, Math.floor(maxEnergy() / perTransfer()));
   const step = () => terms?.step ?? BUY.step;
   const minEnergy = () => terms?.min_energy ?? BUY.minEnergy;
 
@@ -56,6 +63,16 @@ if (root) {
     $("[data-transfers-box]").classList.toggle("hidden", custom);
     $("[data-energy-box]").classList.toggle("hidden", !custom);
     $("[data-max-transfers]").textContent = String(maxTransfers());
+    // the energy presets: none above what one order can carry now, and that maximum itself as the last one
+    const cap = maxEnergy();
+    const presets = [...root.querySelectorAll<HTMLButtonElement>("[data-preset]:not([data-preset-max])")];
+    presets.forEach((b) => b.classList.toggle("hidden", Number(b.dataset.preset) > cap));
+    const capButton = $<HTMLButtonElement>("[data-preset-max]");
+    capButton.dataset.preset = String(cap);
+    capButton.textContent = cap >= 1_000_000 ? L.t("fmt.M", { v: L.dec(cap / 1_000_000) }) : L.t("fmt.k", { v: L.dec(cap / 1000) });
+    capButton.classList.toggle("hidden", presets.some((b) => Number(b.dataset.preset) === cap));
+    $("[data-max-energy]").textContent = fmt(cap);
+    energyInput.max = String(cap);
 
     const n = Number(transfersInput.value);
     const e = Number(energyInput.value);

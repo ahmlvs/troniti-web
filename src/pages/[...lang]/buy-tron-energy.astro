@@ -136,6 +136,14 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
                   </button>
                 ))
               }
+              {/* the most one order can carry right now (src/scripts/buy.ts fills it in from max_now): the presets
+                  above it are hidden, and this one is the last */}
+              <button
+                type="button"
+                data-preset=""
+                data-preset-max
+                class="mono hidden rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-accent"
+              ></button>
             </div>
             <input
               data-energy
@@ -147,9 +155,11 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
               value={BUY.presets[0]}
               class="no-spin mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
-            <p data-limit class="mt-2 text-xs text-text-muted">
-              {L.t("buy.limit", { min: fmt(BUY.minEnergy), max: fmt(BUY.maxEnergy), step: fmt(BUY.step) })}
-            </p>
+            <p
+              data-limit
+              class="mt-2 text-xs text-text-muted"
+              set:html={L.h("buy.limit", { min: fmt(BUY.minEnergy), max: fmt(BUY.maxEnergy), step: fmt(BUY.step) })}
+            />
           </div>
 
           <label class="block">
