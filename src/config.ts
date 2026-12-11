@@ -49,7 +49,7 @@ export const SUPPORT = {
 // bill (founder, plan §16). Prices in SUN: the page's arithmetic stays in integers.
 export const BUSINESS = {
   unitEnergy: 65_000,
-  unitPriceSun: 2_400_000,
+  unitPriceSun: 2_500_000,   // the list price (founder, 2026-12-11; was 2.40): a discount is agreed per client
   bandwidthSunPerTransfer: 200_000,
   creditCapPct: 5,
 };
