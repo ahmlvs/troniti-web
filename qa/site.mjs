@@ -248,11 +248,19 @@ for (const lang of LANGS) {
   const forms = Object.values(L.v("pricejs.count"));
   ok(`${L.path("/tron-energy-price/")}: the providers counted`, forms.some((f) => pattern(f, { n: "\\d+" }).test(who)), who);
 
-  // Home: the live line.
+  // Home: the live line; Buy's door and the price table's last row say the most one order carries now (qa/api/buy),
+  // never the product's 1,000,000 — not in the text, not in the FAQ's JSON-LD (textContent: NBSPs as they are).
   await page.goto(BASE + L.path("/"), { waitUntil: "networkidle" });
   await page.waitForTimeout(300);
   const home = (await page.textContent("[data-status-text]")).trim();
   ok(`${L.path("/")}: the live line`, home === L.t("live.homeReady"), home);
+  const terms = apiAnswer("buy");
+  const door = (await page.textContent('[data-fact="door-buy-0"]')).trim();
+  ok(`${L.path("/")}: Buy's door, up to what one order carries now`, door === L.t("live.homeBuyRange", { min: L.num(terms.min_energy), max: L.num(terms.max_now) }), door);
+  const firsts = await page.$$eval("#prices tbody tr", (rs) => rs.map((r) => r.cells[0].textContent.trim()));
+  ok(`${L.path("/")}: the price table ends at it`, firsts.length === 4 && firsts[3] === L.t("live.homeBuyMax", { energy: L.num(terms.max_now) }), firsts.at(-1));
+  const all = await page.evaluate(() => document.documentElement.textContent);
+  ok(`${L.path("/")}: no 1,000,000 on the page`, !all.includes(L.num(1_000_000)), "");
 
   ok(`${lang}: no console errors in the scripts`, errors.length === 0, errors.join(" | "));
   await ctx.close();

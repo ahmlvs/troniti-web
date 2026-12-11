@@ -1,6 +1,8 @@
 ---
 // The three doors every energy seller has (landing v2): energy for your transfers, any amount for any address,
 // and earning on your TRX — sorted by who you are. Rent → its page; Buy → straight to the app; staking → its page.
+// Each fact carries `data-fact="<door id>-<n>"`: src/scripts/home.ts turns Buy's first ("from 65,000 energy") into the
+// live range, up to what one order carries right now (api.troniti.com/buy `max_now`) — never the product's 1,000,000.
 import { BUY, BUY_APP_URL, RENT, STAKING } from "../config";
 import { localeOf } from "../i18n/index.js";
 
@@ -30,7 +32,7 @@ const groups = [
         title: L.t("doors.buy.title"),
         line: L.t("doors.buy.line"),
         facts: [
-          L.t("doors.buy.f1", { min: L.num(BUY.minEnergy), max: L.num(BUY.maxEnergy) }),
+          L.t("doors.buy.f1", { min: L.num(BUY.minEnergy) }),
           L.t("doors.buy.f2"),
           L.t("doors.buy.f3"),
         ],
@@ -87,10 +89,10 @@ const groups = [
                   <h3 class="mt-4 text-lg font-semibold">{d.title}</h3>
                   <p class="mt-1 text-text-soft">{d.line}</p>
                   <ul class="mt-4 flex-1 space-y-2 text-sm text-text-muted">
-                    {d.facts.map((f) => (
+                    {d.facts.map((f, i) => (
                       <li class="flex gap-2">
                         <span class="text-live">✓</span>
-                        <span>{f}</span>
+                        <span data-fact={`${d.id}-${i}`}>{f}</span>
                       </li>
                     ))}
                   </ul>

@@ -5,14 +5,18 @@ import { BUY, NETWORK, RENT, STAKING, SUPPORT, ourPriceTrx } from "../config";
 import { localeOf } from "../i18n/index.js";
 
 const L = localeOf(Astro);
+// The larger-amount example: four Rent units (262,000 energy for 10 TRX), well inside what one order carries. No
+// product maximum here — 1,000,000 is more than one provider can fill at once (founder, 2026-12-11: "why show 1M if we
+// cannot fill it"); the most one order carries right now is live, on the Buy page and in the price table above.
+const big = 4 * RENT.unitEnergy;
 const vars = {
   holder: L.num(NETWORK.usdtToHolder),
   fresh: L.num(NETWORK.usdtToNew),
   unit: L.num(RENT.unitEnergy),
   price: L.dec(RENT.unitPriceTrx),
   burn: L.trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy),
-  max: L.num(BUY.maxEnergy),
-  maxPrice: L.fixed(Number(ourPriceTrx(BUY.maxEnergy)), 2),
+  big: L.num(big),
+  bigPrice: L.fixed(Number(ourPriceTrx(big)), 2),
   min: L.num(BUY.minEnergy),
   tg: SUPPORT.telegram,
   email: SUPPORT.email,

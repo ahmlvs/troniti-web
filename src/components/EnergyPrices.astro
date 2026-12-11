@@ -1,16 +1,20 @@
 ---
 // "What a transfer costs" — our 1-hour price against what the network burns without energy (landing v2). Built
 // from config: the Rent rate (RENT) priced as an order rounds it (ourPriceTrx) and the network constants (NETWORK).
-// Integer SUN throughout; TRX only for display.
-import { BUY, NETWORK, RENT, ourPriceTrx, toOrderEnergy } from "../config";
+// Integer SUN throughout; TRX only for display. Phones get px-2 cells: with px-3 the Russian headers ("Вы отправляете",
+// "Сжигается", "Экономия") made the table 335px wide, the saving cut off under 390px; now it fits from 360px (at 320
+// it still scrolls inside its frame — QA 2026-12-11).
+// The rows stay inside what one order carries (five transfers: 322,000 energy); the largest — the most one order can
+// carry right now, api.troniti.com/buy `max_now` — is a live row src/scripts/home.ts adds from the template below,
+// never the product's 1,000,000 (founder, 2026-12-11: "why show 1M if we cannot fill it").
+import { NETWORK, RENT, ourPriceTrx, toOrderEnergy } from "../config";
 import { localeOf } from "../i18n/index.js";
 
 const L = localeOf(Astro);
 const rows = [
   { what: L.t("eprices.one"), needed: NETWORK.usdtToHolder, energy: RENT.unitEnergy },
   { what: L.t("eprices.fresh"), needed: NETWORK.usdtToNew, energy: 2 * RENT.unitEnergy },
-  { what: L.t("eprices.ten"), needed: 10 * NETWORK.usdtToHolder, energy: toOrderEnergy(10 * NETWORK.usdtToHolder) },
-  { what: L.t("eprices.max", { energy: L.num(BUY.maxEnergy) }), needed: BUY.maxEnergy, energy: BUY.maxEnergy },
+  { what: L.t("eprices.five"), needed: 5 * NETWORK.usdtToHolder, energy: toOrderEnergy(5 * NETWORK.usdtToHolder) },
 ].map((r) => {
   const ours = Number(ourPriceTrx(r.energy));
   const burnedSun = r.needed * NETWORK.burnSunPerEnergy;
@@ -30,27 +34,37 @@ const rows = [
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border text-left text-xs text-text-muted">
-            <th class="px-3 py-3 font-normal sm:px-5">{L.t("eprices.colSend")}</th>
+            <th class="px-2 py-3 font-normal sm:px-5">{L.t("eprices.colSend")}</th>
             <th class="hidden px-5 py-3 text-right font-normal sm:table-cell">{L.t("eprices.colEnergy")}</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colOurs")}</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colBurned")}</th>
-            <th class="px-3 py-3 text-right font-normal sm:px-5">{L.t("eprices.colSave")}</th>
+            <th class="px-2 py-3 text-right font-normal sm:px-5">{L.t("eprices.colOurs")}</th>
+            <th class="px-2 py-3 text-right font-normal sm:px-5">{L.t("eprices.colBurned")}</th>
+            <th class="px-2 py-3 text-right font-normal sm:px-5">{L.t("eprices.colSave")}</th>
           </tr>
         </thead>
         <tbody class="mono divide-y divide-border">
           {
             rows.map((r) => (
               <tr>
-                <td class="px-3 py-3.5 font-sans text-text-soft sm:px-5">{r.what}</td>
+                <td class="px-2 py-3.5 font-sans text-text-soft sm:px-5">{r.what}</td>
                 <td class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell">{L.num(r.energy)}</td>
-                <td class="whitespace-nowrap px-3 py-3.5 text-right font-semibold text-accent sm:px-5">{r.ours}<span class="hidden sm:inline"> TRX</span></td>
-                <td class="whitespace-nowrap px-3 py-3.5 text-right text-text-muted sm:px-5">{r.burned}<span class="hidden sm:inline"> TRX</span></td>
-                <td class="px-3 py-3.5 text-right text-live sm:px-5">{r.save}%</td>
+                <td class="whitespace-nowrap px-2 py-3.5 text-right font-semibold text-accent sm:px-5">{r.ours}<span class="hidden sm:inline"> TRX</span></td>
+                <td class="whitespace-nowrap px-2 py-3.5 text-right text-text-muted sm:px-5">{r.burned}<span class="hidden sm:inline"> TRX</span></td>
+                <td class="px-2 py-3.5 text-right text-live sm:px-5">{r.save}%</td>
               </tr>
             ))
           }
         </tbody>
       </table>
+      {/* the live row (src/scripts/home.ts): added under the rows above only while one order can carry more than they do */}
+      <template data-buy-max-row data-above={rows.at(-1)!.energy}>
+        <tr>
+          <td data-cell="what" class="px-2 py-3.5 font-sans text-text-soft sm:px-5"></td>
+          <td data-cell="energy" class="hidden px-5 py-3.5 text-right text-text-muted sm:table-cell"></td>
+          <td class="whitespace-nowrap px-2 py-3.5 text-right font-semibold text-accent sm:px-5"><span data-cell="ours"></span><span class="hidden sm:inline"> TRX</span></td>
+          <td class="whitespace-nowrap px-2 py-3.5 text-right text-text-muted sm:px-5"><span data-cell="burned"></span><span class="hidden sm:inline"> TRX</span></td>
+          <td class="px-2 py-3.5 text-right text-live sm:px-5"><span data-cell="save"></span>%</td>
+        </tr>
+      </template>
     </div>
 
     <p class="mx-auto mt-5 max-w-2xl text-center text-xs text-text-muted">
