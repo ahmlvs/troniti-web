@@ -75,8 +75,9 @@ node -e "require('sharp')('public/images/og-image.svg',{density:200}).resize(120
   CNAME to `troniti-web.pages.dev`, made by Pages). `www` is a proxied CNAME to the apex, and a
   Redirect Rule sends it there with 301, path and query string kept
   (`http*://www.troniti.com/*` → `https://troniti.com/${2}`).
-- troniti.com sends no mail and says so: SPF `v=spf1 -all`, DMARC `p=reject` (2026-11-03). Add a
-  mail service and both records change with it. The domain stays verified in GitHub's Pages
+- troniti.com's mail is Zoho Mail (EU) since 2026-12-11: `dre@troniti.com` with the alias `energy@`, MX
+  `mx{,2,3}.zoho.eu`, SPF `include:zohomail.eu -all`, DKIM `zmail`, DMARC `p=reject` (the main repo's
+  energy-exchange-plan.md, the sign-up email row). Until then it sent no mail (SPF `-all`, 2026-11-03). The domain stays verified in GitHub's Pages
   settings, so no other GitHub account can publish on it.
 - `site:` in [astro.config.mjs](astro.config.mjs) drives sitemap + canonical generation. SEO-critical
   absolute URLs (og:image, canonical in `BaseLayout.astro`, sitemap in `public/robots.txt`) are
