@@ -102,9 +102,10 @@ TRX gives about 9.8 energy a day today. One transfer a day to a USDT holder take
 volume — and the stake keeps [earning voting rewards](/tron-staking/) on top.
 
 **3. Pay the fee in USDT.** Some wallets support GasFree, which takes the fee in USDT
-instead of TRX: about 1 USDT a transfer in the wallets we've seen, sometimes with a one-time
-activation fee. You need no TRX at all. At today's prices that is less than burning and
-more than renting energy.
+instead of TRX: 1.5 USDT a transfer, and 3 for a wallet's first, in every one of the 400
+GasFree transfers we read on 14 December. You need no TRX at all, but the USDT has to sit on
+the wallet's separate GasFree address ([how it works, and the catch](/learn/send-usdt-without-trx/)).
+At today's prices that is less than burning and more than renting energy.
 
 **4. Send fewer, larger transfers.** The fee doesn't depend on the amount: 10 USDT and
 100,000 USDT cost the same energy. Batching payouts cuts the fee per dollar moved.
