@@ -38,6 +38,7 @@ export default {
   "foot.x": "troniti on X",
   "foot.gh": "troniti on GitHub",
   "foot.cmc": "troniti on CoinMarketCap",
+  "foot.tbl": "Our proposal in the pay-defi track and the monthly updates, on the TRON DAO forum ↗",
   "foot.energy": "Energy",
   "foot.rent": "Rent TRON Energy",
   "foot.buy": "Buy TRON Energy",

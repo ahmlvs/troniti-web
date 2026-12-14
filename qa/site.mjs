@@ -272,6 +272,8 @@ for (const lang of LANGS) {
 
   // The prices: when they were checked, and how many providers.
   await page.goto(BASE + L.path("/tron-energy-price/"), { waitUntil: "networkidle" });
+  const tbl = await page.$eval("footer [data-tbl]", (a) => ({ href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim() }));
+  ok(`${L.path("/tron-energy-price/")}: the footer links our TBL thread`, tbl.href.endsWith("/34858") && tbl.text.includes(L.t("foot.tbl")), JSON.stringify(tbl));
   const lic = await page.$$eval('a[href^="https://creativecommons.org/licenses/by/4.0/"]', (as) => as.map((a) => a.textContent.trim()));
   const ld = await page.$$eval('script[type="application/ld+json"]', (ss) => ss.map((x) => JSON.parse(x.textContent)));
   ok(`${L.path("/tron-energy-price/")}: open data, CC BY 4.0`, lic.includes("CC BY 4.0") && ld.some((x) => x["@type"] === "WebPage" && x.license === "https://creativecommons.org/licenses/by/4.0/"), JSON.stringify(lic));

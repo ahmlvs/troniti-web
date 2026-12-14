@@ -1,7 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import LangSwitch from "./LangSwitch.astro";
-import { BUY_APP_URL, RENT, STAKING, SUPPORT } from "../config";
+import { BUY_APP_URL, RENT, STAKING, SUPPORT, TBL_URL } from "../config";
 import { localeOf } from "../i18n/index.js";
 
 const L = localeOf(Astro);
@@ -85,6 +85,18 @@ const socials = [
             ))
           }
         </nav>
+        {/* The TRON Builders League thread (founder, 2026-12-14): text in our style, no TRON DAO logo. The name stays
+            in English in every language - it is the programme's name. */}
+        <a
+          href={TBL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-tbl
+          class="mt-5 block max-w-sm rounded-lg border border-border px-3 py-2.5 text-xs leading-relaxed text-text-muted transition-colors hover:border-text-muted hover:text-text"
+        >
+          <span class="mono block uppercase tracking-wider text-text-muted/70">TRON Builders League</span>
+          <span class="mt-1 block">{L.t("foot.tbl")}</span>
+        </a>
         <LangSwitch where="foot" />
       </div>
 

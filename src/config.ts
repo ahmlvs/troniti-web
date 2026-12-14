@@ -43,6 +43,11 @@ export const SUPPORT = {
   email: RENT.support,
 };
 
+// Our TRON Builders League thread (pay-defi): the funding request and the monthly updates, linked from the footer
+// (founder, 2026-12-14, after TronZap's footer badge). Text only: no TRON DAO logo, and no "member"/endorsement claim.
+export const TBL_URL =
+  "https://forum.trondao.org/t/troniti-by-team-troniti-open-tron-energy-prices-and-energy-for-usdt-payments-without-custody/34858";
+
 // The Energy Autopilot for businesses (/business/, roadmap step 1.4 in the main repo; the offer in its
 // docs/energy-exchange-plan.md §7.2): a covered wallet pays this per 65k energy its transfers used from our
 // delegations, the bandwidth add-on per transfer, and a burn on our watch is credited up to this share of the week's
