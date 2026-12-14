@@ -5,7 +5,7 @@ import "../styles/global.css";
 import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import monoLatinUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { localeOf, locale, basePath, LANGS, DEFAULT_LANG, OG_LOCALES } from "../i18n/index.js";
-import { RENT } from "../config";
+import { RENT, SUPPORT } from "../config";
 
 interface Props {
   title: string;
@@ -43,6 +43,14 @@ const orgSchema = {
   url: "https://troniti.com",
   logo: "https://troniti.com/images/logo-mark.svg",
   description: L.t("site.org"),
+  // How to reach us, the footer's support links (src/config.ts SUPPORT): the site has no contact page of its own.
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: SUPPORT.email,
+    url: SUPPORT.telegramUrl,
+    availableLanguage: ["English", "Russian"],
+  },
   sameAs: [
     "https://x.com/tronitiapp",
     "https://x.com/ahmlvs",

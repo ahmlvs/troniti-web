@@ -93,7 +93,7 @@ export default {
 
   // ------------------------------------------------------------------ the homepage
   "home.title": "Rent TRON Energy — {price} TRX per USDT transfer · troniti",
-  "home.description": "Send {price} TRX, get {unit} TRON energy for an hour — a USDT transfer without burning 6.4 TRX. No sign-up, no KYC. Buy any amount for any address, or stake TRX for ~{yield}%.",
+  "home.description": "Send {price} TRX, get {unit} TRON energy for an hour — a USDT transfer without burning 6.4 TRX. No sign-up, no KYC. Buy for any address or stake TRX for ~{yield}%.",
   "ehero.prompt": "tron energy · from {price} TRX",
   "ehero.h1": "Rent <span class=\"text-accent\">TRON Energy</span>",
   "ehero.sub": "Send USDT for <span class=\"whitespace-nowrap text-accent\"><span class=\"mono\">{price}</span> TRX</span>, not <span class=\"mono\">{burn}</span>.",

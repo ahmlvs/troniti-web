@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects.
+#
+# The sitemap is /sitemap-index.xml (@astrojs/sitemap; robots.txt names it). Some SEO scanners look only at
+# /sitemap.xml and report "no sitemap" (Abby SEO, 2026-12-14), so that address points to the index.
+/sitemap.xml /sitemap-index.xml 301

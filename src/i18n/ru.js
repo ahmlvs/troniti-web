@@ -97,7 +97,7 @@ export default {
 
   // ------------------------------------------------------------------ the homepage
   "home.title": "Аренда энергии TRON — {price} TRX за перевод USDT · troniti",
-  "home.description": "Отправьте {price} TRX — получите {unit} энергии TRON на час: перевод USDT без сжигания 6,4 TRX. Без регистрации и KYC. Купите любой объём на любой адрес или застейкайте TRX под ~{yield}%.",
+  "home.description": "Отправьте {price} TRX — получите {unit} энергии TRON на час: перевод USDT без сжигания 6,4 TRX. Без регистрации и KYC. Покупка на любой адрес, стейкинг под ~{yield}%.",
   "ehero.prompt": "энергия tron · от {price} TRX",
   "ehero.h1": "Аренда <span class=\"text-accent\">энергии TRON</span>",
   "ehero.sub": "Переводите USDT за <span class=\"whitespace-nowrap text-accent\"><span class=\"mono\">{price}</span> TRX</span>, а не за <span class=\"mono\">{burn}</span>.",
