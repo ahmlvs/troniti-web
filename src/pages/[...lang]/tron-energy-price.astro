@@ -10,7 +10,7 @@ import Footer from "../../components/Footer.astro";
 import PriceChart from "../../components/PriceChart.astro";
 import PriceHours from "../../components/PriceHours.astro";
 import I18n from "../../components/I18n.astro";
-import { BUY_APP_URL, NETWORK, RENT, SUPPORT, ourPriceTrx } from "../../config";
+import { API_URL, BUY_APP_URL, NETWORK, RENT, SUPPORT, ourPriceTrx } from "../../config";
 import { columns, daysCovered, headline, hourExtremes, pricesAtBuild, providerName, rowCells } from "../../lib/prices";
 import { localeOf, langPaths, PRICE_WORDS } from "../../i18n/index.js";
 
@@ -119,6 +119,8 @@ const pageSchema = {
   inLanguage: L.lang,
   dateModified: data?.captured_at ?? builtAt,
   description,
+  // open data (founder, 2026-12-14): the same licence GET /energy-prices states
+  license: "https://creativecommons.org/licenses/by/4.0/",
 };
 ---
 
@@ -333,6 +335,7 @@ const pageSchema = {
         <p>
           {L.t("price.how.2")}
         </p>
+        <p set:html={L.h("price.how.3", { json: `${API_URL}/energy-prices`, jsonShown: `${API_URL.replace(/^https?:\/\//, "")}/energy-prices` })} />
       </div>
     </section>
 

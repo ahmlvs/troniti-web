@@ -237,8 +237,44 @@ for (const lang of LANGS) {
   const onward = await page.getAttribute("[data-continue]", "href");
   ok(`${L.path("/buy-tron-energy/")}: "continue" goes to the app with the order`, /^https:\/\/app\.troniti\.com\/buy\?energy=\d+/.test(onward ?? ""), onward);
 
+  // A partner's link fills the calculator (main repo docs/web/partner-links.md): two transfers to new holders for a
+  // given receiver, the partner's utm tags carried on to the app; an exact amount opens "custom"; a bad receiver is
+  // refused as if typed.
+  const RX = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+  await page.goto(BASE + L.path("/buy-tron-energy/") + `?receiver=${RX}&transfers=2&to=new&utm_source=partnerx&utm_medium=checkout&ref=ignored`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(200);
+  const linked = await page.evaluate(() => ({
+    op: document.querySelector('[data-op][aria-checked="true"]')?.dataset.op,
+    transfers: document.querySelector("[data-transfers]").value,
+    receiver: document.querySelector("[data-receiver]").value,
+    href: document.querySelector("[data-continue]").getAttribute("href"),
+    disabled: document.querySelector("[data-continue]").getAttribute("aria-disabled"),
+  }));
+  const onwardQ = new URL(linked.href).searchParams;
+  ok(`${L.path("/buy-tron-energy/")}: a partner link fills the form`, linked.op === "fresh" && linked.transfers === "2" && linked.receiver === RX, JSON.stringify(linked));
+  ok(`${L.path("/buy-tron-energy/")}: ... and carries it on`, onwardQ.get("receiver") === RX && onwardQ.get("utm_source") === "partnerx"
+     && onwardQ.get("utm_medium") === "checkout" && !onwardQ.has("ref") && Number(onwardQ.get("energy")) === 261_000 && linked.disabled === "false", linked.href);
+  await page.goto(BASE + L.path("/buy-tron-energy/") + "?energy=200000", { waitUntil: "networkidle" });
+  const exact = await page.evaluate(() => ({
+    op: document.querySelector('[data-op][aria-checked="true"]')?.dataset.op,
+    energy: document.querySelector("[data-energy]").value,
+    href: document.querySelector("[data-continue]").getAttribute("href"),
+  }));
+  ok(`${L.path("/buy-tron-energy/")}: an exact amount from a link`, exact.op === "custom" && exact.energy === "200000" && new URL(exact.href).searchParams.get("energy") === "200000", JSON.stringify(exact));
+  await page.goto(BASE + L.path("/buy-tron-energy/") + "?receiver=TNotAnAddress&transfers=abc", { waitUntil: "networkidle" });
+  await page.waitForTimeout(200);
+  const badLink = await page.evaluate(() => ({
+    error: document.querySelector("[data-receiver-error]").textContent.trim(),
+    transfers: document.querySelector("[data-transfers]").value,
+    disabled: document.querySelector("[data-continue]").getAttribute("aria-disabled"),
+  }));
+  ok(`${L.path("/buy-tron-energy/")}: a bad link is refused, not trusted`, badLink.error === L.t("buyjs.notTron") && badLink.transfers === "1" && badLink.disabled === "true", JSON.stringify(badLink));
+
   // The prices: when they were checked, and how many providers.
   await page.goto(BASE + L.path("/tron-energy-price/"), { waitUntil: "networkidle" });
+  const lic = await page.$$eval('a[href^="https://creativecommons.org/licenses/by/4.0/"]', (as) => as.map((a) => a.textContent.trim()));
+  const ld = await page.$$eval('script[type="application/ld+json"]', (ss) => ss.map((x) => JSON.parse(x.textContent)));
+  ok(`${L.path("/tron-energy-price/")}: open data, CC BY 4.0`, lic.includes("CC BY 4.0") && ld.some((x) => x["@type"] === "WebPage" && x.license === "https://creativecommons.org/licenses/by/4.0/"), JSON.stringify(lic));
   await page.waitForTimeout(300);
   const checked = (await page.textContent("[data-updated-text]")).trim();
   const [before] = L.t("pricejs.checked").split("{at}");

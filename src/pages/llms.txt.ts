@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
 
   const prices = head
     ? [
-        `From troniti's hourly price index, captured ${utc(data!.captured_at!)}. This file is rebuilt daily; the hourly numbers are at ${json} (JSON, public, no key).`,
+        `From troniti's hourly price index, captured ${utc(data!.captured_at!)}. This file is rebuilt daily; the hourly numbers are at ${json} (JSON, public, no key). Open data under CC BY 4.0: credit troniti.com with a link to https://troniti.com/tron-energy-price/.`,
         "",
         `- ${num(data!.package_energy)} energy (one USDT transfer to a wallet that holds USDT) for 1 hour: from ${trx(head.cheapest.sun)} TRX (${providerName(head.cheapest.provider)}) to ${trx(head.dearest.sun)} TRX across ${head.count} providers, median ${trx(head.median)} TRX.`,
         ...(hours

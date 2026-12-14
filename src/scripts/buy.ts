@@ -3,7 +3,7 @@
 // amount, and anonymous ones could be multiplied. Here: the operation (a USDT transfer to a holder / to a
 // address with no USDT, or an exact energy amount) and how many → the energy needed, the energy to order (steps of
 // 1,000), the bandwidth, what the network would burn, our price and the saving; the receiver is optional
-// but checked for real (base58check). "Continue in the app" carries energy + receiver (/buy?…). A bundled
+// but checked for real (base58check). "Continue in the app" carries energy + receiver (/buy?…) and a partner link's utm tags. A bundled
 // module: the CSP allows no inline script.
 import { API_URL, APP_URL, BUY, NETWORK, ourPriceTrx, toOrderEnergy } from "../config";
 import { cleanAddress, isTronAddress } from "../lib/tronAddress";
@@ -111,6 +111,7 @@ if (root) {
     const q = new URLSearchParams({ energy: String(order) });
     const rx = cleanAddress(receiverInput.value);
     if (rx && receiverOk) q.set("receiver", rx);
+    carried.forEach(([k, v]) => q.set(k, v));
     go.href = `${APP_URL}/buy?${q}`;
     setEnabled(show && receiverOk && !overNow);
   };
@@ -179,6 +180,27 @@ if (root) {
     if (e.target === receiverInput) await checkReceiver(true);
     if (go.getAttribute("aria-disabled") !== "true") window.location.href = go.href;
   });
+
+  // A partner's link fills the calculator (main repo docs/web/partner-links.md): `?receiver=T…` (checked like a typed
+  // one), `?transfers=N` and `?to=new` (USDT to an address with no USDT: 131k each) or `?energy=N` (an exact amount).
+  // Anything out of range is shown as such, as if typed. The partner's `utm_*` tags travel on to the app.
+  const link = new URLSearchParams(window.location.search);
+  const carried = [...link].filter(([k]) => /^utm_(source|medium|campaign|content|term)$/.test(k));
+  {
+    const e = Math.round(Number(link.get("energy")));
+    const n = Math.round(Number(link.get("transfers")));
+    const to = link.get("to");
+    const pick: Op = Number.isFinite(e) && e > 0 ? "custom" : to === "new" || to === "fresh" ? "fresh" : "holder";
+    current = pick;
+    opButtons.forEach((x) => x.setAttribute("aria-checked", String(x.dataset.op === pick)));
+    if (pick === "custom") energyInput.value = String(Math.max(minEnergy(), Math.round(e / step()) * step()));
+    else if (Number.isFinite(n) && n > 0) transfersInput.value = String(n);
+    const rx = link.get("receiver");
+    if (rx) {
+      receiverInput.value = rx;
+      void checkReceiver(true);
+    }
+  }
 
   fetch(`${API_URL}/buy`, { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
