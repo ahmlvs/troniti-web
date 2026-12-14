@@ -1,6 +1,6 @@
 ---
 title: "OUT_OF_ENERGY on TRON: why a USDT transfer failed, and what it still cost"
-description: "A USDT transfer that fails with OUT_OF_ENERGY moves no USDT but still spends the energy and TRX it had. Real failures from the chain, what each one lost, and how to avoid it."
+description: "A transfer failing with OUT_OF_ENERGY moves no USDT but still spends its energy and TRX. Real failures from the chain, what each lost, how to avoid it."
 updated: 2026-12-10
 tags: ["errors", "fees"]
 section: send

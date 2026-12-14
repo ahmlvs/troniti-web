@@ -1,6 +1,6 @@
 ---
 title: "USDT TRC-20 transfer fee: what you pay, and how to pay less"
-description: "A USDT transfer on TRON burns 6.43 TRX — or 13.03 when the recipient holds no USDT — plus 0.345 for bandwidth. Measured on 14,408 transfers: who pays what, and four ways to pay less."
+description: "A USDT transfer on TRON burns 6.43 TRX (13.03 if the recipient has no USDT) plus 0.345 for bandwidth. Measured on 14,408 transfers; four ways to pay less."
 updated: 2026-12-10
 tags: ["fees", "energy"]
 section: send

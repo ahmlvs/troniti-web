@@ -22,7 +22,7 @@ export default {
   "list.and": " and ",
 
   // ------------------------------------------------------------------ the site: head, header, footer
-  "site.description": "TRON energy for USDT transfers — rent it in seconds for {price} TRX or buy any amount for any address — and extended TRON staking in your own wallet, non-custodial.",
+  "site.description": "TRON energy for USDT transfers: rent it in seconds for {price} TRX or buy any amount for any address. Plus non-custodial TRON staking in your own wallet.",
   "site.org": "TRON energy for USDT transfers (rent or buy, delivered in seconds) and non-custodial TRON staking: voting rewards and energy rental through a restricted on-chain permission that can never move client funds.",
   "nav.live": "live on mainnet",
   "nav.rent": "Rent energy",
@@ -268,7 +268,7 @@ export default {
 
   // ------------------------------------------------------------------ Buy TRON Energy, the calculator (/buy-tron-energy/)
   "buy.title": "Buy TRON Energy — calculator for USDT transfers: energy, burn cost, savings · troniti",
-  "buy.description": "How much energy and TRX do your USDT transfers need? Calculate the energy, what the network would burn, and what you save buying it from troniti — {price} TRX per {unit} energy for one hour, for any address.",
+  "buy.description": "Calculate the energy your USDT transfers need, what the network would burn and what you save. {price} TRX per {unit} energy for an hour, for any address.",
   "buy.h1": "Buy <span class=\"text-accent\">TRON Energy</span>",
   "buy.lead": "How much energy do your USDT transfers need — and what do you save buying it instead of burning TRX? Any amount, any receiver: calculate here, order in the app.",
   "buy.burnLine": "A USDT transfer burns ≈{holder} TRX without energy, or ≈{fresh} TRX to an address with no USDT. The same energy from troniti: {oursHolder} and {oursFresh} TRX.",
@@ -332,7 +332,7 @@ export default {
   // ------------------------------------------------------------------ TRON Energy Price Today (/tron-energy-price/)
   "price.title": "TRON Energy Price Today — from {cheapest} TRX per USDT transfer · troniti",
   "price.titleNone": "TRON Energy Price Today — live rates from every provider, hourly · troniti",
-  "price.description": "What {pkg} TRON energy — one USDT transfer — costs for an hour at {count} providers, checked every hour: from {cheapest} TRX ({who}) to {dearest} TRX, against {burn} TRX burned. A week of history and the cheapest hour of the day.",
+  "price.description": "{pkg} TRON energy (one USDT transfer) for an hour at {count} providers, checked hourly: from {cheapest} TRX ({who}) to {dearest} TRX, vs {burn} TRX burned.",
   "price.descriptionNone": "What {pkg} TRON energy — one USDT transfer — costs for an hour at every provider, checked every hour, against {burn} TRX burned.",
   "price.schemaName": "TRON Energy Price Today",
   "price.loading": "Loading the latest prices…",
@@ -430,7 +430,7 @@ export default {
 
   // ------------------------------------------------------------------ TRON Staking, extended (/tron-staking/)
   "stk.title": "TRON Staking, extended — ~{yield}% on your TRX, non-custodial · troniti",
-  "stk.description": "Stake TRX and earn ~{yield}% a year before our fee: voting rewards claimed and restaked daily, plus your idle energy rented to buyers — in your own wallet, through a permission that can never move your funds.",
+  "stk.description": "Stake TRX for ~{yield}% a year before our fee: rewards restaked daily, idle energy rented out — in your own wallet, via a permission that can never move funds.",
   "stk.hero.prompt": "extended TRON staking · non-custodial",
   "stk.hero.h1": "Earn the <span class=\"text-accent\">maximum</span> on your TRX.",
   "stk.hero.lead": "<span class=\"text-text\">Keep your keys</span> — troniti operates your stake through an on-chain permission that can <span class=\"text-text\">never move your funds</span>.",
@@ -545,7 +545,7 @@ export default {
 
   // ------------------------------------------------------------------ TRON Energy for Business (/business/)
   "bp.title": "TRON Energy for Business — USDT payouts without burning TRX · troniti",
-  "bp.description": "Energy Autopilot for wallets that send USDT all day: energy on the wallet ahead of its transfers, nothing to integrate, no keys. {price} TRX per {k} energy used instead of {burn} TRX burned. Free wallet check.",
+  "bp.description": "Energy Autopilot for wallets that send USDT all day: energy before transfers, no keys. {price} TRX per {k} used vs {burn} TRX burned. Free wallet check.",
   "bp.prompt": "energy autopilot · for business",
   "bp.h1": "TRON Energy <span class=\"text-accent\">for Business</span>",
   "bp.lead": "Your hot wallet stops burning TRX. We keep energy on it ahead of your USDT transfers — nothing to integrate, no keys — and you pay {price} TRX per {k} energy it used.",
@@ -617,7 +617,7 @@ export default {
 
   // ------------------------------------------------------------------ the library (/learn/)
   "learn.title": "Learn — TRON energy, USDT fees and staking, explained · troniti",
-  "learn.description": "What a USDT transfer on TRON really costs, why transfers fail with OUT_OF_ENERGY, how energy and staking work — measured on chain by the people who run an energy service.",
+  "learn.description": "What a USDT transfer on TRON costs, why it fails with OUT_OF_ENERGY, how energy and staking work — measured on chain by people who run an energy service.",
   "learn.h1": "TRON energy, <span class=\"text-accent\">actually</span> explained",
   "learn.lead": "What a USDT transfer really costs, why one fails, and how staking and energy rental work — measured on chain, written by the people running the engine.",
   "learn.send.title": "Sending USDT on TRON",

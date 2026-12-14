@@ -1,6 +1,6 @@
 ---
 title: "TRON Stake 2.0 explained: staking, voting rewards, sTRX"
-description: "What staking TRX gives you under Stake 2.0: votes and voting rewards (~3.3% a year), energy or bandwidth every day, a 14-day exit — and how it compares with JustLend's sTRX and an operator."
+description: "Staking TRX under Stake 2.0: votes and rewards (~3.3% a year), daily energy or bandwidth, a 14-day exit — compared with JustLend's sTRX and an operator."
 updated: 2026-12-01
 tags: ["basics", "staking"]
 order: 1
