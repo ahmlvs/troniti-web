@@ -7,7 +7,7 @@ import { localeOf } from "../i18n/index.js";
 
 const L = localeOf(Astro);
 const vars = { small: L.num(10_000), big: L.num(100_000), fee: L.dec(STAKING.feePct) };
-const faqs = ["custodial", "minimum", "locked", "stop", "gone", "demand", "fee", "chain"].map((id) => ({
+const faqs = ["custodial", "minimum", "locked", "stop", "gone", "demand", "vote", "fee", "chain"].map((id) => ({
   q: L.t(`stk.faq.${id}.q`),
   a: L.t(`stk.faq.${id}.a`, vars),
 }));

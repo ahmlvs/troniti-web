@@ -537,6 +537,8 @@ export default {
   "stk.faq.gone.a": "Nothing happens to your funds. The stake sits in your wallet under your keys — it just goes back to earning plain voting rewards until you revoke the permission or take over. Delegations expire on their own.",
   "stk.faq.demand.q": "What if energy demand drops?",
   "stk.faq.demand.a": "Then we simply don't sell — no forced fills at junk rates; your energy sits unrented while the staking loop keeps compounding as the baseline. And the app shows actuals, not projections: rentals are booked only after the payout lands on-chain, itemized line by line.",
+  "stk.faq.vote.q": "Who do you vote for?",
+  "stk.faq.vote.a": "By default, the elected super representative that pays voters the most, re-checked every day; your votes move when a better one appears. Prefer your own SR? Pick it in the app and the votes stay there.",
   "stk.faq.fee.q": "How is the fee collected if the permission can't move funds?",
   "stk.faq.fee.a": "Prepaid credit: you send a small deposit yourself — a regular transfer you initiate. The {fee}%/yr fee meters against that balance as the service runs; at zero we simply stop until you top up. Billing can only draw down what you've already deposited — it can't reach into the wallet.",
   "stk.faq.chain.q": "Which chain?",

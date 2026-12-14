@@ -134,6 +134,10 @@ for (const lang of LANGS) {
     ok(`${L.path("/tron-staking/")}: the switcher lists ${LANGS.join(" + ")}`, JSON.stringify(listed) === JSON.stringify(want), listed.join(", "));
     const current = await page.$eval("header details.langs a[aria-current=page]", (a) => a.dataset.lang).catch(() => null);
     ok(`${L.path("/tron-staking/")}: this language is marked`, current === lang, String(current));
+    // Who picks the SR: the FAQ says so on the page and in its JSON-LD.
+    const faq = await page.$$eval('script[type="application/ld+json"]', (ss) => ss.map((x) => JSON.parse(x.textContent)).filter((x) => x["@type"] === "FAQPage").flatMap((x) => x.mainEntity.map((q) => q.name)));
+    const shown = await page.$eval("#faq", (s) => s.textContent);
+    ok(`${L.path("/tron-staking/")}: the FAQ answers who we vote for`, faq.includes(L.t("stk.faq.vote.q")) && shown.includes(L.t("stk.faq.vote.q")), faq.join(" | "));
     const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
     if (next !== lang && staking.langs.includes(next)) {
       await page.click(`header details.langs a[data-lang="${next}"]`);
