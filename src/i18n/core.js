@@ -13,7 +13,7 @@
 
 // How each language groups and points a number. English as the site always printed it: 64,285 and 2.50; Russian
 // 64 285 and 2,50 (the group mark a no-break space, so a number never breaks across lines).
-const NUMBERS = { en: "en-US", ru: "ru-RU" };
+const NUMBERS = { en: "en-US", ru: "ru-RU", es: "es-ES" };
 
 const HTML = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escape = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => HTML[c]);

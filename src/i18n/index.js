@@ -8,9 +8,10 @@
 import { makeLocale } from "./core.js";
 import en from "./en.js";
 import ru from "./ru.js";
+import es from "./es.js";
 
 /** @type {Record<string, Record<string, any>>} */
-export const DICTS = { en, ru };
+export const DICTS = { en, ru, es };
 /** The languages a page is built in, English first. A language is added here once it is whole. */
 export const LANGS = Object.keys(DICTS);
 export const DEFAULT_LANG = "en";
@@ -18,11 +19,11 @@ export const DEFAULT_LANG = "en";
 // Each language as the switcher shows it: its own name, in its own words, and a flag beside it (as on Booking - the
 // founder's choice for ailiste, 2026-10-23). English wears the United Kingdom's, as on ailiste.
 /** @type {Record<string, string>} */
-export const LANG_NAMES = { en: "English", ru: "Русский" };
+export const LANG_NAMES = { en: "English", ru: "Русский", es: "Español" };
 /** @type {Record<string, string>} */
-export const FLAGS = { en: "gb", ru: "ru" };
+export const FLAGS = { en: "gb", ru: "ru", es: "es" };
 /** How Open Graph names each: a language and the country it is most read in. @type {Record<string, string>} */
-export const OG_LOCALES = { en: "en_GB", ru: "ru_RU" };
+export const OG_LOCALES = { en: "en_GB", ru: "ru_RU", es: "es_ES" };
 
 const made = new Map();
 export const locale = (lang = DEFAULT_LANG) => {
