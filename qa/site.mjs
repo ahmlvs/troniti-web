@@ -265,6 +265,20 @@ for (const lang of LANGS) {
     href: document.querySelector("[data-continue]").getAttribute("href"),
   }));
   ok(`${L.path("/buy-tron-energy/")}: an exact amount from a link`, exact.op === "custom" && exact.energy === "200000" && new URL(exact.href).searchParams.get("energy") === "200000", JSON.stringify(exact));
+  // An amount typed the way the language writes it (131,000 / 131 000 / 131.000) is that amount: a number field
+  // took Spain's 131.000 for 131 and, on leaving it, made it the 65,000 minimum.
+  const written = L.num(131_000);
+  await page.fill("[data-energy]", written);
+  await page.dispatchEvent("[data-energy]", "input");
+  await page.$eval("[data-energy]", (i) => i.blur());
+  const typedIn = await page.evaluate(() => ({
+    field: document.querySelector("[data-energy]").value,
+    needed: document.querySelector("[data-needed]").textContent.trim(),
+    href: document.querySelector("[data-continue]").getAttribute("href"),
+    disabled: document.querySelector("[data-continue]").getAttribute("aria-disabled"),
+  }));
+  ok(`${L.path("/buy-tron-energy/")}: ${JSON.stringify(written)} typed is 131 thousand`, typedIn.field === "131000" && typedIn.needed === written
+     && new URL(typedIn.href).searchParams.get("energy") === "131000" && typedIn.disabled === "false", JSON.stringify(typedIn));
   await page.goto(BASE + L.path("/buy-tron-energy/") + "?receiver=TNotAnAddress&transfers=abc", { waitUntil: "networkidle" });
   await page.waitForTimeout(200);
   const badLink = await page.evaluate(() => ({

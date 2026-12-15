@@ -106,15 +106,15 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
             <div class="mt-2 flex items-stretch gap-2">
               <button type="button" data-step="-1" aria-label={L.t("buy.less")}
                 class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">−</button>
+              {/* text fields with a digit keyboard, read by src/scripts/buy.ts (`typed`), not number fields: a number
+                  field takes Spain's 131.000 (131 thousand) for 131 and keeps nothing of 1.000.000 */}
               <input
                 data-transfers
-                type="number"
+                type="text"
                 inputmode="numeric"
-                min="1"
-                step="1"
                 value="1"
                 aria-label={L.t("buy.count")}
-                class="no-spin mono w-full rounded-lg border border-border bg-bg px-4 py-3 text-center text-sm outline-none focus:border-accent"
+                class="mono w-full rounded-lg border border-border bg-bg px-4 py-3 text-center text-sm outline-none focus:border-accent"
               />
               <button type="button" data-step="1" aria-label={L.t("buy.more")}
                 class="w-12 rounded-lg border border-border bg-bg text-lg transition-colors hover:border-accent hover:text-accent">+</button>
@@ -147,13 +147,10 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
             </div>
             <input
               data-energy
-              type="number"
+              type="text"
               inputmode="numeric"
-              min={BUY.minEnergy}
-              max={BUY.maxEnergy}
-              step={BUY.step}
               value={BUY.presets[0]}
-              class="no-spin mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
+              class="mono mt-3 w-full rounded-lg border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent"
             />
             <p
               data-limit
@@ -307,16 +304,6 @@ const holderBurn = trx(NETWORK.usdtToHolder * NETWORK.burnSunPerEnergy);
   }
   .op[aria-checked="true"] span:first-child {
     color: var(--color-accent);
-  }
-  /* number fields without the browser's spinners (the stepper and the snapping do it better) */
-  .no-spin::-webkit-outer-spin-button,
-  .no-spin::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-  .no-spin {
-    -moz-appearance: textfield;
-    appearance: textfield;
   }
   [data-state="checking"] .status-dot,
   [data-state="unknown"] .status-dot {

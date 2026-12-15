@@ -45,6 +45,16 @@ if (root) {
   const step = () => terms?.step ?? BUY.step;
   const minEnergy = () => terms?.min_energy ?? BUY.minEnergy;
 
+  // A count typed the reader's way. Both fields hold whole numbers, so a mark between groups of exactly three digits
+  // groups thousands, the same mark each time: 131,000 (English), 131 000 (Russian) and 131.000 (Spanish) are
+  // each 131000, and 1.000.000 is a million. Any other mark is a decimal point (2.5, 2,5), which the field's rule
+  // then refuses. Anything else reads as 0, like an empty field, including 0x10, 1e5 and Infinity, which Number()
+  // would take.
+  const typed = (raw: string) => {
+    const s = raw.replace(/\s/g, "");
+    if (/^\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s)) return Number(s.replace(/[.,]/g, ""));
+    return /^\d+([.,]\d+)?$/.test(s) ? Number(s.replace(",", ".")) : 0;
+  };
   const transfersValid = (n: number) => Number.isInteger(n) && n >= 1 && n <= maxTransfers();
   const energyValid = (e: number) => Number.isInteger(e) && e >= minEnergy() && e <= maxEnergy() && e % step() === 0;
 
@@ -72,10 +82,9 @@ if (root) {
     capButton.textContent = cap >= 1_000_000 ? L.t("fmt.M", { v: L.dec(cap / 1_000_000) }) : L.t("fmt.k", { v: L.dec(cap / 1000) });
     capButton.classList.toggle("hidden", presets.some((b) => Number(b.dataset.preset) === cap));
     $("[data-max-energy]").textContent = fmt(cap);
-    energyInput.max = String(cap);
 
-    const n = Number(transfersInput.value);
-    const e = Number(energyInput.value);
+    const n = typed(transfersInput.value);
+    const e = typed(energyInput.value);
     const inputOk = custom ? energyValid(e) : transfersValid(n);
     flag($("[data-transfers-hint]"), !custom && !inputOk);
     flag($("[data-limit]"), custom && !inputOk);
@@ -118,12 +127,12 @@ if (root) {
 
   // leaving a field snaps it into its rule
   transfersInput.addEventListener("blur", () => {
-    const n = Math.round(Number(transfersInput.value)) || 1;
+    const n = Math.round(typed(transfersInput.value)) || 1;
     transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, n)));
     update();
   });
   energyInput.addEventListener("blur", () => {
-    const v = Number(energyInput.value) || minEnergy();
+    const v = typed(energyInput.value) || minEnergy();
     energyInput.value = String(Math.min(maxEnergy(), Math.max(minEnergy(), Math.round(v / step()) * step())));
     update();
   });
@@ -132,14 +141,14 @@ if (root) {
     b.addEventListener("click", () => {
       current = b.dataset.op as Op;
       opButtons.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-      if (current !== "custom") transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, Number(transfersInput.value) || 1)));
+      if (current !== "custom") transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, Math.round(typed(transfersInput.value)) || 1)));
       update();
     }),
   );
   // the stepper: one less / one more, within 1..the most one order carries
   root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
     b.addEventListener("click", () => {
-      const v = (Math.round(Number(transfersInput.value)) || 1) + Number(b.dataset.step);
+      const v = (Math.round(typed(transfersInput.value)) || 1) + Number(b.dataset.step);
       transfersInput.value = String(Math.min(maxTransfers(), Math.max(1, v)));
       update();
     }),
