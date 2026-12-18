@@ -44,7 +44,7 @@ const points = L.v("band.points") as string[];
     </div>
     <div class="rounded-xl border border-border bg-bg-card p-8 text-center">
       <p class="mono text-6xl font-bold tracking-tight text-accent">~{L.dec(STAKING.yieldPct)}%</p>
-      <p class="mt-3 text-sm text-text-muted">{L.t("band.year", { fee: L.dec(STAKING.feePct) })}</p>
+      <p class="mt-3 text-sm text-text-muted">{L.t("band.year")}</p>
       <div class="mono mx-auto mt-6 max-w-xs space-y-1.5 text-left text-sm">
         <div class="flex justify-between"><span class="text-text-muted">{L.t("band.voting")}</span><span>~{L.dec(STAKING.votingPct)}%</span></div>
         <div class="flex justify-between"><span class="text-text-muted">{L.t("band.energy")}</span><span>~{L.dec(STAKING.energyPct)}%</span></div>

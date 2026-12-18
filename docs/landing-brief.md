@@ -23,8 +23,9 @@ all times; troniti is an *active operator*, not an owner.
   upside of a managed strategy with none of the "give them your coins" risk.*
 - **Hands-off:** staking, claiming, re-voting, and energy rental are continuous and fiddly (24h claim
   limits, bandwidth budgeting, 30-day delegation cycles). troniti runs it automatically.
-- **Transparent pricing:** a flat **2%/year** fee on capital under management, prepaid as metered
-  credit — **not** a revenue share. You keep the yield.
+- **Free:** management is free since 2026-12-18 (troniti roadmap D27) — grant the permission and
+  troniti does all of it every day, at no charge. No fee, no deposit, no profit share; you keep the
+  whole yield. (Before: a flat 2%/year on capital under management, prepaid as metered credit.)
 
 ## The trust model (make this unmissable)
 
@@ -57,7 +58,7 @@ competitors whose grant asks for `UnfreezeBalanceV2`.)
 6. **Track record** — "live on mainnet" + a few real on-chain proof txids (delegation + payout) +
    capital managed. Honest framing (see the hardcoded block below); the *method* is the proof, not the
    (currently small) absolute sums.
-7. **Pricing** — 2%/year AUM, prepaid credit, no profit share. One clear sentence + a small example.
+7. **Pricing** — free: no fee, no deposit, no profit share. One clear sentence + a small example.
 8. **FAQ** — custody, "can you steal my funds?", revocation, supported chain, minimums.
 9. **CTA / waitlist** — email capture and/or "Connect wallet" → `app.troniti.com`.
 10. **Footer** — links, on-chain proofs, contact, socials (@ahmlvs).
@@ -88,7 +89,8 @@ competitors whose grant asks for `UnfreezeBalanceV2`.)
   nobody optimizes. We do.
 
 **Pricing**
-- *2% per year, on the capital we manage. Prepaid. No profit share — you keep the yield.*
+- *Management is free: no fee, no profit share — you keep all of the yield.* (No clause about a
+  future fee: "free" and that's it — the founder, 2026-12-18.)
 
 **FAQ (seed)**
 - *Is this custodial?* No. You keep your keys; we hold a restricted permission, not your funds.
@@ -179,5 +181,5 @@ src/
 ## Do NOT copy (our differentiators vs TronSave's seller UX)
 - Their permission grant asks for `UnfreezeBalanceV2`; **ours never does** — our smaller op set is the
   trust edge. Our grant screen shows strictly fewer powers.
-- Their billing is a ~25% revenue share; **ours is a flat 2%/yr AUM prepaid credit.** Pricing copy must
-  reflect metered credit, not a profit split.
+- Their billing is a ~25% revenue share; **ours is free** (since 2026-12-18; a flat 2%/yr AUM prepaid
+  credit before). Pricing copy says free, plainly.

@@ -10,9 +10,9 @@ export const APP_URL =
 export const BUY_APP_URL = `${APP_URL}/buy`;
 export const STAKING_APP_URL = `${APP_URL}/dashboard`;
 
-// The yield the staking page quotes, BEFORE our 2% fee (founder, 2026-11-30: 12%, to be reworked separately):
-// voting ~3.3% + energy rental ~8.7%.
-export const STAKING = { yieldPct: 12, votingPct: 3.3, energyPct: 8.7, feePct: 2 };
+// The yield the staking page quotes (founder, 2026-11-30: 12%, to be reworked separately): voting ~3.3% + energy
+// rental ~8.7%. Management is free since 2026-12-18 (D27): no fee, so this is also what the client keeps.
+export const STAKING = { yieldPct: 12, votingPct: 3.3, energyPct: 8.7 };
 
 // The public API (api.troniti.com): the Rent TRON Energy page reads the ZapBuy service's live
 // status from it (GET /zapbuy). Override with PUBLIC_API_URL for a local API.

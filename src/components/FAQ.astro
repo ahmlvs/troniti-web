@@ -2,11 +2,10 @@
 // Screen 9 of the question ladder: the practical tail. The big questions are
 // answered by the page above (custody → trust screen, incl. the hacked-server
 // worst case; yield → screen 3; cost → the ledger) — no duplicates here.
-import { STAKING } from "../config";
 import { localeOf } from "../i18n/index.js";
 
 const L = localeOf(Astro);
-const vars = { small: L.num(10_000), big: L.num(100_000), fee: L.dec(STAKING.feePct) };
+const vars = { small: L.num(10_000), big: L.num(100_000) };
 const faqs = ["custodial", "minimum", "locked", "stop", "gone", "demand", "vote", "fee", "chain"].map((id) => ({
   q: L.t(`stk.faq.${id}.q`),
   a: L.t(`stk.faq.${id}.a`, vars),

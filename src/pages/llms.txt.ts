@@ -70,7 +70,7 @@ export const GET: APIRoute = async () => {
     "",
     "## Staking",
     "",
-    `- [TRON Staking, extended](${SITE}/tron-staking/): ~${STAKING.yieldPct}% a year on staked TRX before troniti's ${STAKING.feePct}% annual fee (voting rewards ~${STAKING.votingPct}%, energy rental ~${STAKING.energyPct}%). The TRX stays in the owner's wallet. troniti operates it through an active permission that allows exactly five operations (stake, vote, claim rewards, delegate and undelegate resources) and no transfers; the owner can remove it with their own key at any moment.`,
+    `- [TRON Staking, extended](${SITE}/tron-staking/): ~${STAKING.yieldPct}% a year on staked TRX (voting rewards ~${STAKING.votingPct}%, energy rental ~${STAKING.energyPct}%), and the management is free: no fee, no deposit. The TRX stays in the owner's wallet. troniti operates it through an active permission that allows exactly five operations (stake, vote, claim rewards, delegate and undelegate resources) and no transfers; the owner can remove it with their own key at any moment.`,
     "",
     "## Guides",
     "",
