@@ -20,7 +20,7 @@ figure:
 hour. This article explains where they come from.*
 
 There is no fixed "USDT fee" on TRON. A transfer is a call to the USDT smart contract, and
-the call costs two network resources: **energy** for running the contract and **bandwidth**
+the call costs [two network resources](/learn/tron-energy-vs-bandwidth/): **energy** for running the contract and **bandwidth**
 for the bytes of the transaction. If your wallet has them, the transfer costs no TRX at all.
 If it doesn't, the network burns TRX from your wallet to cover what is missing.
 

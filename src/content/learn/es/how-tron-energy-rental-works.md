@@ -32,7 +32,7 @@ contrato inteligente, y las llamadas a contratos inteligentes consumen **energí
 recursos renovables de TRON (el otro, el ancho de banda, paga las transacciones simples).
 
 Una sola transferencia de USDT consume aproximadamente entre 65.000 y 130.000 de energía, según si
-la dirección que recibe ha tenido USDT antes. Quien no tiene energía paga igualmente, quemando TRX a
+la dirección que recibe tiene USDT en ese momento. Quien no tiene energía paga igualmente, quemando TRX a
 un precio mucho peor. Para una empresa que hace cientos de transferencias al día, esa diferencia es
 una partida real del presupuesto.
 

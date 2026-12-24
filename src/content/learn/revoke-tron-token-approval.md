@@ -16,7 +16,7 @@ figure:
     - { l: "stops theft that has already happened", r: "no", tone: "accent" }
 ---
 
-**The short answer:** open your address on [Tronscan](https://tronscan.org), find the list of **approvals**, and set those you do not recognise or no longer use to zero. Each one is a small transaction: 33,764 energy, or about 3.38 TRX if you have no energy. If USDT has already been taken without your consent, first move what is left to
+**The short answer:** open your address on [Tronscan](https://tronscan.org), find the list of **approvals**, and set those you do not recognize or no longer use to zero. Each one is a small transaction: 33,764 energy, or about 3.38 TRX if you have no energy. If USDT has already been taken without your consent, first move what is left to
 a new wallet, and then revoke.
 
 ## What an approval is

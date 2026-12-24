@@ -1,6 +1,6 @@
 ---
-title: "Superrepresentantes de TRON: a quién votar y cuánto paga el voto"
-description: "Votar a un superrepresentante de TRON paga entre un 3,0 y un 3,3 % anual sobre tu TRX en staking. Cuánto pagó cada uno y dos opciones que no pagan nada."
+title: "Super representantes de TRON: a quién votar y cuánto paga el voto"
+description: "Votar a un super representante de TRON paga entre un 3,0 y un 3,3 % anual sobre tu TRX en staking. Cuánto pagó cada uno y dos opciones que no pagan nada."
 updated: 2026-12-24
 publish: 2027-02-08
 tags: ["staking", "basics"]
@@ -9,7 +9,7 @@ order: 9
 figure:
   title: "recompensa por votar al año, 24 de diciembre de 2026"
   lines:
-    - { l: "el mejor superrepresentante", r: "3,33 %", tone: "ok" }
+    - { l: "el mejor super representante", r: "3,33 %", tone: "ok" }
     - { l: "el más grande, puesto 1", r: "3,14 %" }
     - { l: "el peor de los 27", r: "3,00 %" }
     - { l: "uno que se queda el 100 %", r: "0 %", tone: "bad" }
@@ -17,13 +17,13 @@ figure:
     - { l: "si además alquilas la energía", r: "cerca del 12 %", tone: "accent" }
 ---
 
-**La respuesta corta:** si haces staking de TRX y votas, casi cualquier buen superrepresentante te da alrededor de un **3,3 % anual**. Entre el mejor y el
+**La respuesta corta:** si haces staking de TRX y votas, casi cualquier buen super representante te da alrededor de un **3,3 % anual**. Entre el mejor y el
 peor de los 27 solo hay un tercio de punto. Lo que de verdad cuesta dinero es **no votar** o votar a un candidato que se queda el 100 % de la
 recompensa. Las dos cosas pagan cero.
 
-## Qué hace un superrepresentante
+## Qué hace un super representante
 
-27 superrepresentantes (SR) se turnan para producir los bloques de TRON. Los eligen quienes tienen TRX: cada TRX en staking da un voto. A cambio, la red
+27 super representantes (SR) se turnan para producir los bloques de TRON. Los eligen quienes tienen TRX: cada TRX en staking da un voto. A cambio, la red
 paga a los votantes, bloque a bloque:
 
 - **128 TRX por bloque** se reparten entre los 127 candidatos con más votos, en proporción a sus votos;
@@ -33,7 +33,7 @@ Cada candidato se queda una parte, el **brokerage**, y el resto va a sus votante
 
 ## Lo que pagaban el 24 de diciembre de 2026
 
-| superrepresentante | puesto | se queda | el votante gana al año |
+| super representante | puesto | se queda | el votante gana al año |
 | --- | --- | --- | --- |
 | okcoin.jp | 26 | 5 % | 3,330 % |
 | metaversehome | 17 | 0 % | 3,329 % |
@@ -61,7 +61,7 @@ Con 10.000 TRX, la diferencia entre la primera fila y la última es de 33 TRX al
 ## Cómo votar
 
 1. Haz staking de TRX, para energía o para ancho de banda. En los dos casos recibes un voto por TRX.
-2. En tu billetera o en [Tronscan](https://tronscan.org), abre la lista de superrepresentantes, elige uno y dale todos tus votos. Puedes repartirlos, pero
+2. En tu billetera o en [Tronscan](https://tronscan.org), abre la lista de super representantes, elige uno y dale todos tus votos. Puedes repartirlos, pero
    apenas compensa.
 3. Los votos cuentan desde el siguiente ciclo de seis horas.
 4. **Reclama la recompensa tú mismo.** Espera hasta que lo hagas, y puedes reclamarla una vez cada 24 horas.

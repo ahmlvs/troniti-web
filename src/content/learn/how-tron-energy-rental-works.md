@@ -30,7 +30,7 @@ call, and smart-contract calls consume **energy** — one of TRON's two renewabl
 resources (the other, bandwidth, pays for plain transactions).
 
 A single USDT transfer burns roughly 65,000–130,000 energy, depending on whether the
-receiving address has held USDT before. Whoever doesn't have energy still pays — by
+receiving address holds any USDT at that moment. Whoever doesn't have energy still pays — by
 burning TRX at a much worse rate. For a business moving hundreds of transfers a day,
 that difference is a real line item.
 

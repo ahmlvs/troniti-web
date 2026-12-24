@@ -34,7 +34,7 @@ edebilirsiniz.
 
 ## Birinci şey: oylar
 
-Stake edilen her TRX size bir oy verir. Oylarınızı **süper temsilcilere** — blok üreticilerine —
+Stake edilen her TRX size bir oy verir. Oylarınızı [süper temsilcilere](/tr/learn/tron-super-representatives-voting-rewards/) — blok üreticilerine —
 verirsiniz ve ağ onları desteklediğiniz için oylama ödülleri öder. Pratikte bu, doğrulayıcıya ve
 komisyonuna göre biraz değişerek **yılda ~%3,3** civarına denk gelir.
 
@@ -65,7 +65,7 @@ verilebilen](/tr/learn/how-tron-energy-rental-works/) yarıdır — her durumda 
 İstediğiniz miktarı, istediğiniz an unstake edebilirsiniz. İkisi de protokol düzeyinde olan iki
 zamanlama kuralı geçerlidir:
 
-- Unstake edilen TRX, çekilebilmeden önce **14 gün** bekler. Oyları ve kaynağı hemen durur — bekleme
+- Unstake edilen TRX, çekilebilmeden önce [14 gün](/tr/learn/unstake-trx/) bekler. Oyları ve kaynağı hemen durur — bekleme
   paraya uygulanır, maruziyetinize değil.
 - Dışarıya delege ettiğiniz enerjinin önce geri gelmesi gerekir: bir delegasyon, stake'in o dilimi
   unstake edilebilmeden önce süresinin sonuna kadar (günler, en fazla 30) devam eder.

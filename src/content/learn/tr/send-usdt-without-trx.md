@@ -101,7 +101,7 @@ Transferi yine de üç şey durdurabilir:
 
 ## Yol 2: GasFree — ücret USDT'nizden düşülür
 
-GasFree, TRON'un USDT için kendi gas'sız hizmetidir. Transferi cüzdanınızda imzalarsınız; bir
+[GasFree](/tr/learn/gasfree-tronlink-fee/), TRON'un USDT için kendi gas'sız hizmetidir. Transferi cüzdanınızda imzalarsınız; bir
 aktarıcı (relayer) onu gönderir, enerjisini ve bant genişliğini öder; ücret USDT olarak alınır.
 TronLink bunu destekler, başka birkaç cüzdan da.
 

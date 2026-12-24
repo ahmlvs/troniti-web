@@ -20,7 +20,7 @@ figure:
 actualizada cada hora. Este artículo explica de dónde salen.*
 
 En TRON no existe una «comisión de USDT» fija. Una transferencia es una llamada al contrato
-inteligente de USDT, y esa llamada consume dos recursos de la red: **energía** para ejecutar el
+inteligente de USDT, y esa llamada consume [dos recursos de la red](/es/learn/tron-energy-vs-bandwidth/): **energía** para ejecutar el
 contrato y **ancho de banda** para los bytes de la transacción. Si tu billetera los tiene, la
 transferencia no cuesta ningún TRX. Si no, la red quema TRX de tu billetera para cubrir lo que
 falta.

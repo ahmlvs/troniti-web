@@ -30,7 +30,7 @@ En TronLink y en [Tronscan](https://tronscan.org) todo está en la sección Stak
 
 ## Qué pasa con el resto
 
-- **Los votos.** Un TRX es un voto. Si sacas una parte y tienes todos los votos emitidos, la red quita la misma proporción a cada superrepresentante. Los demás siguen ganando.
+- **Los votos.** Un TRX es un voto. Si sacas una parte y tienes todos los votos emitidos, la red quita la misma proporción a cada super representante. Los demás siguen ganando.
 - **La energía o el ancho de banda** baja al momento en la parte que sacaste.
 - **La recompensa que ya ganaste** se queda, y puedes reclamarla más tarde.
 
@@ -38,7 +38,7 @@ En TronLink y en [Tronscan](https://tronscan.org) todo está en la sección Stak
 
 - **Como mucho 32 retiros en espera a la vez.** Si sacas un poco cada día, llegarás a ese tope.
 - **La energía prestada con bloqueo** solo vuelve cuando acaba el bloqueo, 30 días como máximo. Después empiezan los 14 días.
-- **Los 14 días son un parámetro de la red.** Los superrepresentantes pueden cambiarlo votando. El 24 de diciembre de 2026 eran 14.
+- **Los 14 días son un parámetro de la red.** Los super representantes pueden cambiarlo votando. El 24 de diciembre de 2026 eran 14.
 
 ## ¿Has cambiado de idea?
 
@@ -46,7 +46,7 @@ Hay un botón para cancelar. Cancela **todos** los retiros en espera a la vez: e
 
 ## ¿Se puede ir más rápido?
 
-**Desde tu propio staking, no.** Nadie puede acortar los 14 días: ni la billetera, ni un superrepresentante, ni un «agente de soporte». Si te ofrecen desbloquear TRX pagando, es una estafa.
+**Desde tu propio staking, no.** Nadie puede acortar los 14 días: ni la billetera, ni un super representante, ni un «agente de soporte». Si te ofrecen desbloquear TRX pagando, es una estafa.
 
 Lo que hace la gente:
 

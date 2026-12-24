@@ -20,7 +20,7 @@ figure:
 **The short answer:** a USDT TRC-20 address is an ordinary TRON address. It **starts with a capital T and has 34 characters**, letters and digits. One address holds your TRX, your USDT and every other token on TRON. If the address starts with `0x`, `UQ`, `EQ`
 or `bc1`, it belongs to another network.
 
-## How to recognise it
+## How to recognize it
 
 | the address starts with | network | USDT TRC-20 can be sent there |
 | --- | --- | --- |

@@ -104,7 +104,7 @@ Tres cosas todavía pueden frenar la transferencia:
 
 ## Forma 2: GasFree — la comisión sale de tus USDT
 
-GasFree es el servicio propio de TRON para enviar USDT sin gas. Firmas la transferencia en tu
+[GasFree](/es/learn/gasfree-tronlink-fee/) es el servicio propio de TRON para enviar USDT sin gas. Firmas la transferencia en tu
 billetera; un retransmisor la envía y paga su energía y su ancho de banda; la comisión se cobra en
 USDT. TronLink lo admite, y también varias billeteras más.
 

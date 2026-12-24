@@ -34,7 +34,7 @@ without unstaking; and you can unstake any part of your stake at any time, with 
 
 ## Thing one: votes
 
-Every staked TRX gives you one vote. You cast votes for **super representatives** — the
+Every staked TRX gives you one vote. You cast votes for [super representatives](/learn/tron-super-representatives-voting-rewards/) — the
 block producers — and the network pays voting rewards for backing them. In practice
 that lands around **~3.3% a year**, varying a little by validator and their commission.
 
@@ -64,7 +64,7 @@ bigger stream, on top of the votes you keep either way.
 
 You can unstake any amount, anytime. Two timing rules apply, both protocol-level:
 
-- The unstaked TRX waits **14 days** before it can be withdrawn. Its votes and resource
+- The unstaked TRX waits [14 days](/learn/unstake-trx/) before it can be withdrawn. Its votes and resource
   stop immediately — the wait applies to the money, not to your exposure.
 - Energy you've delegated out has to come back first: a delegation runs to the end of
   its term (days, capped at 30) before that slice of stake can be unstaked.

@@ -20,7 +20,7 @@ figure:
 yer alır. Bu makale onların nereden geldiğini açıklar.*
 
 TRON'da sabit bir “USDT ücreti” yoktur. Bir transfer, USDT akıllı sözleşmesine yapılan bir çağrıdır
-ve bu çağrı iki ağ kaynağına mal olur: sözleşmeyi çalıştırmak için **enerji** ve işlemin baytları
+ve bu çağrı [iki ağ kaynağına](/tr/learn/tron-energy-vs-bandwidth/) mal olur: sözleşmeyi çalıştırmak için **enerji** ve işlemin baytları
 için **bant genişliği**. Cüzdanınızda bunlar varsa transfer hiç TRX'e mal olmaz. Yoksa ağ, eksik
 olanı karşılamak için cüzdanınızdan TRX yakar.
 
