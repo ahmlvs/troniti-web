@@ -4,6 +4,11 @@
  * "аренда энергии", "комиссия за перевод USDT TRC-20", "стейкинг"; bandwidth stays "bandwidth", as TRON wallets and
  * the business page (approved by the founder, 2026-12-10) write it.
  *
+ * TRON is "Трон" where a search is answered (2026-12-24: Russian searches spell it so, and no page did): in the
+ * titles, the headings, the first lines and the questions. Each page answers one search: the home page "энергия Трон",
+ * Rent "аренда энергии Трон", Buy "купить энергию Трон", the prices "цена энергии Трон" (docs/i18n.md). Everywhere
+ * else it stays TRON.
+ *
  * Plurals have the four Russian forms (one, few, many, other: 1 день, 2 дня, 5 дней, 1,5 дня).
  */
 export default {
@@ -46,8 +51,8 @@ export default {
   "foot.cmc": "troniti на CoinMarketCap",
   "foot.tbl": "Наша заявка в треке pay-defi и ежемесячные отчёты — на форуме TRON DAO ↗",
   "foot.energy": "Энергия",
-  "foot.rent": "Аренда энергии TRON",
-  "foot.buy": "Купить энергию TRON",
+  "foot.rent": "Аренда энергии Трон",
+  "foot.buy": "Купить энергию Трон",
   "foot.calc": "Калькулятор энергии",
   "foot.prices": "Цены",
   "foot.today": "Цена энергии сегодня",
@@ -97,10 +102,10 @@ export default {
   "live.homeBuyMax": "{energy} энергии — максимум сейчас",
 
   // ------------------------------------------------------------------ the homepage
-  "home.title": "Аренда энергии TRON — {price} TRX за перевод USDT · troniti",
-  "home.description": "Отправьте {price} TRX — получите {unit} энергии TRON на час: перевод USDT без сжигания 6,4 TRX. Без регистрации и KYC. Покупка на любой адрес, стейкинг под ~{yield}%.",
+  "home.title": "Энергия Трон (TRON) для переводов USDT — от {price} TRX · troniti",
+  "home.description": "Энергия Трон для перевода USDT: {price} TRX вместо 6,4 TRX сжигания, за ~15 секунд. Без регистрации и KYC. Аренда, покупка на любой адрес, стейкинг под ~{yield}%.",
   "ehero.prompt": "энергия tron · от {price} TRX",
-  "ehero.h1": "Аренда <span class=\"text-accent\">энергии TRON</span>",
+  "ehero.h1": "<span class=\"text-accent\">Энергия Трон</span> для переводов USDT",
   "ehero.sub": "Переводите USDT за <span class=\"whitespace-nowrap text-accent\"><span class=\"mono\">{price}</span> TRX</span>, а не за <span class=\"mono\">{burn}</span>.",
   "ehero.lead": "Энергия для перевода USDT примерно за 15 секунд: отправьте TRX — получите энергию, без регистрации. Нужно больше или на другой адрес? Купите любой объём. Держите TRX? Застейкайте их под ~{yield}%.",
   "ehero.stake": "Держите TRX? Зарабатывайте ~{yield}% на стейкинге →",
@@ -185,8 +190,8 @@ export default {
   "biz.mailSubject": "Энергия для бизнеса",
 
   "efaq.title": "Вопросы об энергии",
-  "efaq.what.q": "Что такое энергия TRON?",
-  "efaq.what.a": "Ресурс, который TRON расходует на вызовы смарт-контрактов, например на перевод USDT. Если энергии не хватает, сеть сжигает TRX с вашего кошелька, чтобы оплатить вызов. Энергию дают застейканные TRX — а ещё её можно на время взять в аренду.",
+  "efaq.what.q": "Что такое энергия Трон (TRON)?",
+  "efaq.what.a": "Ресурс, который сеть Трон расходует на вызовы смарт-контрактов, например на перевод USDT. Если энергии не хватает, сеть сжигает TRX с вашего кошелька, чтобы оплатить вызов. Энергию дают застейканные TRX — а ещё её можно на время взять в аренду.",
   "efaq.need.q": "Сколько энергии нужно на перевод USDT?",
   "efaq.need.a": "Около {holder}, если у получателя уже есть USDT, и {fresh}, если его баланс USDT нулевой — даже если раньше USDT на нём были. Одна арендованная единица ({unit}) покрывает первый случай, две — второй.",
   "efaq.cost.q": "Сколько это стоит?",
@@ -212,9 +217,9 @@ export default {
   "ecta.stake": "Держите TRX? Застейкайте их под ~{yield}% →",
 
   // ------------------------------------------------------------------ Rent TRON Energy (/rent-tron-energy/)
-  "rent.title": "Аренда энергии TRON — энергия для перевода USDT за секунды · troniti",
-  "rent.description": "Отправьте {price} TRX — получите {unit} энергии TRON на тот же кошелёк примерно за 15 секунд, на один перевод USDT. Без регистрации и подключения кошелька.",
-  "rent.h1": "Аренда <span class=\"text-accent\">энергии TRON</span>",
+  "rent.title": "Аренда энергии Трон (TRON) для перевода USDT за ~15 секунд · troniti",
+  "rent.description": "Аренда энергии Трон: отправьте {price} TRX — получите {unit} энергии на тот же кошелёк за ~15 секунд, на один перевод USDT. Без регистрации.",
+  "rent.h1": "Аренда <span class=\"text-accent\">энергии Трон</span> (TRON)",
   "rent.lead": "Отправьте TRX на один адрес — энергия для перевода USDT придёт на тот же кошелёк за секунды. Без регистрации и без подключения кошелька.",
   "rent.form": "Аренда энергии",
   "rent.transfers": "Переводы USDT",
@@ -228,7 +233,7 @@ export default {
   "rent.orAny": "Или отправьте с любого кошелька на адрес выше —",
   "rent.showQr": "показать QR-код",
   "rent.terms": "Минимум {price} TRX — меньшая сумма не возвращается. Сейчас до <span data-max-pay>{now}</span> TRX за один платёж. Только со своего кошелька, не с биржи.",
-  "rent.how": "Как это работает",
+  "rent.how": "Как арендовать энергию Трон",
   "rent.s1.t": "Выберите число переводов",
   "rent.s1.d": "Одна единица покрывает один перевод USDT на кошелёк, где уже есть USDT.",
   "rent.s2.t": "Отправьте ровно эту сумму TRX",
@@ -242,7 +247,7 @@ export default {
   "rent.payAddress": "Адрес для оплаты",
   "rent.amount": "Сумма",
   "rent.dialogHint": "Можно заплатить с подключённого кошелька вместо сканирования QR. Энергия уходит на кошелёк, который платит.",
-  "rent.faq.need.q": "Сколько энергии нужно на перевод USDT?",
+  "rent.faq.need.q": "Сколько энергии Трон нужно на перевод USDT?",
   "rent.faq.need.a": "{holder} — на кошелёк, где есть USDT, {fresh} — на кошелёк с нулевым балансом USDT, даже если раньше USDT на нём были. Одна единица ({unit}) покрывает первый случай, две ({two}) — второй.",
   "rent.faq.where.q": "Куда приходит энергия?",
   "rent.faq.where.a": "На кошелёк, который отправил TRX. Платите с того же кошелька, с которого будете отправлять USDT.",
@@ -271,9 +276,9 @@ export default {
   "rentjs.failed": "TronLink не смог отправить платёж. Попробуйте ещё раз или отсканируйте QR.",
 
   // ------------------------------------------------------------------ Buy TRON Energy, the calculator (/buy-tron-energy/)
-  "buy.title": "Купить энергию TRON — калькулятор для переводов USDT: энергия, сжигание, экономия · troniti",
-  "buy.description": "Посчитайте энергию для ваших переводов USDT, сколько сожгла бы сеть и сколько вы сэкономите. {price} TRX за {unit} энергии на час, на любой адрес.",
-  "buy.h1": "Купить <span class=\"text-accent\">энергию TRON</span>",
+  "buy.title": "Купить энергию Трон (TRON) — калькулятор энергии для USDT · troniti",
+  "buy.description": "Калькулятор энергии Трон: сколько нужно вашим переводам USDT, сколько сожгла бы сеть и сколько вы сэкономите. {price} TRX за {unit} энергии на час, на любой адрес.",
+  "buy.h1": "Купить <span class=\"text-accent\">энергию Трон</span> (TRON)",
   "buy.lead": "Сколько энергии нужно вашим переводам USDT — и сколько вы сэкономите, купив её вместо сжигания TRX? Любой объём, любой получатель: посчитайте здесь, закажите в приложении.",
   "buy.burnLine": "Перевод USDT без энергии сжигает ≈{holder} TRX, а на адрес без USDT — ≈{fresh} TRX. Та же энергия у troniti: {oursHolder} и {oursFresh} TRX.",
   "buy.form": "Ваши переводы",
@@ -304,7 +309,7 @@ export default {
   "buy.continue": "Продолжить в приложении →",
   "buy.appNote": "Подключите кошелёк в TronLink и оформите заказ там — затем оплатите точную сумму с любого кошелька. Стоимость сжигания: {sunPer} SUN за каждую недостающую единицу энергии; bandwidth сверх бесплатных 600 в день — отдельно.",
   "buy.justRent": "Платите только за свой перевод USDT? <a href=\"{href}\" class=\"text-accent hover:text-accent-hover\">Арендуйте энергию</a> — отправьте TRX, без входа.",
-  "buy.fees.title": "Комиссии TRON по типам транзакций",
+  "buy.fees.title": "Комиссии сети Трон по типам транзакций",
   "buy.fees.lead": "Сколько сеть сжигает, когда у адреса нет ресурсов: {sunPer} SUN за единицу энергии плюс {perByte} SUN за байт bandwidth, когда бесплатные 600 в день израсходованы.",
   "buy.fees.tx": "Транзакция",
   "buy.fees.energy": "Энергия",
@@ -318,7 +323,7 @@ export default {
   "buy.fees.noEnergy": "Энергия не нужна",
   "buy.faq.need.q": "Сколько энергии нужно на перевод USDT?",
   "buy.faq.need.a": "Около {holder} энергии, если у получателя уже есть USDT, и около {fresh}, если его баланс USDT нулевой: создание новой записи баланса стоит дороже. Цифры меняются вместе с динамической моделью энергии TRON. Каждый перевод также расходует около {bw} bandwidth.",
-  "buy.faq.trx.q": "Сколько TRX нужно, чтобы отправить USDT в сети TRON?",
+  "buy.faq.trx.q": "Сколько TRX нужно, чтобы отправить USDT в сети Трон (TRC-20)?",
   "buy.faq.trx.a": "Без энергии сеть сжигает {sunPer} SUN за единицу энергии: около {burnHolder} TRX за перевод держателю USDT и около {burnFresh} TRX — на адрес без USDT. С энергией от troniti вы вместо этого платите {price} TRX за {unit} энергии.",
   "buy.faq.cheaper.q": "Купить энергию дешевле, чем сжигать TRX?",
   "buy.faq.cheaper.a": "Да — больше чем вдвое. Калькулятор выше сравнивает оба варианта для ваших переводов: сколько сожгла бы сеть, сколько берём мы и сколько вы экономите.",
@@ -333,13 +338,13 @@ export default {
   "buyjs.notTron": "Это не адрес TRON: он начинается с T и состоит из 34 символов.",
 
   // ------------------------------------------------------------------ TRON Energy Price Today (/tron-energy-price/)
-  "price.title": "Цена энергии TRON сегодня — от {cheapest} TRX за перевод USDT · troniti",
-  "price.titleNone": "Цена энергии TRON сегодня — ставки всех провайдеров каждый час · troniti",
-  "price.description": "{pkg} энергии TRON (один перевод USDT) на час у {count} провайдеров, проверка каждый час: от {cheapest} TRX ({who}) до {dearest} TRX против {burn} TRX сжигания.",
-  "price.descriptionNone": "Сколько стоят {pkg} энергии TRON — один перевод USDT — на час у каждого провайдера, с проверкой каждый час, против {burn} TRX сжигания.",
+  "price.title": "Цена энергии Трон (TRON) сегодня — от {cheapest} TRX за перевод · troniti",
+  "price.titleNone": "Цена энергии Трон (TRON) сегодня — все провайдеры каждый час · troniti",
+  "price.description": "{pkg} энергии Трон (один перевод USDT) на час у {count} провайдеров, проверка каждый час: от {cheapest} TRX ({who}) до {dearest} TRX против {burn} TRX сжигания.",
+  "price.descriptionNone": "Сколько стоят {pkg} энергии Трон — один перевод USDT — на час у каждого провайдера, с проверкой каждый час, против {burn} TRX сжигания.",
   "price.schemaName": "Цена энергии TRON сегодня",
   "price.loading": "Загружаем свежие цены…",
-  "price.h1": "Цена энергии TRON <span class=\"text-accent\">сегодня</span>",
+  "price.h1": "Цена энергии Трон <span class=\"text-accent\">сегодня</span>",
   "price.lead": "Сколько стоят {pkg} энергии — один перевод USDT — на час у каждого провайдера, за которым мы следим; проверка каждый час. Без энергии сеть сжигает за такой перевод <span class=\"mono\">{burn}</span> TRX.",
   "price.tile.cheapest": "Дешевле всего сейчас",
   "price.tile.oneHour": "1 час",
@@ -396,10 +401,10 @@ export default {
   "price.how.2": "Это котировки, а не сделки: провайдер может распродать энергию раньше, чем дойдёт до вашего заказа. troniti тоже продаёт энергию — нашу цену мы показываем рядом с таблицей и никогда не ставим в рейтинг.",
   "price.how.3": "Данные открыты: их можно использовать, цитировать и строить на них свои сервисы по лицензии <a href=\"https://creativecommons.org/licenses/by/4.0/deed.ru\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-accent hover:underline\">CC BY 4.0</a> — с указанием troniti.com и ссылкой на эту страницу. Те же цифры в JSON: <a href=\"{json}\" class=\"mono text-accent hover:underline\">{jsonShown}</a>.",
   "price.calc": "Посчитайте свои переводы в <a href=\"{calc}\" class=\"text-accent hover:underline\">калькуляторе энергии</a> или арендуйте энергию на один перевод за <span class=\"mono\">{ours}</span> TRX на странице <a href=\"{rent}\" class=\"text-accent hover:underline\">«Аренда энергии TRON»</a>.",
-  "price.faq.today.q": "Сколько стоит энергия TRON сегодня?",
+  "price.faq.today.q": "Сколько стоит энергия Трон сегодня?",
   "price.faq.today.a": "На последней ежечасной проверке ({at}) провайдеры (всего {count}) давали за {pkg} энергии — один перевод USDT на адрес, где есть USDT, — на один час от {cheapest} до {dearest} TRX. Дешевле всех: {who}; медиана — {median} TRX. Без энергии сеть сжигает за те же {pkg} {burn} TRX.",
   "price.faq.today.aNone": "{pkg} энергии — один перевод USDT — на час обычно стоят от 1 до 5 TRX в зависимости от провайдера, против {burn} TRX сжигания без энергии. Сегодняшние цены — в таблице на этой странице.",
-  "price.faq.cheapest.q": "Когда энергия TRON дешевле всего?",
+  "price.faq.cheapest.q": "Когда энергия Трон дешевле всего?",
   "price.faq.cheapest.a": {
     one: "За последние сутки самый дешёвый пакет на 1 час стоил меньше всего в {low} UTC ({lowTrx} TRX, {lowWho}) и больше всего в {high} UTC ({highTrx} TRX) — разница {spread}%. Провайдеры меняют цены в течение дня; таблица часов на этой странице показывает каждый час.",
     few: "За последние {n} дня самый дешёвый пакет на 1 час стоил меньше всего в {low} UTC ({lowTrx} TRX, {lowWho}) и больше всего в {high} UTC ({highTrx} TRX) — разница {spread}%. Провайдеры меняют цены в течение дня; таблица часов на этой странице показывает каждый час.",
@@ -444,7 +449,7 @@ export default {
   "pricejs.avg": "Средняя по рынку, примерно по десяти провайдерам (собственная цифра TRONAgg): {avg} TRX за час.",
 
   // ------------------------------------------------------------------ TRON Staking, extended (/tron-staking/)
-  "stk.title": "Расширенный стейкинг TRON — ~{yield}% на ваши TRX, некастодиально · troniti",
+  "stk.title": "Стейкинг Трон (TRX) под ~{yield}% — расширенный, некастодиальный · troniti",
   "stk.description": "Стейкинг TRX под ~{yield}% годовых, бесплатно: награды рестейкаются ежедневно, свободная энергия сдаётся в аренду — в вашем кошельке, без права вывода средств.",
   "stk.hero.prompt": "расширенный стейкинг tron · некастодиально",
   // Short words: a phone's hero holds about 11 letters a line at this size ("Зарабатывайте" ran off a 375px screen).
@@ -635,7 +640,7 @@ export default {
   "bp.mailBody": "Адрес кошелька: \nПереводов USDT в день, примерно: \n",
 
   // ------------------------------------------------------------------ the library (/learn/)
-  "learn.title": "Статьи — энергия TRON, комиссии USDT и стейкинг простыми словами · troniti",
+  "learn.title": "Статьи: энергия Трон, комиссии USDT и стейкинг простыми словами · troniti",
   "learn.description": "Сколько стоит перевод USDT в TRON, почему он падает с OUT_OF_ENERGY, как работают энергия и стейкинг — измерено в блокчейне теми, кто сам продаёт энергию.",
   "learn.h1": "Энергия TRON <span class=\"text-accent\">простыми словами</span>",
   "learn.lead": "Сколько на самом деле стоит перевод USDT, почему он может не пройти и как работают стейкинг и аренда энергии — измерено в блокчейне, написано теми, кто запускает движок.",
