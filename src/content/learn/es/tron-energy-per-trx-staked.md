@@ -23,7 +23,7 @@ gratis al día pide **unos 6.600 TRX** en staking. Si el destinatario no tiene U
 
 | en staking para energía | energía al día | transferencias de USDT al día |
 | --- | --- | --- |
-| 1.000 TRX | 9.739 | una cada 7 días más o menos |
+| 1.000 TRX | 9.739 | el 15 % de una |
 | 6.601 TRX | 64.285 | 1 |
 | 10.000 TRX | 97.387 | 1,5 |
 | 50.000 TRX | 486.935 | 7,6 |

@@ -23,7 +23,7 @@ yoksa yaklaşık 13.400.
 
 | enerji için stake | günde enerji | günde USDT transferi |
 | --- | --- | --- |
-| 1.000 TRX | 9.739 | yaklaşık 7 günde bir |
+| 1.000 TRX | 9.739 | birinin %15'i |
 | 6.601 TRX | 64.285 | 1 |
 | 10.000 TRX | 97.387 | 1,5 |
 | 50.000 TRX | 486.935 | 7,6 |

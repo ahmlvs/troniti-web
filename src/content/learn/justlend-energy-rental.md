@@ -63,7 +63,7 @@ One USDT transfer to a recipient who holds USDT:
 | the cheapest provider, four-week average | 1.49 |
 
 One transfer **every day** for a month is closer. At 19.2%, JustLend costs 3.6 TRX a transfer, still more than hourly rental. It wins
-when its rate falls: below about 13.7% a year a daily transfer costs less than 2.5 TRX. At the 8% floor, where the base rate has been
+when its rate falls: below about 13% a year a daily transfer costs less than 2.5 TRX. At the 8% floor, where the base rate has been
 since September 2025, it would be 1.5 TRX. So look at the rate first. We record it every hour next to six other providers
 ([prices now](/tron-energy-price/)).
 

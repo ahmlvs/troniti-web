@@ -63,7 +63,7 @@ USDT'si olan birine bir USDT transferi:
 | en ucuz sağlayıcı, dört haftalık ortalama | 1,49 |
 
 Bir ay boyunca **her gün** bir transferde fark azalır. %19,2 ile JustLend'de transfer 3,6 TRX tutar, yine de saatlik kiralamadan pahalıdır.
-Oranı düştüğünde kazanır: yıllık yaklaşık %13,7'nin altında günlük bir transfer 2,5 TRX'ten ucuza gelir. Eylül 2025'ten beri taban oran olan
+Oranı düştüğünde kazanır: yıllık yaklaşık %13'ün altında günlük bir transfer 2,5 TRX'ten ucuza gelir. Eylül 2025'ten beri taban oran olan
 %8'de 1,5 TRX olurdu. Bu yüzden önce orana bakın. Biz onu her saat altı başka sağlayıcıyla birlikte kaydediyoruz
 ([şimdiki fiyatlar](/tr/tron-energy-price/)).
 

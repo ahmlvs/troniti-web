@@ -41,15 +41,17 @@ Enerji, TRX ya da başka bir cüzdan uygulaması işe yaramaz: reddeden sözleş
 
 TRON'daki USDT sözleşmesinin Haziran 2020'den beri kaydettiği bütün dondurmaları okuduk.
 
-| yıl | dondurulan adres |
+| yıl | dondurma |
 | --- | --- |
+| 2020–2021 | 38 |
 | 2022 | 315 |
 | 2023 | 275 |
 | 2024 | 1.225 |
 | 2025 | 3.509 |
 | 2026, 24 Aralık'a kadar | 4.425 |
 
-Son bir ayda bu, günde yaklaşık 14 demektir. USDT tutan milyonlarca adresin yanında nadirdir ama her yıl artıyor.
+Toplamda 9.748 adres için 9.787 dondurma: bazıları iki kez donduruldu. Son bir ayda günde yaklaşık 14 oldu. USDT tutan milyonlarca adresin
+yanında nadirdir ama 2024'ten beri her yıl artıyor.
 
 - **Bazıları kaldırılır.** Listeden 1.024 çıkarma oldu, 732'si 2026'da. Yarısı 49 günden kısa sürdü.
 - **Bazıları kalıcı biter.** Tether, dondurulmuş adreslerdeki USDT'yi 1.359 kez yok etti; toplam 1,18 milyar, çoğu zaman başkasına yeniden çıkarmak

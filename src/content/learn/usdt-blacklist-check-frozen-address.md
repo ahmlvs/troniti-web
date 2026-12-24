@@ -41,15 +41,17 @@ Energy, TRX or another wallet app will not help: the contract itself refuses.
 
 We read every freeze the USDT contract on TRON has recorded since June 2020.
 
-| year | addresses frozen |
+| year | freezes |
 | --- | --- |
+| 2020–2021 | 38 |
 | 2022 | 315 |
 | 2023 | 275 |
 | 2024 | 1,225 |
 | 2025 | 3,509 |
 | 2026, to 24 December | 4,425 |
 
-That is about 14 a day in the last month. Next to the millions of addresses that hold USDT it is rare, but it grows each year.
+That is 9,787 freezes of 9,748 addresses: a few were frozen twice. In the last month it was about 14 a day. Next to the millions of
+addresses that hold USDT it is rare, but since 2024 it grows every year.
 
 - **Some are lifted.** There were 1,024 removals, 732 of them in 2026. Half took less than 49 days.
 - **Some end for good.** Tether destroyed the USDT on frozen addresses 1,359 times, 1.18 billion in total, usually to reissue it to

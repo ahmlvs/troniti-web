@@ -64,7 +64,7 @@ Una transferencia de USDT a alguien que ya tiene USDT:
 | el proveedor más barato, media de cuatro semanas | 1,49 |
 
 Con una transferencia **cada día** durante un mes la diferencia es menor. Al 19,2 %, JustLend cuesta 3,6 TRX por transferencia, todavía más
-que el alquiler por horas. Gana cuando baja su tipo: por debajo de un 13,7 % anual, una transferencia diaria cuesta menos de 2,5 TRX. Con el
+que el alquiler por horas. Gana cuando baja su tipo: por debajo de un 13 % anual, una transferencia diaria cuesta menos de 2,5 TRX. Con el
 mínimo del 8 %, el tipo base desde septiembre de 2025, serían 1,5 TRX. Así que mira primero el tipo. Lo registramos cada hora junto a otros
 seis proveedores ([precios ahora](/es/tron-energy-price/)).
 

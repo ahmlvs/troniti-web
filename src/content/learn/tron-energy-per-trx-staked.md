@@ -23,7 +23,7 @@ figure:
 
 | staked for energy | energy a day | USDT transfers a day |
 | --- | --- | --- |
-| 1,000 TRX | 9,739 | one in about 7 days |
+| 1,000 TRX | 9,739 | 15% of one |
 | 6,601 TRX | 64,285 | 1 |
 | 10,000 TRX | 97,387 | 1.5 |
 | 50,000 TRX | 486,935 | 7.6 |

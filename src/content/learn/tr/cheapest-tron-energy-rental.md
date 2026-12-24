@@ -47,7 +47,7 @@ açmaya değmez.
 
 ## Saat, sağlayıcıdan daha önemli
 
-Asya ve Avrupa uyurken enerji ucuzlar. TRONAgg'de dört haftanın ortalaması:
+Enerji Avrupa'da sabahın erken saatlerinde en ucuz, akşam en pahalıdır. TRONAgg'de dört haftanın ortalaması:
 
 | saat (UTC) | 65.000 enerji |
 | --- | --- |

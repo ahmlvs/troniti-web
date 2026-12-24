@@ -41,15 +41,17 @@ Ni la energía, ni el TRX, ni otra billetera ayudan: es el propio contrato el qu
 
 Leímos todas las congelaciones que el contrato de USDT en TRON ha registrado desde junio de 2020.
 
-| año | direcciones congeladas |
+| año | congelaciones |
 | --- | --- |
+| 2020–2021 | 38 |
 | 2022 | 315 |
 | 2023 | 275 |
 | 2024 | 1.225 |
 | 2025 | 3.509 |
 | 2026, hasta el 24 de diciembre | 4.425 |
 
-Son unas 14 al día en el último mes. Frente a los millones de direcciones con USDT es poco, pero crece cada año.
+En total, 9.787 congelaciones de 9.748 direcciones: algunas se congelaron dos veces. En el último mes fueron unas 14 al día. Frente a los
+millones de direcciones con USDT es poco, pero desde 2024 crece cada año.
 
 - **Algunas se levantan.** Hubo 1.024 retiradas de la lista, 732 de ellas en 2026. La mitad tardó menos de 49 días.
 - **Otras acaban para siempre.** Tether destruyó los USDT de direcciones congeladas 1.359 veces, 1.180 millones en total, normalmente para volver a

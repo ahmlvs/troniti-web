@@ -114,6 +114,8 @@ section[id] {
   border: 1px solid var(--color-border);
   border-radius: 0.25rem;
   padding: 0.125rem 0.375rem;
+  /* A TRON address is one word of 34 letters: on a narrow phone it breaks instead of pushing the page sideways. */
+  overflow-wrap: break-word;
 }
 .article pre {
   margin: 1.25rem 0;

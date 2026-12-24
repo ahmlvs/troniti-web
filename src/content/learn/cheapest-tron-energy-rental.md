@@ -47,7 +47,7 @@ accounts at all of them to save that.
 
 ## The hour matters more than the provider
 
-Energy costs less when Asia and Europe sleep. The average at TRONAgg over the four weeks:
+Energy is cheapest early in the European morning and dearest in its evening. The average at TRONAgg over the four weeks:
 
 | time (UTC) | 65,000 energy |
 | --- | --- |

@@ -48,7 +48,7 @@ ahorrar eso.
 
 ## La hora importa más que el proveedor
 
-La energía baja cuando Asia y Europa duermen. La media en TRONAgg en esas cuatro semanas:
+La energía es más barata a primera hora de la mañana en Europa y más cara por la tarde. La media en TRONAgg en esas cuatro semanas:
 
 | hora (UTC) | 65.000 de energía |
 | --- | --- |

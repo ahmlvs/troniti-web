@@ -47,7 +47,7 @@ Only the owner of that address can send the USDT back.
 - If it is an address from your history that only looks like the right one, it belongs to a scammer
   ([how the trick works](/learn/usdt-trc20-address/)). Go to the police quickly, with the TXID, and send the same to Tether and to the exchange where the money goes next. Tether can freeze USDT, usually at the request of the police: on TRON it froze 419 addresses in the last month alone.
 
-A random typo is almost impossible: a TRON address carries a check sum, and the wallet refuses a mistyped one.
+A random typo is almost impossible: a TRON address carries a checksum, and the wallet refuses a mistyped one.
 
 ## Case 5. The USDT contract or another contract
 
