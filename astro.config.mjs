@@ -1,5 +1,5 @@
 // @ts-check
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -26,7 +26,9 @@ const langOfUrl = (url) => {
 // - every word the browser's scripts ask for is in the dictionary and comes with the pages (read off the built
 //   bundles: a key the price page's script asks for and no page carries is a page that prints the key);
 // - a page in a language links to that language and to no other, but for the switcher (`data-lang`);
-// - every version a page names in its head (hreflang) is a page that was built.
+// - every version a page names in its head (hreflang) is a page that was built;
+// - a link to an article is to one that exists. An article may link to one that is not out yet (`publish`,
+//   src/lib/learn.ts): until that day the link is taken off and its words stay, and the build of the day brings it back.
 //
 // It also puts each language's 404 page where Cloudflare Pages looks for it: the nearest 404.html up the path.
 const i18n = {
@@ -35,6 +37,7 @@ const i18n = {
     /** @param {{ dir: URL }} options */
     'astro:build:done': ({ dir }) => {
       const root = fileURLToPath(dir);
+      const articles = fileURLToPath(new URL('./src/content/learn/', import.meta.url));
       const others = LANGS.filter((l) => l !== DEFAULT_LANG);
       for (const lang of others) {
         const made = join(root, lang, '404', 'index.html');
@@ -84,6 +87,14 @@ const i18n = {
             const ok = lang === DEFAULT_LANG ? !others.some((l) => href.startsWith(`/${l}/`)) : href.startsWith(`/${lang}/`);
             if (!ok) bad.push(`${rel}: links to ${href}, out of its language (${lang})`);
           }
+          let waiting = 0;
+          const out = html.replace(/<a\b[^>]*?\shref="((?:\/[a-z]{2})?\/learn\/([a-z0-9-]+)\/)(?:#[^"]*)?"[^>]*>([\s\S]*?)<\/a>/g, (link, path, slug, words) => {
+            if (existsSync(join(root, path, 'index.html'))) return link;
+            if (!existsSync(join(articles, lang === DEFAULT_LANG ? '' : lang, `${slug}.md`))) bad.push(`${rel}: links to ${path}, and there is no such article`);
+            waiting += 1;
+            return words;
+          });
+          if (waiting) writeFileSync(f, out);
           for (const [, href] of html.matchAll(/<link rel="alternate" hreflang="[^"]+" href="https:\/\/troniti\.com([^"]*)"/g)) {
             const path = href.split('#')[0];
             if (!existsSync(join(root, path, 'index.html')) && !existsSync(join(root, path)))

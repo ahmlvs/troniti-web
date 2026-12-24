@@ -1,16 +1,16 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Header from "../../../components/Header.astro";
 import Footer from "../../../components/Footer.astro";
 import { APP_URL, RENT } from "../../../config";
-import { langOf, slugOf } from "../../../lib/learn";
+import { langOf, published, slugOf } from "../../../lib/learn";
 import { localeOf, langParam, LANGS } from "../../../i18n/index.js";
 
 // Every article in every language it is written in, at the same slug (/learn/x/, /ru/learn/x/), and the languages
 // it is written in: only those are its versions (the head, the switcher).
 export async function getStaticPaths() {
-  const posts = (await getCollection("learn")).filter((p) => LANGS.includes(langOf(p.id)));
+  const posts = (await published()).filter((p) => LANGS.includes(langOf(p.id)));
   const langsOf = (slug: string) => LANGS.filter((l) => posts.some((p) => slugOf(p.id) === slug && langOf(p.id) === l));
   return posts.map((post) => ({
     params: { lang: langParam(langOf(post.id)), slug: slugOf(post.id) },
@@ -24,10 +24,13 @@ Astro.locals.langs = langs;
 const { Content } = await render(post);
 
 const readingTime = Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 200));
-// Articles on sending USDT are read by buyers: their energy door comes first.
-const buyerFirst = post.data.section === "send";
+// All but the staking articles are read by people sending USDT: their energy door comes first.
+const buyerFirst = post.data.section !== "earn";
 const updated = L.monthYearLong(post.data.updated);
 const url = `https://troniti.com${L.path(`/learn/${slugOf(post.id)}/`)}`;
+
+// The day a scheduled article came out; the page itself shows `updated`, the month its numbers were measured.
+const { publish } = post.data;
 
 // Article + breadcrumb entities; the author byline doubles as founder presence.
 const articleSchema = {
@@ -35,7 +38,8 @@ const articleSchema = {
   "@type": "Article",
   headline: post.data.title,
   description: post.data.description,
-  dateModified: post.data.updated.toISOString(),
+  ...(publish && { datePublished: publish.toISOString() }),
+  dateModified: (publish && publish > post.data.updated ? publish : post.data.updated).toISOString(),
   inLanguage: L.lang,
   author: { "@type": "Person", name: "Andrejs", url: "https://x.com/ahmlvs" },
   publisher: { "@type": "Organization", name: "troniti", url: "https://troniti.com" },

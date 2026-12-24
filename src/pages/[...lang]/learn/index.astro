@@ -8,11 +8,15 @@ import { localeOf, langPaths } from "../../../i18n/index.js";
 export const getStaticPaths = langPaths;
 const L = localeOf(Astro);
 
-// The library index: two shelves (section field) — sending USDT first, for the buyers search brings, then
-// staking and earning — each a curated reading path (order field), not a feed. Numbers run across both.
+// The library index: shelves (section field) — sending USDT first, for the buyers search brings, staking and
+// earning last — each a curated reading path (order field), not a feed. Numbers run across them. A shelf with no
+// article out yet is not drawn.
 const all = await articles(L.lang);
 const SECTIONS = [
   { key: "send", title: L.t("learn.send.title"), lead: L.t("learn.send.lead") },
+  { key: "move", title: L.t("learn.move.title"), lead: L.t("learn.move.lead") },
+  { key: "safety", title: L.t("learn.safety.title"), lead: L.t("learn.safety.lead") },
+  { key: "energy", title: L.t("learn.energy.title"), lead: L.t("learn.energy.lead") },
   { key: "earn", title: L.t("learn.earn.title"), lead: L.t("learn.earn.lead") },
 ] as const;
 let n = 0;
