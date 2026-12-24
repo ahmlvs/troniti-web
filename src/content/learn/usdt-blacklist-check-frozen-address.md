@@ -63,7 +63,7 @@ That is about 14 a day in the last month. Next to the millions of addresses that
 4. Paste the address, run the query, read true or false.
 
 **Check before a big or unusual deal**: before you accept USDT from a stranger, buy it with cash, or send a large sum. Check the address you
-send **to** as well: USDT sent to a frozen address is lost to both of you. We run the same check ourselves, and
+send **to** as well: USDT sent to a frozen address is stuck for both of you. We run the same check ourselves, and
 [our energy shop](/buy-tron-energy/) refuses to sell energy to a frozen address, because the transfer would fail.
 
 ## What the check does not tell you

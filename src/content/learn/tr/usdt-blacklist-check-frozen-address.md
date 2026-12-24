@@ -63,7 +63,7 @@ Son bir ayda bu, günde yaklaşık 14 demektir. USDT tutan milyonlarca adresin y
 4. Adresi yapıştırın, sorguyu çalıştırın, true mu false mu bakın.
 
 **Büyük ya da alışılmadık bir işlemden önce kontrol edin**: tanımadığınız birinden USDT almadan, nakitle satın almadan ya da büyük tutar göndermeden önce.
-**Gönderdiğiniz** adrese de bakın: dondurulmuş adrese giden USDT iki taraf için de kayıptır. Aynı kontrolü biz de yapıyoruz:
+**Gönderdiğiniz** adrese de bakın: dondurulmuş adrese giden USDT iki taraf için de orada sıkışır. Aynı kontrolü biz de yapıyoruz:
 [enerji mağazamız](/tr/buy-tron-energy/) dondurulmuş adrese enerji satmaz, çünkü transfer zaten başarısız olur.
 
 ## Bu kontrol neyi söylemez

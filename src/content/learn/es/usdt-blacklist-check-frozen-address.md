@@ -63,7 +63,7 @@ Son unas 14 al día en el último mes. Frente a los millones de direcciones con 
 4. Pega la dirección, ejecuta la consulta y lee true o false.
 
 **Compruébalo antes de una operación grande o poco habitual**: antes de aceptar USDT de un desconocido, comprarlos en efectivo o enviar mucho. Mira
-también la dirección **a la que** envías: los USDT enviados a una dirección congelada se pierden para los dos. Nosotros hacemos la misma
+también la dirección **a la que** envías: los USDT enviados a una dirección congelada quedan atrapados para los dos. Nosotros hacemos la misma
 comprobación: [nuestra tienda de energía](/es/buy-tron-energy/) no vende energía a una dirección congelada, porque la transferencia fallaría.
 
 ## Lo que esta comprobación no te dice
