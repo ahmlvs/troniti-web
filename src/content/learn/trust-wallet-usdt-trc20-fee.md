@@ -82,4 +82,4 @@ never received any TRX, it has to be activated first
 
 *Sources: energy per transfer and burn price are read from the chain (24 December 2026: 100 SUN per unit of
 energy). The Tronify feature is as described by Trust Wallet, page updated 19 August 2026. Provider prices
-are our hourly readings over the last 30 days.*
+are our hourly readings over the last four weeks.*

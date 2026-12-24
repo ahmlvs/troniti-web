@@ -83,4 +83,4 @@ la dirección nunca ha recibido TRX, antes hay que activarla
 *De dónde salen las cifras: la energía por transferencia y el precio de la quema están leídos en la cadena
 (24 de diciembre de 2026: 100 SUN por unidad de energía). La función de Tronify, según la describe Trust
 Wallet en su página actualizada el 19 de agosto de 2026. Los precios de los proveedores son nuestras lecturas
-de cada hora en los últimos 30 días.*
+de cada hora en las últimas cuatro semanas.*

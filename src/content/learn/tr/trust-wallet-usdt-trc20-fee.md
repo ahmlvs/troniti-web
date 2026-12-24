@@ -80,4 +80,4 @@ TRX gelmediyse önce etkinleştirilmesi gerekir
 
 *Rakamların kaynağı: transfer başına enerji ve yakma fiyatı zincirden okundu (24 Aralık 2026: enerji birimi
 başına 100 SUN). Tronify özelliği, Trust Wallet'ın 19 Ağustos 2026'da güncellenen sayfasında anlattığı
-gibidir. Sağlayıcı fiyatları son 30 günün saatlik ölçümlerimizdir.*
+gibidir. Sağlayıcı fiyatları son dört haftadaki saatlik ölçümlerimizdir.*
