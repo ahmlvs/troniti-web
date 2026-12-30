@@ -77,7 +77,7 @@ destinatário. Se o endereço nunca recebeu TRX, ele precisa ser ativado antes
 - **A rede é a TRON.** O endereço começa com `T`, e o token está marcado como TRC20. USDT na BNB Smart Chain
   ou na Ethereum é outro token, com outra taxa.
 - **O endereço foi copiado do destinatário**, não do seu histórico de transações: golpistas plantam ali
-  endereços parecidos (como verificar um endereço).
+  endereços parecidos ([como verificar um endereço](/pt/learn/usdt-trc20-address/)).
 - **Há energia ou TRX suficiente.** Uma transferência que fica sem energia falha, e a energia e o TRX que ela
   usou se perdem ([quanto custa uma transferência que falha](/pt/learn/tron-out-of-energy-error/)).
 

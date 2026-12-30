@@ -101,7 +101,7 @@ Três coisas ainda podem travar a transferência:
 
 ## Forma 2: GasFree — a taxa sai dos seus USDT
 
-O GasFree é o serviço da própria TRON para enviar USDT sem gas. Você assina a transferência na sua
+O [GasFree](/pt/learn/gasfree-tronlink-fee/) é o serviço da própria TRON para enviar USDT sem gas. Você assina a transferência na sua
 carteira; um retransmissor a envia e paga a energia e a largura de banda; a taxa é cobrada em USDT.
 A TronLink suporta, e várias outras carteiras também.
 

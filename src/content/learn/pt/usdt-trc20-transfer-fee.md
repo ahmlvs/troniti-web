@@ -20,7 +20,7 @@ figure:
 cada hora. Este artigo explica de onde eles vêm.*
 
 Não existe uma “taxa de USDT” fixa na TRON. Uma transferência é uma chamada ao contrato inteligente
-do USDT, e essa chamada consome dois recursos da rede: **energia** para executar o contrato e
+do USDT, e essa chamada consome [dois recursos da rede](/pt/learn/tron-energy-vs-bandwidth/): **energia** para executar o contrato e
 **largura de banda** para os bytes da transação. Se a sua carteira tem os dois, a transferência não
 custa TRX nenhum. Se não tem, a rede queima TRX da sua carteira para cobrir o que falta.
 

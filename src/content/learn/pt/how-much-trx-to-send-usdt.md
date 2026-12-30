@@ -78,7 +78,7 @@ destinatário sem USDT, envie 5 TRX por 131.000. Deixe cerca de 0,35 TRX para a 
 de 2,85 TRX em vez de 6,43, ou 5,35 em vez de 13,03. Nos outros provedores o preço muda ao longo do dia
 ([compare-os](/pt/tron-energy-price/)).
 
-**Envia todo dia?** Então vale olhar o staking de TRX para energia: uma transferência por dia precisa de cerca
+**Envia todo dia?** Então vale olhar o [staking de TRX para energia](/pt/learn/tron-energy-per-trx-staked/): uma transferência por dia precisa de cerca
 de 6.600 TRX em staking, e você recebe o TRX de volta quando faz o unstake.
 
 **Nenhum TRX?** Há [três formas de enviar USDT sem ele](/pt/learn/send-usdt-without-trx/).

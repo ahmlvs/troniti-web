@@ -34,7 +34,7 @@ de 14 dias.
 
 ## Primeira coisa: votos
 
-Cada TRX em staking dá um voto. Você vota em **super representantes** — os produtores de blocos —, e
+Cada TRX em staking dá um voto. Você vota em [super representantes](/pt/learn/tron-super-representatives-voting-rewards/) — os produtores de blocos —, e
 a rede paga recompensas de votação por apoiá-los. Na prática, isso fica em torno de **~3,3% ao
 ano**, variando um pouco conforme o validador e a comissão dele.
 
@@ -66,7 +66,7 @@ votos, que você mantém de qualquer jeito.
 Você pode retirar qualquer quantia do staking, a qualquer momento. Duas regras de tempo se aplicam,
 ambas do protocolo:
 
-- Os TRX retirados do staking esperam **14 dias** antes de poderem ser sacados. Os votos e o recurso
+- Os TRX retirados do staking esperam [14 dias](/pt/learn/unstake-trx/) antes de poderem ser sacados. Os votos e o recurso
   deles param na hora — a espera vale para o dinheiro, não para a sua exposição.
 - A energia que você delegou precisa voltar antes: uma delegação vai até o fim do prazo (dias, no
   máximo 30) antes que essa parte do stake possa ser retirada.
