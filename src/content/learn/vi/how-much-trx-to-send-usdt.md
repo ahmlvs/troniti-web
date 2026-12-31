@@ -77,7 +77,7 @@ nhận không có USDT, hãy gửi 5 TRX để nhận 131.000. Giữ lại kho�
 khoảng 2,85 TRX thay vì 6,43, hoặc 5,35 thay vì 13,03. Ở các nhà cung cấp khác, giá thay đổi trong ngày
 ([so sánh giá](/vi/tron-energy-price/)).
 
-**Chuyển mỗi ngày?** Vậy hãy xem cách stake TRX để có năng lượng: mỗi ngày một lần chuyển cần khoảng 6.600
+**Chuyển mỗi ngày?** Vậy hãy xem cách [stake TRX để có năng lượng](/vi/learn/tron-energy-per-trx-staked/): mỗi ngày một lần chuyển cần khoảng 6.600
 TRX đã stake, và bạn lấy lại TRX khi rút stake.
 
 **Không có chút TRX nào?** Có [ba cách chuyển USDT mà không cần TRX](/vi/learn/send-usdt-without-trx/).

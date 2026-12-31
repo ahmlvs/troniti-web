@@ -76,7 +76,7 @@ chỉ chưa từng nhận TRX, nó phải được kích hoạt trước
 - **Mạng là TRON.** Địa chỉ bắt đầu bằng `T`, và token có nhãn TRC20. USDT trên BNB Smart Chain hay Ethereum
   là token khác, với mức phí khác.
 - **Địa chỉ được sao chép từ người nhận**, không phải từ lịch sử giao dịch của bạn: kẻ lừa đảo cài những địa
-  chỉ trông gần giống vào đó (cách kiểm tra một địa chỉ).
+  chỉ trông gần giống vào đó ([cách kiểm tra một địa chỉ](/vi/learn/usdt-trc20-address/)).
 - **Có đủ năng lượng hoặc TRX.** Lần chuyển thiếu sẽ thất bại, và số năng lượng cùng TRX nó đã dùng thì mất
   ([một lần chuyển thất bại tốn bao nhiêu](/vi/learn/tron-out-of-energy-error/)).
 

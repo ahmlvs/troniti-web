@@ -20,7 +20,7 @@ figure:
 viết này giải thích chúng đến từ đâu.*
 
 Trên TRON không có “phí USDT” cố định. Một lần chuyển là một lệnh gọi đến hợp đồng thông minh USDT,
-và lệnh gọi đó tốn hai loại tài nguyên mạng: **năng lượng** để chạy hợp đồng và **băng thông** cho
+và lệnh gọi đó tốn [hai loại tài nguyên mạng](/vi/learn/tron-energy-vs-bandwidth/): **năng lượng** để chạy hợp đồng và **băng thông** cho
 số byte của giao dịch. Nếu ví của bạn có sẵn chúng, lần chuyển không tốn TRX nào. Nếu không, mạng sẽ
 đốt TRX từ ví của bạn để bù phần còn thiếu.
 

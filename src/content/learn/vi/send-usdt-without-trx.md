@@ -99,7 +99,7 @@ Ba điều vẫn có thể chặn lần chuyển:
 
 ## Cách 2: GasFree — phí được trừ vào USDT của bạn
 
-GasFree là dịch vụ không cần gas của chính TRON dành cho USDT. Bạn ký lần chuyển trong ví; một
+[GasFree](/vi/learn/gasfree-tronlink-fee/) là dịch vụ không cần gas của chính TRON dành cho USDT. Bạn ký lần chuyển trong ví; một
 relayer gửi nó đi và trả năng lượng cùng băng thông; phí được thu bằng USDT. TronLink hỗ trợ nó, và
 một số ví khác cũng vậy.
 

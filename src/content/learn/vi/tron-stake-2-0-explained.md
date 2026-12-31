@@ -34,7 +34,7 @@ chờ 14 ngày.
 
 ## Thứ nhất: phiếu bầu
 
-Mỗi TRX đã stake cho bạn một phiếu bầu. Bạn bỏ phiếu cho các **super representative** — những bên
+Mỗi TRX đã stake cho bạn một phiếu bầu. Bạn bỏ phiếu cho các [siêu đại diện](/vi/learn/tron-super-representatives-voting-rewards/) — những bên
 sản xuất block — và mạng trả phần thưởng bỏ phiếu cho việc ủng hộ họ. Trên thực tế, con số đó vào
 khoảng **~3,3% mỗi năm**, chênh lệch đôi chút tùy validator và mức hoa hồng của họ.
 
@@ -65,7 +65,7 @@ bầu mà bạn vẫn giữ trong cả hai trường hợp.
 Bạn có thể rút stake bất kỳ lượng nào, vào bất kỳ lúc nào. Có hai quy tắc về thời gian, đều ở cấp
 giao thức:
 
-- TRX đã rút stake phải chờ **14 ngày** trước khi rút về được. Phiếu bầu và tài nguyên của nó dừng
+- TRX đã rút stake phải chờ [14 ngày](/vi/learn/unstake-trx/) trước khi rút về được. Phiếu bầu và tài nguyên của nó dừng
   ngay lập tức — thời gian chờ áp dụng cho tiền, không phải cho mức độ tham gia của bạn.
 - Năng lượng bạn đã ủy quyền ra ngoài phải quay về trước: một lần ủy quyền chạy đến hết thời hạn
   (tính bằng ngày, tối đa 30) trước khi phần stake đó có thể được rút.
