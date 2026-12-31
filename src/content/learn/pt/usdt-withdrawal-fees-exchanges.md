@@ -1,7 +1,7 @@
 ---
 title: "Taxas de saque de USDT TRC-20: Binance, Bybit, OKX, KuCoin e outras"
 description: "Sacar USDT pela rede TRC-20 custa de 1 a 2 USDT nas grandes corretoras. A Binance cobra 2, a Bybit 1,3. Pela BEP-20, 0,01. Tabela de dezembro de 2026."
-updated: 2026-12-24
+updated: 2026-12-31
 publish: 2027-01-04
 tags: ["fees", "markets"]
 section: move
@@ -25,7 +25,7 @@ rede TRC-20. A taxa é fixa: a mesma para 20 USDT e para 20.000. Na maioria dela
 
 | corretora | TRC-20 | saque mínimo na TRC-20 | ERC-20 | BEP-20 | Solana | TON |
 | --- | --- | --- | --- | --- | --- | --- |
-| Binance | **2** | 5 | 0,4 | 0,01 | 0,7 | 0,3 |
+| Binance | **2** | 5 | 0,7 | 0,01 | 0,7 | 0,3 |
 | OKX* | **2** | 10 | 0,14 | — | 0,2 | 0,017 |
 | KuCoin | **1,99** | 4 | 5,5 | 1 | 1,5 | 0,5 |
 | Bitget | **1,5** | 5 | 1 | 0,01 | 0,5 | 0,15 |
@@ -34,11 +34,11 @@ rede TRC-20. A taxa é fixa: a mesma para 20 USDT e para 20.000. Na maioria dela
 | Bybit* | **1,3** | 2,6 | 0,8 | 0,15 | 0,5 | 0,15 |
 | MEXC* | **1,2** | 2 | 0,15 | 0,01 | 0,19 | — |
 | HTX | **1,2** | 1 | 0,3 | 0,01 | 0,3 | 0,3 |
-| Poloniex | **1,2** | 0,01 | 0,34 | 0,4 | 0,88 | — |
-| WhiteBIT | **1** | 5 | 0,66 | 1 | 0,5 | 0,15 |
+| Poloniex | **1,2** | 0,01 | 0,4 | 0,4 | 0,88 | — |
+| WhiteBIT | **1** | 5 | 0,65 | 1 | 0,5 | 0,15 |
 | XT | **1** | 10 | 1 | 0,5 | 1 | 1 |
 
-Todas as taxas estão em USDT. Lemos as corretoras sem asterisco nas suas próprias interfaces públicas em 24 de
+Todas as taxas estão em USDT. Lemos as corretoras sem asterisco nas suas próprias interfaces públicas em 31 de
 dezembro de 2026. OKX, Bybit, MEXC e Gate mostram as delas de outro jeito, então essas linhas vêm da
 [comparação de Kevin Wu](https://kevin-wu.org/en/usdt-withdrawal-fees-en/), conferida de 1 a 3 de dezembro nas
 páginas das corretoras; onde pudemos compará-la com as nossas leituras, as duas coincidiram na TRC-20 todas as
@@ -79,6 +79,6 @@ Então, enquanto estiver na corretora, saque também alguns TRX para a mesma car
 com que pagar. Com [energia alugada](/pt/rent-tron-energy/), uma transferência custa 2,5 TRX em vez de 6,43, e
 cerca de 3 TRX na carteira bastam.
 
-*Como conferimos: taxas e mínimos em 24 de dezembro de 2026, das interfaces públicas de Binance, KuCoin, Bitget,
+*Como conferimos: taxas e mínimos em 31 de dezembro de 2026, das interfaces públicas de Binance, KuCoin, Bitget,
 HTX, LBank, Poloniex, WhiteBIT e XT. Linhas com asterisco: uma comparação de terceiros de 1 a 3 de dezembro de
 2026.*

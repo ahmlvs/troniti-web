@@ -1,7 +1,7 @@
 ---
 title: "USDT TRC-20 çekim ücreti: Binance, Bybit, OKX, KuCoin ve diğerleri"
 description: "USDT'yi TRC-20 ile çekmek büyük borsalarda 1–2 USDT tutar: Binance 2, Bybit 1,3 alır. Aynı USDT, BEP-20 ile 0,01'e çekilebilir. Aralık 2026 tablosu."
-updated: 2026-12-24
+updated: 2026-12-31
 publish: 2027-01-04
 tags: ["fees", "markets"]
 section: move
@@ -25,7 +25,7 @@ ağlardan biri.
 
 | borsa | TRC-20 | TRC-20'de en az çekim | ERC-20 | BEP-20 | Solana | TON |
 | --- | --- | --- | --- | --- | --- | --- |
-| Binance | **2** | 5 | 0,4 | 0,01 | 0,7 | 0,3 |
+| Binance | **2** | 5 | 0,7 | 0,01 | 0,7 | 0,3 |
 | OKX* | **2** | 10 | 0,14 | — | 0,2 | 0,017 |
 | KuCoin | **1,99** | 4 | 5,5 | 1 | 1,5 | 0,5 |
 | Bitget | **1,5** | 5 | 1 | 0,01 | 0,5 | 0,15 |
@@ -34,11 +34,11 @@ ağlardan biri.
 | Bybit* | **1,3** | 2,6 | 0,8 | 0,15 | 0,5 | 0,15 |
 | MEXC* | **1,2** | 2 | 0,15 | 0,01 | 0,19 | — |
 | HTX | **1,2** | 1 | 0,3 | 0,01 | 0,3 | 0,3 |
-| Poloniex | **1,2** | 0,01 | 0,34 | 0,4 | 0,88 | — |
-| WhiteBIT | **1** | 5 | 0,66 | 1 | 0,5 | 0,15 |
+| Poloniex | **1,2** | 0,01 | 0,4 | 0,4 | 0,88 | — |
+| WhiteBIT | **1** | 5 | 0,65 | 1 | 0,5 | 0,15 |
 | XT | **1** | 10 | 1 | 0,5 | 1 | 1 |
 
-Hepsi USDT olarak. Yıldızsız borsaları 24 Aralık 2026'da kendi herkese açık arayüzlerinden biz okuduk. OKX,
+Hepsi USDT olarak. Yıldızsız borsaları 31 Aralık 2026'da kendi herkese açık arayüzlerinden biz okuduk. OKX,
 Bybit, MEXC ve Gate ücretlerini farklı gösteriyor; o satırlar
 [Kevin Wu'nun karşılaştırmasından](https://kevin-wu.org/en/usdt-withdrawal-fees-en/) alındı ve 1–3 Aralık'ta
 borsaların sayfalarıyla karşılaştırıldı. Kendi okumalarımızla kıyaslayabildiğimiz her yerde TRC-20 ücreti aynı
@@ -76,6 +76,6 @@ göndermek için cüzdanınız öder: USDT tutan bir adrese 6,43 TRX, tutmayana 
 Bu yüzden borsadayken aynı cüzdana birkaç TRX de çekin. Bu adresi etkinleştirir ve ödeyecek bir şey bırakır.
 [Kiralık enerjiyle](/tr/rent-tron-energy/) bir transfer 6,43 yerine 2,5 TRX tutar ve cüzdanda yaklaşık 3 TRX yeter.
 
-*Nasıl kontrol ettik: 24 Aralık 2026 tarihli ücretler ve alt sınırlar Binance, KuCoin, Bitget, HTX, LBank,
+*Nasıl kontrol ettik: 31 Aralık 2026 tarihli ücretler ve alt sınırlar Binance, KuCoin, Bitget, HTX, LBank,
 Poloniex, WhiteBIT ve XT'nin herkese açık arayüzlerinden. Yıldızlı satırlar: 1–3 Aralık 2026 tarihli bir üçüncü
 taraf karşılaştırması.*

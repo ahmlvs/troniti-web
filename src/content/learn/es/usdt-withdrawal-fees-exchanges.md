@@ -1,7 +1,7 @@
 ---
 title: "Comisión por retirar USDT TRC-20: Binance, Bybit, OKX, KuCoin y más"
 description: "Retirar USDT por TRC-20 cuesta de 1 a 2 USDT en los grandes exchanges: Binance cobra 2, Bybit 1,3. Por BEP-20 puede costar 0,01. Tabla de diciembre de 2026."
-updated: 2026-12-24
+updated: 2026-12-31
 publish: 2027-01-04
 tags: ["fees", "markets"]
 section: move
@@ -25,7 +25,7 @@ de las redes **más caras**, no la más barata.
 
 | exchange | TRC-20 | retiro mínimo en TRC-20 | ERC-20 | BEP-20 | Solana | TON |
 | --- | --- | --- | --- | --- | --- | --- |
-| Binance | **2** | 5 | 0,4 | 0,01 | 0,7 | 0,3 |
+| Binance | **2** | 5 | 0,7 | 0,01 | 0,7 | 0,3 |
 | OKX* | **2** | 10 | 0,14 | — | 0,2 | 0,017 |
 | KuCoin | **1,99** | 4 | 5,5 | 1 | 1,5 | 0,5 |
 | Bitget | **1,5** | 5 | 1 | 0,01 | 0,5 | 0,15 |
@@ -34,11 +34,11 @@ de las redes **más caras**, no la más barata.
 | Bybit* | **1,3** | 2,6 | 0,8 | 0,15 | 0,5 | 0,15 |
 | MEXC* | **1,2** | 2 | 0,15 | 0,01 | 0,19 | — |
 | HTX | **1,2** | 1 | 0,3 | 0,01 | 0,3 | 0,3 |
-| Poloniex | **1,2** | 0,01 | 0,34 | 0,4 | 0,88 | — |
-| WhiteBIT | **1** | 5 | 0,66 | 1 | 0,5 | 0,15 |
+| Poloniex | **1,2** | 0,01 | 0,4 | 0,4 | 0,88 | — |
+| WhiteBIT | **1** | 5 | 0,65 | 1 | 0,5 | 0,15 |
 | XT | **1** | 10 | 1 | 0,5 | 1 | 1 |
 
-Todo en USDT. Los exchanges sin asterisco los leímos nosotros el 24 de diciembre de 2026 en sus interfaces
+Todo en USDT. Los exchanges sin asterisco los leímos nosotros el 31 de diciembre de 2026 en sus interfaces
 públicas. OKX, Bybit, MEXC y Gate muestran las suyas de otra forma, así que esas filas vienen de la
 [comparativa de Kevin Wu](https://kevin-wu.org/en/usdt-withdrawal-fees-en/), cotejada entre el 1 y el 3 de
 diciembre con las páginas de los exchanges. Donde pudimos compararla con nuestras lecturas, la comisión de TRC-20
@@ -79,6 +79,6 @@ Así que, ya que estás en el exchange, retira también unos pocos TRX a la mism
 dirección y te deja algo con lo que pagar. Con [energía alquilada](/es/rent-tron-energy/) una transferencia cuesta
 2,5 TRX en lugar de 6,43, y basta con tener unos 3 TRX.
 
-*Cómo lo comprobamos: comisiones y mínimos del 24 de diciembre de 2026, de las interfaces públicas de Binance,
+*Cómo lo comprobamos: comisiones y mínimos del 31 de diciembre de 2026, de las interfaces públicas de Binance,
 KuCoin, Bitget, HTX, LBank, Poloniex, WhiteBIT y XT. Filas con asterisco: una comparativa de terceros del 1 al 3
 de diciembre de 2026.*

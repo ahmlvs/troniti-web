@@ -1,7 +1,7 @@
 ---
 title: "USDT TRC-20 withdrawal fees: Binance, Bybit, OKX, KuCoin and others"
 description: "Withdrawing USDT over TRC-20 costs 1 to 2 USDT on big exchanges. Binance takes 2, Bybit 1.3. The same USDT over BEP-20 can cost 0.01. December 2026 table."
-updated: 2026-12-24
+updated: 2026-12-31
 publish: 2027-01-04
 tags: ["fees", "markets"]
 section: move
@@ -25,7 +25,7 @@ The fee is fixed: it is the same for 20 USDT and for 20,000. On most of them TRC
 
 | exchange | TRC-20 | smallest TRC-20 withdrawal | ERC-20 | BEP-20 | Solana | TON |
 | --- | --- | --- | --- | --- | --- | --- |
-| Binance | **2** | 5 | 0.4 | 0.01 | 0.7 | 0.3 |
+| Binance | **2** | 5 | 0.7 | 0.01 | 0.7 | 0.3 |
 | OKX* | **2** | 10 | 0.14 | — | 0.2 | 0.017 |
 | KuCoin | **1.99** | 4 | 5.5 | 1 | 1.5 | 0.5 |
 | Bitget | **1.5** | 5 | 1 | 0.01 | 0.5 | 0.15 |
@@ -34,11 +34,11 @@ The fee is fixed: it is the same for 20 USDT and for 20,000. On most of them TRC
 | Bybit* | **1.3** | 2.6 | 0.8 | 0.15 | 0.5 | 0.15 |
 | MEXC* | **1.2** | 2 | 0.15 | 0.01 | 0.19 | — |
 | HTX | **1.2** | 1 | 0.3 | 0.01 | 0.3 | 0.3 |
-| Poloniex | **1.2** | 0.01 | 0.34 | 0.4 | 0.88 | — |
-| WhiteBIT | **1** | 5 | 0.66 | 1 | 0.5 | 0.15 |
+| Poloniex | **1.2** | 0.01 | 0.4 | 0.4 | 0.88 | — |
+| WhiteBIT | **1** | 5 | 0.65 | 1 | 0.5 | 0.15 |
 | XT | **1** | 10 | 1 | 0.5 | 1 | 1 |
 
-All fees are in USDT. We read the exchanges without a star from their own public interfaces on 24 December
+All fees are in USDT. We read the exchanges without a star from their own public interfaces on 31 December
 2026. OKX, Bybit, MEXC and Gate show theirs differently, so those rows come from
 [Kevin Wu's comparison](https://kevin-wu.org/en/usdt-withdrawal-fees-en/), checked on 1–3 December against the
 exchanges' pages; where we could compare it with our own readings, the two agreed on TRC-20 every time.
@@ -76,5 +76,5 @@ So while you are on the exchange, withdraw a few TRX to the same wallet too. It 
 leaves something to pay with. With [rented energy](/rent-tron-energy/) one transfer costs 2.5 TRX instead of
 6.43, and about 3 TRX on the wallet is enough.
 
-*How we checked: fees and minimums on 24 December 2026 from the public endpoints of Binance, KuCoin, Bitget,
+*How we checked: fees and minimums on 31 December 2026 from the public endpoints of Binance, KuCoin, Bitget,
 HTX, LBank, Poloniex, WhiteBIT and XT. Rows with a star: a third-party comparison dated 1–3 December 2026.*
