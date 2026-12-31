@@ -9,6 +9,9 @@
 //   npx astro build && npx astro preview      (in another terminal)
 //   cd qa && npm install && node site.mjs     (QA_BASE=http://localhost:4321 by default)
 //
+// QA_LANGS=vi (or es,tr) checks those languages alone, against the same whole build: one process per language, side by
+// side, covers the site in minutes. Every language still has to be run.
+//
 // Prints what failed. Screenshots go to qa/shots/ (git-ignored): every page's top on a phone, and every page of each
 // language but English whole, to read.
 import { mkdirSync } from "node:fs";
@@ -23,6 +26,8 @@ const SITE = "https://troniti.com";
 const OUT = join(ROOT, "qa/shots/");
 mkdirSync(OUT, { recursive: true });
 const PAGES = builtPages();
+const RUN = process.env.QA_LANGS ? process.env.QA_LANGS.split(",") : LANGS;
+if (!RUN.length || RUN.some((l) => !LANGS.includes(l))) throw new Error(`qa: QA_LANGS=${process.env.QA_LANGS}: the site has ${LANGS}`);
 const results = [];
 const ok = (name, cond, detail = "") => results.push(`${cond ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 const shot = (lang, tag, base) => `${OUT}${lang}-${tag}-${base === "/" ? "home" : base.replace(/^\/|\/$/g, "").replace(/\//g, "_")}.png`;
@@ -49,7 +54,7 @@ const browser = await launch();
 
 // 1. Every page, every width.
 const WIDTHS = [[1280, 900, "desktop"], [1024, 768, "laptop"], [768, 1024, "tablet"], [640, 900, "sm"], [375, 812, "phone"], [360, 740, "small"], [320, 640, "narrow"]];
-for (const lang of LANGS) {
+for (const lang of RUN) {
   const L = locale(lang);
   for (const [w, h, tag] of WIDTHS) {
     const ctx = await context(browser, { viewport: { width: w, height: h } });
@@ -89,7 +94,7 @@ for (const lang of LANGS) {
 }
 
 // 2. Each language's heads, switcher and links.
-for (const lang of LANGS) {
+for (const lang of RUN) {
   const L = locale(lang);
   const ctx = await context(browser, { viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
@@ -180,7 +185,7 @@ for (const lang of LANGS) {
 }
 
 // 3. The scripts, in each language: the words they write are the dictionary's, and the numbers the language's.
-for (const lang of LANGS) {
+for (const lang of RUN) {
   const L = locale(lang);
   // A number with two decimals as the language writes it: 2.50 / 2,50, grouped above a thousand.
   const { group, decimal } = marks(L);
@@ -326,7 +331,7 @@ for (const lang of LANGS) {
 {
   const ctx = await context(browser, { viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
-  for (const lang of LANGS) {
+  for (const lang of RUN) {
     const L = locale(lang);
     await page.goto(BASE + notFoundPath(lang), { waitUntil: "networkidle" });
     const got = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector("h1")?.textContent, home: document.querySelector("section > a:last-child")?.getAttribute("href"), robots: document.querySelector('meta[name="robots"]')?.content }));
@@ -340,7 +345,7 @@ for (const lang of LANGS) {
 {
   const ctx = await context(browser, { viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
-  for (const lang of LANGS.filter((l) => l !== DEFAULT_LANG)) {
+  for (const lang of RUN.filter((l) => l !== DEFAULT_LANG)) {
     for (const { base } of pagesIn(lang)) {
       await page.goto(BASE + locale(lang).path(base), { waitUntil: "networkidle" });
       await page.waitForTimeout(200);
